@@ -5,6 +5,19 @@ A D&D 5E character creator and AI Dungeon Master for one player and up to three 
 - Live app: https://claude.ai/artifact/8KPHxCLs72SVxHLCNR9G7V
 - Known limits, "Not yet" list and roadmap: `TODO.md`
 
+## Two apps in this repo
+
+- **Version 70**: everything outside `oathbook2/`. It is finished and stays as it is. The rules below are written for it.
+- **Oathbook 2**: the rebuild with the 2024 rules and real 3D, in `oathbook2/`. Read `oathbook2/PLAN.md` (what the owner decided) and `oathbook2/README.md` (how it works) first.
+
+For Oathbook 2 these rules differ:
+
+- 2024 rules instead of SRD 5.1. Still paraphrase, never quote. Never commit the rulebooks or text from them.
+- It has its own page and its own saves. Never publish it over Version 70's page. Old Version 70 heroes do not need to open in it.
+- It is made of several files with real modules and three.js. Its own build and tests are in `oathbook2/README.md`.
+
+Everything else (how to work with the owner, dice, fair Dungeon Master, screen sizes, 44 px buttons, never commit) holds for both.
+
 ## About the owner and how to work
 
 - The owner is a beginner at app building. Explain simply, avoid jargon, reply in English, keep replies short, and say exactly what to tap or type next.

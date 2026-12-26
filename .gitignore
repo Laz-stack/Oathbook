@@ -11,3 +11,7 @@ oathbook-backup*.json
 *.save.json
 .claude/settings.local.json
 .DS_Store
+
+# Oathbook 2: made by oathbook2/build.sh
+oathbook2/dist/
+__pycache__/

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Oathbook 2 art test</title>
+<meta name="claude:search" content="A small 3D test fight for the tabletop role-playing app Oathbook 2. An elf wizard faces three goblins on a tilted 3D forest map with trees, a stream, ruins and a campfire. The person taps squares to move, casts Fireball, Mage Armor and Web, turns and zooms the map, and switches between day and night. A turn-based tactics game with painted-miniature style figures.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/"}}</script>
+</head>
+<body class="night loading">
+<canvas id="map" aria-label="The battle map"></canvas>
+<div id="labels" aria-hidden="true"></div>
+
+<header id="order" aria-label="Turn order"></header>
+<nav id="tools" aria-label="Map buttons">
+  <button id="turnL" aria-label="Turn the map left"><svg viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2.6 6.4M4 5v6h6"/></svg></button>
+  <button id="turnR" aria-label="Turn the map right"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.6 6.4M20 5v6h-6"/></svg></button>
+  <button id="time" aria-label="Switch day and night"></button>
+  <button id="sound" aria-label="Sound on or off"></button>
+  <button id="info" aria-label="About this test"><svg viewBox="0 0 24 24"><path d="M9.2 9a2.9 2.9 0 1 1 4.3 2.6c-1 .6-1.5 1.1-1.5 2.3M12 17.6v.1"/></svg></button>
+</nav>
+
+<div id="news" role="status" aria-live="polite"></div>
+
+<section id="panel" aria-label="Your hero">
+  <div class="who"><img id="face" alt=""><div class="id"><b>Mira</b><span>Elf Wizard, level 6</span></div>
+    <div class="life"><div class="bar"><i id="hpBar"></i></div><span id="hpText"></span></div>
+    <div class="chips"><span id="ac"></span><span id="steps"></span></div></div>
+  <div id="acts"></div>
+</section>
+
+<div id="start"><div>
+  <h1>Oathbook 2</h1>
+  <p id="intro">Art test: an elf wizard, three goblins and a forest at night.</p>
+  <button id="go" disabled><span id="goText">Loading the forest…</span><i id="goBar"></i></button>
+</div></div>
+
+<dialog id="about">
+  <h2>About this test</h2>
+  <p><b>Move:</b> tap a green square. <b>Look around:</b> drag to slide, pinch or scroll to zoom, round arrows to turn the map.</p>
+  <p><b>Spells:</b> tap a spell, tap a spot on the map, then tap Cast. Web and Fireball together: fire burns the web.</p>
+  <p><b>Real rules (2024):</b> every die is rolled by the app. Saving throws, damage, spell slots, armor, being Restrained, concentration and climbing work.</p>
+  <p><b>Not yet:</b> cover, opportunity attacks, rolling for who goes first (Mira starts), the goblins' bows and special tricks, and death saving throws.</p>
+  <p id="speed"></p>
+  <form method="dialog"><button class="main">Close</button></form>
+</dialog>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
