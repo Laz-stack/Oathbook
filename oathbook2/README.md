@@ -12,6 +12,7 @@ The rebuild of Oathbook with the 2024 rules and real 3D. Its own app, its own pa
 | `models/` | The figures (`cast.json`), the 3D pieces (`.glb`) and the forest map (`forest.json`) |
 | `src/rules.js` | Dice and rules. No graphics, tested on its own |
 | `src/world.js` | Light, sky, free camera, and the photo look (blur, glow, colours) |
+| `src/air.js` | The air: dark corners, mist, sunbeams that follow the real shadows, glow around lamps, fire and spells |
 | `src/land.js`, `textures.js` | The forest: ground, water, trees, grass, lamps, and the pixel patterns on them |
 | `src/sprites.js` | Stands the drawn figures in the 3D world: front, side or back, shadow, glow, breaking up |
 | `src/figures.js`, `effects.js`, `sound.js` | Figures and movements, spell effects, sound and music |
@@ -36,6 +37,7 @@ After a change in `art/`: `bash art/pack.sh` (needs the pxl tool, https://github
 ## Good to know
 
 - One figure = one sheet of 20 x 3 pictures, 96 x 96 pixels each. Rows: front, side (facing right, mirrored for left), back. Columns: 0-3 standing, 4-9 walking, 10-12 casting, 13-15 striking, 16 hit, 17-19 falling. Timing is in `MOVES` in `figures.js`.
+- All colours and strengths of the light for day and night are in the `LOOK` table in `world.js`. The sun is warm, shadows and mist are cool; keep that contrast.
 - `world.mood()` darkens the world and lights the ground for a spell; `world.punch()` is the short freeze and shake of a hit; `fx.impact()` is the star, ring and sparks.
 - The bridge, the lake and the far firs are only scenery outside the board. Trees in the first row in front of the bridge are drawn as low bushes; for the rules they still block their square.
 

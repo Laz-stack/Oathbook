@@ -5,16 +5,16 @@ import { TEX, PIXNOISE, leaves, tuft } from './textures.js';
 
 export const OUT = 16;                // how far the forest goes on around the board
 const RES = 8, WATER = -.17;          // height points per square, water level
-export const uT = { value: 0 }, dapple = { value: 0 };
+export const uT = { value: 0 }, dapple = { value: 0 }, sunT = { value: new THREE.Vector2(.9, .1) };   // sunT: how far the sunlight moves sideways per step down
 const cache = {}, tex = k => cache[k] ??= TEX[k]();
 let seed = 7; const R = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
 const hash = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); }, sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const noise = (x, y) => { const i = Math.floor(x), j = Math.floor(y), u = sm(0, 1, x - i), v = sm(0, 1, y - j); return (hash(i, j) * (1 - u) + hash(i + 1, j) * u) * (1 - v) + (hash(i, j + 1) * (1 - u) + hash(i + 1, j + 1) * u) * v; };
 
 // ---- shared shader pieces
-const DAP = `uniform float uT,dapple;float dap(vec3 w){vec2 p=w.xz-w.y*vec2(.35,.5);float n=vn(p*.42+uT*.02)*.62+vn(p*1.25-uT*.04)*.38;float r0=length(p-vec2(-.4,.6));n+=.16*smoothstep(7.5,1.5,r0)-.10*smoothstep(6.,11.,r0);return mix(1.,smoothstep(.40,.56,n)*1.32+.05,dapple);}`;
+export const DAP = `uniform float uT,dapple;uniform vec2 sunT;float dap(vec3 w){vec2 p=w.xz-w.y*sunT;float n=vn(p*.42+uT*.02)*.62+vn(p*1.25-uT*.04)*.38;float r0=length(p-vec2(-.4,.6));n+=.15*smoothstep(7.,1.5,r0)-.13*smoothstep(5.,10.,r0);return mix(1.,smoothstep(.44,.60,n)*1.30+.03,dapple);}`;
 const DITHER = 'float bay(vec2 p){p=mod(floor(p),4.);float a=mod(p.x+p.y*2.,4.),b=mod(p.x*3.+p.y,4.);return (a*4.+b+.5)/16.;}';   // trees in the way dissolve pixel by pixel
-const spots = s => { s.uniforms.uT = uT; s.uniforms.dapple = dapple; s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_begin>', THREE.ShaderChunk.lights_fragment_begin.replace('getDirectionalLightInfo( directionalLight, directLight );', 'getDirectionalLightInfo( directionalLight, directLight ); directLight.color*=dap(vWP);')); };
+const spots = s => { s.uniforms.uT = uT; s.uniforms.dapple = dapple; s.uniforms.sunT = sunT; s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_begin>', THREE.ShaderChunk.lights_fragment_begin.replace('getDirectionalLightInfo( directionalLight, directLight );', 'getDirectionalLightInfo( directionalLight, directLight ); directLight.color*=dap(vWP);')); };
 
 // a surface with pixel textures, laid on from the side the surface looks at
 //   parts: other textures that may cover the first one; pick: shader code that sets k1, k2, k3 (0 or 1); own: how much of the model's own colour stays
@@ -158,4 +158,3 @@ export class Land {
 }
 // soft light
 let softMap; export function glowSprite(color, size) { if (!softMap) { const c = Object.assign(document.createElement('canvas'), { width: 128, height: 128 }), g = c.getContext('2d'), q = g.createRadialGradient(64, 64, 0, 64, 64, 64); q.addColorStop(0, 'rgba(255,255,255,1)'); q.addColorStop(.18, 'rgba(255,255,255,.42)'); q.addColorStop(.5, 'rgba(255,255,255,.10)'); q.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = q; g.fillRect(0, 0, 128, 128); softMap = new THREE.CanvasTexture(c); } const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: softMap, color, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true })); s.scale.setScalar(size); s.renderOrder = 4; return s; }
-export function beams(list) { const g = new THREE.Group(), u = { uT, c: { value: new THREE.Color() } }, m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: u, vertexShader: 'varying vec2 u;varying float s;void main(){u=uv;s=position.z*3.+modelMatrix[3].x;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: `varying vec2 u;varying float s;uniform float uT;uniform vec3 c;${PIXNOISE} void main(){float a=smoothstep(0.,.35,u.x)*smoothstep(1.,.65,u.x)*smoothstep(0.,.4,u.y)*smoothstep(1.,.75,u.y);a*=.55+.75*vn(vec2(u.x*5.+s,uT*.12+s));gl_FragColor=vec4(c*a,1.);}` }); for (const [x, y, z, w, h, rot] of list) { const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m); p.position.set(x, y, z); p.rotation.z = rot; p.renderOrder = 6; g.add(p); } g.userData.c = u.c; return g; }
