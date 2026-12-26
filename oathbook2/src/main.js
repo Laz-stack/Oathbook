@@ -3,7 +3,8 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { Board, Fight, SPELLS, HERO, key, apart, same } from './rules.js';
 import { World, wait, every, clock } from './world.js';
-import { Figure, portrait } from './figures.js';
+import { Figure } from './figures.js';
+import { loadCast, portrait } from './sprites.js';
 import { Effects } from './effects.js';
 import { Sound } from './sound.js';
 
@@ -18,27 +19,27 @@ const ICON = {
   on: '<path d="M4 9.500v5h3.500L12 18V6L7.5 9.500zM15.5 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/>', off: '<path d="M4 9.500v5h3.500L12 18V6L7.5 9.500zM16 9.500l5 5M21 9.500l-5 5"/>',
 };
 const icon = n => `<svg viewBox="0 0 24 24">${ICON[n]}</svg>`;
-let world, sound, fx, board, fight, hero, foes = [], files, faces = {}, busy = true, aim = null, active = 'hero', reach = new Map(), night = true, turning = false;
+let world, sound, fx, board, fight, hero, foes = [], files, faces = {}, busy = true, aim = null, active = 'hero', reach = new Map(), night = false, turning = false;
 
 // ---- loading, with real progress
 async function load() {
-  const names = ['elf_wizard', 'goblin', 'forest_pieces'], json = async f => { const r = await fetch('models/' + f); if (!r.ok) throw Error(f + ' ' + r.status); return r.json(); };
+  const names = ['forest_pieces'], json = async f => { const r = await fetch('models/' + f); if (!r.ok) throw Error(f + ' ' + r.status); return r.json(); };
   const sizes = await json('sizes.json'), all = names.reduce((s, n) => s + sizes[n], 0), loader = new GLTFLoader(); let got = 0;
   const model = async n => {   // a 3D model packed as text in a data file, read piece by piece so the bar shows real progress
     const r = await fetch(`models/${n}.glb.json`); if (!r.ok) throw Error(n + ' ' + r.status); const parts = [], reader = r.body.getReader();
     for (let p; !(p = await reader.read()).done;) { parts.push(p.value); got += p.value.length; $('goBar').style.width = Math.min(100, got / all * 100) + '%'; }
     const text = atob(JSON.parse(await new Blob(parts).text()).glb), bytes = new Uint8Array(text.length); for (let i = 0; i < text.length; i++) bytes[i] = text.charCodeAt(i); return loader.parseAsync(bytes.buffer, '');
   };
-  const [data, ...g] = await Promise.all([json('forest.json'), ...names.map(model)]);
-  files = { elf: g[0], goblin: g[1] }; board = new Board(data); world = new World($('map'), board, data); resize(); world.build(g[2].scene);
+  const [data, cast, land] = await Promise.all([json('forest.json'), json('cast.json').then(loadCast), model('forest_pieces')]);
+  files = cast; board = new Board(data); world = new World($('map'), board, data); resize(); world.build(land.scene);
 }
 function fail(e) { console.error(e); $('intro').textContent = 'The 3D map could not start on this device. Please tell Claude the message below.'; $('goText').textContent = String(e?.message || e).slice(0, 90); }
 
 // ---- a new fight
-const TINT = ['#ffffff', '#ffe0a8', '#c4ffdf'];
+const GOBLINS = ['goblin', 'goblin2', 'goblin3'];
 function setup() {
   fx.dropWeb(); hero?.remove(); foes.forEach(f => { fx.unwrap(f); f.remove(); }); $('labels').textContent = '';
-  fight = new Fight(board); hero = new Figure(world, files.elf, 'elf', { ring: '#7fe0b0' }); hero.place(fight.hero.pos); foes = fight.goblins.map((g, i) => { const f = new Figure(world, files.goblin, 'goblin', { tint: TINT[i], size: [1, .94, 1.06][i], ring: '#ff7a5a', offset: i * .55 }); f.c = g; f.place(g.pos); return f; });
+  fight = new Fight(board); hero = new Figure(world, files.mira, { ring: '#7fe0b0' }); hero.place(fight.hero.pos); foes = fight.goblins.map((g, i) => { const f = new Figure(world, files[GOBLINS[i]], { size: [.90, .84, .95][i], ring: '#ff7a5a', offset: i * .35 }); f.c = g; f.place(g.pos); return f; });
   hero.c = fight.hero; const mid = foes[0].at; hero.root.rotation.y = Math.atan2(mid.x - hero.at.x, mid.z - hero.at.z); for (const f of foes) { f.root.rotation.y = Math.atan2(hero.at.x - f.at.x, hero.at.z - f.at.z); f.tag = Object.assign(document.createElement('div'), { className: 'tag', innerHTML: '<i></i>' }); $('labels').append(f.tag); }
   world.setTime(night); world.uGround.scorch.value.forEach(v => { v.w = 99; }); aim = null; active = 'hero'; busy = false; frameAll(); refresh();
 }
@@ -68,13 +69,16 @@ function paint() {
 }
 let newsTimer = 0;
 function news(title, { dice, note, hold = 2.6 } = {}) { const n = $('news'); n.innerHTML = `<b>${title}</b>${dice ? `<div class="dice">${dice.map((d, i) => `<i style="animation-delay:${i * .04}s">${d}</i>`).join('')}</div>` : ''}${note ? `<small>${note}</small>` : ''}`; n.classList.add('on'); if (dice) sound.dice(); const id = ++newsTimer; wait(hold).then(() => { if (id === newsTimer) n.classList.remove('on'); }); }
-function pop(figure, text, cls = '') { const e = Object.assign(document.createElement('div'), { className: 'pop ' + cls, textContent: text }), at = figure.at.clone(); at.y = Math.max(at.y, 0); figure.pops = (figure.pops || 0) + 1; const lift = (figure.pops - 1) * (cls === 'dmg' ? 30 : 26); $('labels').append(e); every((dt, age) => { const p = world.screen(at.clone().setY(at.y + (figure === hero ? 1.65 : 1.40) + age * .32)); e.style.transform = `translate(${p.x}px,${p.y - lift}px) translate(-50%,-50%) scale(${Math.min(1, age * 7)})`; e.style.opacity = Math.min(1, (1.7 - age) * 3); if (age > 1.7) { e.remove(); figure.pops--; return false; } return true; }); }
+function pop(figure, text, cls = '') {   // big slanted numbers; every digit jumps on its own
+  const e = Object.assign(document.createElement('div'), { className: 'pop ' + cls }), at = figure.at.clone(), side = cls.includes('dmg') ? 0 : 26; for (const [i, c] of [...text].entries()) e.append(Object.assign(document.createElement('i'), { textContent: c === ' ' ? '\u00a0' : c, style: `animation-delay:${i * .035}s` })); figure.pops = (figure.pops || 0) + 1; const lift = (figure.pops - 1) * 26 + side; $('labels').append(e);
+  const place = age => { const p = world.screen(at.clone().setY(at.y + (side ? 1.55 : .85) * (figure.size ?? 1))); e.style.transform = `translate(${p.x}px,${p.y - lift}px) translate(-50%,-50%)`; e.style.opacity = Math.min(1, (1.6 - age) * 3); if (age > 1.6) { e.remove(); figure.pops--; return false; } return true; }; place(0); every((dt, age) => place(age));
+}
 const saveText = s => `${s.rolls.length > 1 ? s.rolls.join(' and ') + ', worse counts: ' : ''}${s.total} against ${s.dc}: ${s.ok ? 'made it' : 'failed'}`;
 const plus = n => n < 0 ? '−' + -n : '+' + n;
 
 async function damaged(c, r, fire) {   // shows damage, concentration and falling
-  const f = figure(c); if (r.amount > 0) pop(f, '−' + r.amount, 'dmg'); f.flash(fire ? '#ff7a2a' : '#ff4433'); if (r.focus) wait(.5).then(() => { pop(hero, r.focus.ok ? 'Keeps Web' : 'Loses Web', 'small'); }); if (r.lostFocus) { fx.dropWeb(); foes.forEach(x => fx.unwrap(x)); fx.unwrap(hero); }
-  if (r.down) { fx.unwrap(f, fire); if (fire) f.char(.85); sound.fall(); if (c.hero) fx.dropArmor(hero); refresh(); await f.play('fall', { hold: true, fade: .1 }); } else { refresh(); await f.play('hurt', { fade: .08 }); }
+  const f = figure(c); if (r.amount > 0) pop(f, String(r.amount), r.crit ? 'dmg crit' : 'dmg'); f.flash(fire ? '#ff7a1a' : '#ff3a1a'); if (r.focus) wait(.5).then(() => { pop(hero, r.focus.ok ? 'Keeps Web' : 'Loses Web', 'small'); }); if (r.lostFocus) { fx.dropWeb(); foes.forEach(x => fx.unwrap(x)); fx.unwrap(hero); }
+  if (r.down) { fx.unwrap(f, fire); if (fire) f.char(.85); sound.fall(); if (c.hero) fx.dropArmor(hero); refresh(); await f.play('fall', { hold: true }); if (!c.hero) await f.vanish(); } else { refresh(); await f.play('hurt'); }
 }
 
 // ---- hero actions
@@ -91,16 +95,16 @@ function aimAt(spell, p) {
 }
 async function during(fn) { busy = true; refresh(); try { await fn(); } catch (e) { console.error(e); } busy = false; if (fight.over) world.lookAt([hero.at, ...foes.map(f => f.at)], 1); refresh(); }
 const castFireball = point => during(async () => {
-  const to = world.point(point.x, point.y); world.lookAt([hero.at, to, ...fight.alive.map(g => figure(g).at)], 1.12); await hero.face(to); sound.charge(); fx.gather(hero, 'staff_tip', '#ff9a3c', .88); const done = hero.play('throw'); await wait(.9); const r = fight.fireball(point); sound.fly(); await fx.bead(hero.mark('staff_tip'), to.clone().setY(to.y + .5)); fx.explode(to); fx.burnWeb(r.lit);
+  const to = world.point(point.x, point.y); world.lookAt([hero.at, to, ...fight.alive.map(g => figure(g).at)], 1.24); await hero.face(to); sound.charge(); world.mood(1, '#ff6a1a', hero.at); fx.gather(hero, 'staff_tip', '#ff7a24', .92); const done = hero.play('throw'); await wait(.92); const r = fight.fireball(point); sound.fly(); await fx.bead(hero.mark('staff_tip'), to.clone().setY(to.y + .5)); world.mood(1, '#ff6a1a', to, .4); fx.explode(to); fx.burnWeb(r.lit); wait(1.1).then(() => world.mood(0));
   news(`Fireball: ${r.total} fire damage`, { dice: r.rolls, hold: 4.2, note: r.hits.length ? 'A Dexterity save cuts the damage in half.' : 'Nobody was inside.' });
-  const all = r.hits.map(async (h, i) => { await wait(.12 + i * .14); pop(figure(h.who), h.save.ok ? `Saved: ${h.save.total}` : `Save failed: ${h.save.total}`, 'small'); await damaged(h.who, h, true); }); await Promise.all([done, ...all]); await wait(.9);
+  const all = r.hits.map(async (h, i) => { await wait(.16 + i * .16); fx.impact(figure(h.who).at.clone().setY(figure(h.who).at.y + .6), { color: '#ff7a1a', size: 1.2, cut: 0, sparks: 14, power: .7 }); pop(figure(h.who), h.save.ok ? `Saved: ${h.save.total}` : `Save failed: ${h.save.total}`, 'small'); await damaged(h.who, h, true); }); await Promise.all([done, ...all]); await wait(.9);
 });
-const castArmor = () => during(async () => { world.lookAt([hero.at], 2.0); const done = hero.play('ward'); await wait(.45); fight.mageArmor(); const s = fx.armor(hero); await wait(.7); refresh(); news(`Mage Armor: armor is now ${fight.heroAC}`, { note: '13 plus Dexterity. It stays for 8 hours.' }); await Promise.all([done, s]); frameAll(); });
-const castWeb = point => during(async () => { const to = world.point(point.x, point.y); world.lookAt([hero.at, to, ...fight.alive.map(g => figure(g).at)], 1.05); await hero.face(to); const done = hero.play('push'); await wait(.52); const r = fight.web(point); await fx.web(hero.mark('palm'), point, r.area); fx.burnWeb(r.lit); news('Web covers 20 by 20 feet', { note: (r.lit.length ? 'The campfire burns a hole in it. ' : '') + 'Goblins must make a Dexterity save when they start their turn in it or walk in.' }); await done; });
+const castArmor = () => during(async () => { world.lookAt([hero.at], 2.0); world.mood(.9, '#3a9cff', hero.at); fx.circle(hero, '#59b8ff', 2.2); const done = hero.play('ward'); await wait(.45); fight.mageArmor(); const s = fx.armor(hero); await wait(.7); refresh(); news(`Mage Armor: armor is now ${fight.heroAC}`, { note: '13 plus Dexterity. It stays for 8 hours.' }); await Promise.all([done, s]); world.mood(0); frameAll(); });
+const castWeb = point => during(async () => { const to = world.point(point.x, point.y); world.lookAt([hero.at, to, ...fight.alive.map(g => figure(g).at)], 1.2); await hero.face(to); world.mood(.8, '#b9c8ff', hero.at); fx.circle(hero, '#cfd8ff', 1); const done = hero.play('push'); await wait(.52); const r = fight.web(point); await fx.web(hero.mark('palm'), point, r.area); fx.burnWeb(r.lit); news('Web covers 20 by 20 feet', { note: (r.lit.length ? 'The campfire burns a hole in it. ' : '') + 'Goblins must make a Dexterity save when they start their turn in it or walk in.' }); await done; world.mood(0); });
 async function blow(from, to, r, name, bonusText) {   // one weapon attack, for the hero and for goblins
-  await from.face(to.at); const done = from.play('strike'); await wait(from === hero ? .40 : .46); sound.swing(); fx.slash(from.at.clone().setY(from.at.y + .62), Math.atan2(to.at.x - from.at.x, to.at.z - from.at.z)); await wait(.07); const armored = to === hero && fight.hero.armor;
+  await Promise.all([from.face(to.at), to.face(from.at)]); world.mood(.5, from === hero ? '#8a7dff' : '#ff4a2a', to.at, .8); wait(1.1).then(() => world.mood(0)); const done = from.play('strike'); await wait(.40); sound.swing(); fx.slash(from.at, to.at, from === hero ? '#8f7bff' : '#ff4a2a'); await wait(.08); const armored = to === hero && fight.hero.armor;
   news(`${name}: ${r.total} against armor ${r.ac}`, { dice: r.rolls, note: `${r.edge ? (r.edge > 0 ? 'Advantage. ' : 'Disadvantage. ') : ''}${bonusText} ${r.crit ? 'Critical hit! ' : r.hit ? 'Hit. ' : 'Miss.'}${r.hit ? r.amount + ' damage.' : ''}` });
-  if (r.hit) { sound.hit(armored); fx.hit(to.at, armored); await Promise.all([done, damaged(r.target, r)]); } else { sound.miss(armored); if (armored) fx.hit(to.at, true); pop(to, 'Miss', 'small'); await done; }
+  if (r.hit) { sound.hit(armored); fx.hit(to.at, armored, r.crit); await Promise.all([done, damaged(r.target, r)]); } else { sound.miss(armored); if (armored) fx.hit(to.at, true); pop(to, 'Miss', 'small'); await done; }
 }
 const strike = f => f && during(async () => { const r = fight.staff(f.c); if (r) await blow(hero, f, r, 'Staff', `d20 ${plus(HERO.staff)}.`); });
 const breakOut = () => during(async () => { fight.hero.action = false; const r = fight.breakFree(fight.hero); news(`Break free: ${r.total} against ${r.dc}`, { dice: r.rolls, note: r.ok ? 'Free!' : 'Still stuck.' }); hero.play('hurt'); if (r.ok) fx.unwrap(hero); await wait(.8); });
@@ -148,15 +152,15 @@ function resize() { const w = innerWidth, h = innerHeight, p = $('panel').getBou
 let last = 0, rate = 60, slow = 0;
 function frame(now) {
   requestAnimationFrame(frame); const dt = Math.min((now - last) / 1000 || .016, .1); last = now; rate += (1 / Math.max(dt, .004) - rate) * .04; if (hero) world.clear([hero.at, ...foes.filter(f => f.c.hp > 0).map(f => f.at)]); world.frame(dt);
-  for (const f of foes) if (f.tag && f.c.hp > 0) { const s = world.screen(f.at.clone().setY(f.at.y + 1.34 * f.size)); f.tag.style.transform = `translate(${s.x}px,${s.y}px)`; }
+  for (const f of foes) if (f.tag && f.c.hp > 0) { const s = world.screen(f.at.clone().setY(f.at.y - .12)); s.y += 12; f.tag.style.transform = `translate(${s.x}px,${s.y}px)`; }
   if (clock.t > 6 && !document.hidden && !globalThis.oathbookTest) { slow = rate < 33 ? slow + dt : 0; if (slow > 2.5) { slow = 0; if (world.scale > 1) { world.scale = Math.max(1, world.scale - .4); resize(); } else world.plain = true; } }   // softer picture if the device is slow
 }
 (async () => {
-  $('time').innerHTML = icon('sun'); $('sound').innerHTML = icon('on'); sound = new Sound();
+  $('time').innerHTML = icon('moon'); $('sound').innerHTML = icon('on'); sound = new Sound();
   try { await load(); } catch (e) { return fail(e); }
   try {
-    fx = new Effects(world, sound); world.setTime(true); faces.hero = portrait(world, files.elf, 'elf', { at: 1.08, size: .36, bg: '#7a6aa8' }); TINT.forEach((t, i) => { faces[i] = portrait(world, files.goblin, 'goblin', { at: .88, size: .30, yaw: -.4 + i * .4, tint: t, bg: ['#a8563f', '#9a7a3a', '#5c7a4a'][i] }); }); $('face').src = faces.hero;
-    setup(); controls(); world.view.yaw = -.5; world.view.pitch = .30; world.view.dist = 24; addEventListener('resize', () => { resize(); }); new ResizeObserver(resize).observe($('panel')); document.addEventListener('webglcontextlost', () => fail('The 3D picture stopped. Please reload the page.'), true); requestAnimationFrame(frame);
+    fx = new Effects(world, sound); world.setTime(false); faces.hero = portrait(files.mira, '#7a6aa8'); GOBLINS.forEach((g, i) => { faces[i] = portrait(files[g], ['#a8563f', '#4a6a8a', '#6a4a8a'][i]); }); $('face').src = faces.hero;
+    setup(); controls(); world.view.yaw = -.45; world.view.pitch = .26; world.view.dist = 22; addEventListener('resize', () => { resize(); }); new ResizeObserver(resize).observe($('panel')); document.addEventListener('webglcontextlost', () => fail('The 3D picture stopped. Please reload the page.'), true); requestAnimationFrame(frame);
     $('go').disabled = false; $('goText').textContent = 'Start'; $('go').onclick = () => { sound.start(); sound.night = night; $('start').classList.add('off'); body.classList.remove('loading'); resize(); frameAll(); refresh(); news('Your turn', { note: 'Tap a green square to move, or tap a spell.', hold: 4 }); };
   } catch (e) { fail(e); }
 })();

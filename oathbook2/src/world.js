@@ -3,9 +3,9 @@ import * as THREE from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { Land, beams, uT, dapple } from './land.js';
 import { Sprites } from './sprites.js';
+import { leaves } from './textures.js';
 
 export const NOISE = `
 float h31(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}
@@ -13,7 +13,7 @@ float vnoise(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
  return mix(mix(mix(h31(i),h31(i+vec3(1,0,0)),f.x),mix(h31(i+vec3(0,1,0)),h31(i+vec3(1,1,0)),f.x),f.y),mix(mix(h31(i+vec3(0,0,1)),h31(i+vec3(1,0,1)),f.x),mix(h31(i+vec3(0,1,1)),h31(i+vec3(1,1,1)),f.x),f.y),f.z);}
 float fbm(vec3 p){return vnoise(p)*.55+vnoise(p*2.1+7.)*.29+vnoise(p*4.3+3.)*.16;}`;
 
-const HIGH = .86, LOW = .36;   // the two camera tilts of the view button: for fights, and for the scenery
+const HIGH = .98, LOW = .43;   // the two camera tilts of the view button: from above, and the normal fight view
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 export const clock = { t: 0, dt: 0, jobs: new Set() };
 export const uTime = { value: 0 };
@@ -24,17 +24,17 @@ export const ease = x => x < 0 ? 0 : x > 1 ? 1 : x * x * (3 - 2 * x);
 export const tween = (s, fn) => new Promise(done => every((dt, age) => { fn(Math.min(age / s, 1)); if (age >= s) { done(); return false; } return true; }));
 
 const LOOK = {
-  day: { sky: ['#4f8f94', '#8fb9a4', '#c4cfa0'], fog: '#7fa38c', fogAt: [24, 54], sun: '#ffe2b6', sunE: 4.5, sunAt: [9, 12, -4.5], up: '#93b6ba', down: '#4a4230', hemi: 1.35, bloom: .34, expo: 1.05, water: ['#0f3b3c', '#4f9a86', '#ffe9b0'], camp: 4.5, lamp: 1.2, rim: .12, self: .16, shade: [.05, .12, .12], light: [1.06, 1.0, .87], vig: .72, dapple: .8, beam: ['#ffd98a', .10], cell: .30 },
-  night: { sky: ['#0a0a20', '#15163a', '#232650'], fog: '#1a1d40', fogAt: [18, 44], sun: '#8ea2ff', sunE: 2.0, sunAt: [-7, 12, 4], up: '#5a6cc4', down: '#2a2440', hemi: 1.15, bloom: .44, expo: 1.16, water: ['#0c1638', '#36509a', '#b9ccff'], camp: 9, lamp: 5, rim: .5, self: .17, shade: [.05, .04, .15], light: [1.08, .98, .86], vig: .85, dapple: .45, beam: ['#8fa4ff', .045], cell: .42 },
+  day: { sky: ['#2f6f74', '#5f9a92', '#9dbfa6'], fog: '#5f9488', fogAt: [7, 40], tree: '#123a36', sun: '#ffe2b4', sunE: 4.7, sunAt: [9, 10, 3], up: '#6f9fa6', down: '#3a3424', hemi: .82, bloom: .36, expo: 1.06, water: ['#0b2f30', '#3f8a7c', '#fff0b8'], camp: 5, lamp: 1.6, self: .20, shade: [.03, .10, .10], light: [1.07, 1.0, .84], vig: 1.05, dapple: 1, beam: ['#ffd98a', .15], cell: .26 },
+  night: { sky: ['#0a0c24', '#141a3e', '#22305a'], fog: '#1a2a4c', fogAt: [6, 36], tree: '#070b1c', sun: '#8ea6ff', sunE: 2.5, sunAt: [-7, 12, 4], up: '#4a62b8', down: '#241f38', hemi: .92, bloom: .46, expo: 1.18, water: ['#0a1638', '#33539c', '#c4d6ff'], camp: 11, lamp: 7, self: .20, shade: [.03, .04, .14], light: [1.08, .98, .86], vig: 1.0, dapple: .75, beam: ['#8fa4ff', .06], cell: .42 },
 };
 const FULL = 'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';
 // near and far things melt into soft round spots, like a photo of a tiny model
 const DOF = { uniforms: { tDiffuse: { value: null }, t: { value: null }, d: { value: null }, res: { value: new THREE.Vector2() }, f: { value: 18 }, band: { value: new THREE.Vector4(3, 20, 3, 14) }, k: { value: 1 }, edge: { value: .2 }, nf: { value: new THREE.Vector2(.5, 120) }, R: { value: 12 } }, vertexShader: FULL, fragmentShader: `varying vec2 vUv;uniform sampler2D t,d;uniform vec2 res,nf;uniform vec4 band;uniform float f,k,R,edge;
   float Z(vec2 u){float z=texture2D(d,u).r*2.-1.;return 2.*nf.x*nf.y/(nf.y+nf.x-z*(nf.y-nf.x));} float coc(vec2 u,float z){float a=z>f?smoothstep(band.x,band.y,z-f):smoothstep(band.z,band.w,f-z);return clamp(a+smoothstep(.32,.56,abs(u.y-.5))*edge,0.,1.)*k;}
   void main(){vec4 s=vec4(texture2D(t,vUv).rgb,1.);if(k>0.){float z0=Z(vUv),c0=coc(vUv,z0);for(int i=1;i<44;i++){float q=sqrt(float(i)/44.),a=float(i)*2.39996;vec2 u=vUv+vec2(cos(a),sin(a))*q*R/res;float z=Z(u),c=coc(u,z);if(z>z0+1.)c=min(c,c0*1.4);float w=smoothstep(q-.12,q+.04,c);vec3 h=min(texture2D(t,u).rgb,vec3(9.));w*=1.+min(dot(h,vec3(.33)),3.)*.9;s+=vec4(h*w,w);}}gl_FragColor=vec4(s.rgb/s.a,1.);}` };
-const GRADE = { uniforms: { tDiffuse: { value: null }, sh: { value: new THREE.Vector3() }, li: { value: new THREE.Vector3() }, ex: { value: 1 }, vg: { value: 1 }, uT: uTime }, vertexShader: FULL, fragmentShader: `varying vec2 vUv;uniform sampler2D tDiffuse;uniform vec3 sh,li;uniform float ex,vg,uT;
+const GRADE = { uniforms: { tDiffuse: { value: null }, sh: { value: new THREE.Vector3() }, li: { value: new THREE.Vector3() }, ex: { value: 1 }, vg: { value: 1 }, ab: { value: 0 }, uT: uTime }, vertexShader: FULL, fragmentShader: `varying vec2 vUv;uniform sampler2D tDiffuse;uniform vec3 sh,li;uniform float ex,vg,uT,ab;
   vec3 film(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);} float h(vec2 p){return fract(sin(dot(p,vec2(12.98,78.23)))*43758.5);}
-  void main(){vec3 c=texture2D(tDiffuse,vUv).rgb*ex;c=film(c*.86);c=pow(c,vec3(1./2.2));float l=dot(c,vec3(.3,.59,.11));c=mix(c+sh*(1.-l)*(1.-l)*.55,c*li,smoothstep(.0,.75,l));c=mix(vec3(l),c,.94);c=mix(c,c*c*(3.-2.*c),.40);float v=1.-vg*smoothstep(.30,.82,length(vUv-.5))*.72;c*=v;c+=(h(vUv*911.+fract(uT))-.5)*.018;gl_FragColor=vec4(c,1.);}` };
+  void main(){vec2 q=(vUv-.5)*ab;vec3 c=vec3(texture2D(tDiffuse,vUv-q).r,texture2D(tDiffuse,vUv).g,texture2D(tDiffuse,vUv+q).b)*ex;c=film(c*.86);c=pow(c,vec3(1./2.2));float l=dot(c,vec3(.3,.59,.11));c=mix(c+sh*(1.-l)*(1.-l)*.55,c*li,smoothstep(.0,.75,l));c=mix(vec3(l),c,.94);c=mix(c,c*c*(3.-2.*c),.40);float v=1.-vg*smoothstep(.30,.82,length(vUv-.5))*.72;c*=v;c+=(h(vUv*911.+fract(uT))-.5)*.018;gl_FragColor=vec4(c,1.);}` };
 
 export class World {
   constructor(canvas, board, data) {
@@ -42,14 +42,13 @@ export class World {
     const r = this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
     r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.toneMapping = THREE.NoToneMapping;
     this.scene = new THREE.Scene(); this.camera = new THREE.PerspectiveCamera(28, 1, .5, 120);
-    const pm = new THREE.PMREMGenerator(r); this.scene.environment = pm.fromScene(new RoomEnvironment(), .04).texture; pm.dispose();
     this.sun = new THREE.DirectionalLight('#fff', 3); const s = this.sun.shadow; this.sun.castShadow = true; s.mapSize.set(3072, 3072); Object.assign(s.camera, { left: -15, right: 15, top: 15, bottom: -15, near: 1, far: 44 }); s.bias = -.0004; s.normalBias = .035; s.radius = 3;
     this.hemi = new THREE.HemisphereLight('#fff', '#555', 1); this.scene.add(this.sun, this.sun.target, this.hemi);
     this.fireLight = new THREE.PointLight('#ff9a4a', 8, 8, 1.25); this.scene.add(this.fireLight);
     this.flash = new THREE.PointLight('#ff8a35', 0, 26, 1.3); this.scene.add(this.flash);
     this.skyCanvas = Object.assign(document.createElement('canvas'), { width: 512, height: 512 }); this.sky = new THREE.CanvasTexture(this.skyCanvas); this.sky.colorSpace = THREE.SRGBColorSpace; this.scene.background = this.sky;
-    this.sunDir = new THREE.Vector3(0, 1, 0); this.uSelf = { value: .15 }; this.sprites = new Sprites(this); this.scene.environment = null; this.scene.fog = new THREE.Fog('#000', 20, 50);
-    this.view = { yaw: 0, yawTo: 0, pitch: HIGH, pitchTo: HIGH, own: false, dist: 17, distTo: 17, at: new THREE.Vector3(), to: new THREE.Vector3() }; this.shake = 0; this.pad = { bottom: 0, top: 0 }; this.rims = []; this.look = LOOK.night; this.scale = Math.min(devicePixelRatio || 1, 2);
+    this.sunDir = new THREE.Vector3(0, 1, 0); this.uSelf = { value: .15 }; this.uClock = uTime; this.sprites = new Sprites(this); this.act = { k: 0, to: 0, lean: 1, c: new THREE.Color(), at: new THREE.Vector3() }; this.aura = new THREE.PointLight('#fff', 0, 9, 1.2); this.scene.add(this.aura); this.hold = 0; this.split = 0; this.scene.fog = new THREE.Fog('#000', 20, 50);
+    this.view = { yaw: 0, yawTo: 0, pitch: LOW, pitchTo: LOW, own: false, dist: 17, distTo: 17, at: new THREE.Vector3(), to: new THREE.Vector3() }; this.shake = 0; this.pad = { bottom: 0, top: 0 }; this.look = LOOK.night; this.scale = Math.min(devicePixelRatio || 1, 2);
     this.rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4, depthTexture: new THREE.DepthTexture(4, 4) }); this.composer = new EffectComposer(r, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType })); this.dof = new ShaderPass(new THREE.ShaderMaterial(DOF)); this.bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), .5, .7, .95); this.grade = new ShaderPass(new THREE.ShaderMaterial(GRADE)); this.dof.uniforms.t.value = this.rt.texture; this.dof.uniforms.d.value = this.rt.depthTexture; for (const p of [this.dof, this.bloom, this.grade]) this.composer.addPass(p);
     this.cells = new THREE.DataTexture(new Uint8Array(board.w * board.d * 4), board.w, board.d); this.cells.magFilter = this.cells.minFilter = THREE.NearestFilter; this.cells.needsUpdate = true;
     this.uGround = { cells: { value: this.cells }, size: { value: new THREE.Vector2(board.w, board.d) }, aim: { value: new THREE.Vector4(0, 0, 0, 0) }, aimCol: { value: new THREE.Color('#ff7a2a') }, scorch: { value: [0, 1, 2, 3].map(() => new THREE.Vector4(0, 0, 0, 99)) }, cellGlow: { value: .3 } };
@@ -60,8 +59,15 @@ export class World {
 
   build(pieces) {
     const land = this.land = new Land(this.board, this.data); this.map = land.build(pieces, this.uGround); this.scene.add(this.map); this.campAt = land.campAt; this.uWater = land.uWater;
-    this.beams = beams([[-7, 3.6, -2, 2.4, 10, -.5], [-2.5, 4, -5, 1.6, 11, -.5], [2.5, 3.8, -3, 2.8, 10, -.5], [6.5, 4, -6, 1.8, 11, -.5]]); this.scene.add(this.beams);
+    this.leafFrame(); this.beams = beams([[-7, 3.6, -2, 2.4, 10, -.5], [-2.5, 4, -5, 1.6, 11, -.5], [2.5, 3.8, -3, 2.8, 10, -.5], [6.5, 4, -6, 1.8, 11, -.5]]); this.scene.add(this.beams);
     if (this.campAt) { this.fireLight.position.copy(this.campAt).add(new THREE.Vector3(0, .95, 0)); this.campfire(); } this.fireflies(); this.dust();
+  }
+  // dark leaves close to your eyes: they frame the picture, out of focus
+  leafFrame() {
+    const map = leaves(21, ['#0a1008', '#121b0c', '#1d2a10', '#33431a', '#59662a']), geo = new THREE.PlaneGeometry(1, 1), uv = geo.attributes.uv; for (let i = 0; i < 4; i++) uv.setX(i, uv.getX(i) * .25); let k = 3; const q = () => (k = k * 16807 % 2147483647) / 2147483647, L = [], M = new THREE.Matrix4(), P = new THREE.Vector3(), Q = new THREE.Quaternion(), S = new THREE.Vector3(), Z = new THREE.Vector3(0, 0, 1);
+    for (const [cx, cy, n, a, b] of [[-1, 1.02, 26, .26, .16], [1, 1.02, 24, .22, .18], [-1, -.75, 16, .10, .22], [1, -.70, 16, .10, .22]]) for (let i = 0; i < n; i++) L.push({ x: cx * (1.06 - Math.abs(q() + q() - 1) * a), y: cy + (q() - .5) * 2 * b, s: .10 + q() * .10, p: q() * 6, r: (q() - .5) * .8 });
+    const g = new THREE.InstancedMesh(geo, this.leafMat = new THREE.MeshBasicMaterial({ map, alphaTest: .5, fog: false }), L.length); g.frustumCulled = false; g.renderOrder = 9; this.scene.add(this.camera); this.camera.add(g);
+    every(() => { const h = Math.tan(this.camera.fov * Math.PI / 360) * 2.4, w = h * this.camera.aspect, u = Math.min(h, w * 1.3), oy = (this.pad.bottom - this.pad.top) / this.h * h; L.forEach((d, i) => { P.set(d.x * w + Math.sin(clock.t * .7 + d.p) * .012 * u - Math.sign(d.x) * (Math.abs(d.x) - 1) * (w - u), d.y * h - oy, -2.4 - i * .0004); g.setMatrixAt(i, M.compose(P, Q.setFromAxisAngle(Z, d.r), S.setScalar(d.s * u * 2))); }); g.instanceMatrix.needsUpdate = true; return true; });
   }
   // paint(list): colours squares. list = [[squares, '#colour', strength], ...]
   paint(list) { const a = this.cells.image.data, w = this.board.w, c = new THREE.Color(); a.fill(0); for (const [ps, col, k = 1] of list) { c.set(col); for (const p of ps) { const i = (p.y * w + p.x) * 4; a[i] = c.r * 255; a[i + 1] = c.g * 255; a[i + 2] = c.b * 255; a[i + 3] = k * 255; } } this.cells.needsUpdate = true; }
@@ -83,12 +89,16 @@ export class World {
   dust() { const { w, d } = this.board; this.motes = this.points(60, '#fff3c4', .045, (i, t, v) => { const a = (i * .618 % 1) * w - w / 2, b = (i * .7548 % 1) * d - d / 2; v.set(a + Math.sin(t * .2 + i) * .7, 1 + (i * .437 % 1) * 2.6 + Math.sin(t * .3 + i * 2) * .3, b + Math.cos(t * .17 + i) * .7); return .30 + .25 * Math.sin(t + i); }); }
 
   setTime(night) {
-    const L = this.look = night ? LOOK.night : LOOK.day; this.night = night; this.sun.color.set(L.sun); this.sun.intensity = L.sunE; this.sun.position.set(...L.sunAt); this.sunDir.copy(this.sun.position).normalize(); this.hemi.color.set(L.up); this.hemi.groundColor.set(L.down); this.hemi.intensity = L.hemi; this.bloom.strength = L.bloom; this.scene.fog.color.set(L.fog); [this.scene.fog.near, this.scene.fog.far] = L.fogAt; dapple.value = L.dapple; this.uSelf.value = L.self; this.uGround.cellGlow.value = L.cell;
+    const L = this.look = night ? LOOK.night : LOOK.day; this.night = night; this.sun.color.set(L.sun); this.sun.intensity = L.sunE; this.sun.position.set(...L.sunAt); this.sunDir.copy(this.sun.position).normalize(); this.hemi.color.set(L.up); this.hemi.groundColor.set(L.down); this.hemi.intensity = L.hemi; this.bloom.strength = L.bloom; this.scene.fog.color.set(L.fog); dapple.value = L.dapple; this.land.paintFar(L.fog, L.tree); this.leafMat.color.set(night ? '#5a6a9a' : '#ffffff'); this.uSelf.value = L.self; this.uGround.cellGlow.value = L.cell;
     const g0 = this.grade.uniforms; g0.sh.value.set(...L.shade); g0.li.value.set(...L.light); g0.ex.value = L.expo; g0.vg.value = L.vig; for (const l of this.land.lamps) { l.l.intensity = L.lamp; l.s.material.opacity = night ? .5 : .14; } this.land.pane.color.set('#ffc870').multiplyScalar(night ? 4.5 : 1.3); this.beams.userData.c.value.set(L.beam[0]).multiplyScalar(L.beam[1]);
-    const W = this.uWater; W.a.value.set(L.water[0]); W.b.value.set(L.water[1]); W.c.value.set(L.water[2]); W.fogC.value.set(L.fog); W.fogR.value.set(...L.fogAt); if (this.campAt) W.glow.value.set(this.campAt.x, this.campAt.z, 0, night ? 3 : 0); if (this.flies) { this.flies.visible = night; this.motes.visible = !night; } for (const r of this.rims) r.value = L.rim;
+    const W = this.uWater; W.a.value.set(L.water[0]); W.b.value.set(L.water[1]); W.c.value.set(L.water[2]); W.fogC.value.set(L.fog); if (this.campAt) W.glow.value.set(this.campAt.x, this.campAt.z, 0, night ? 3 : 0); if (this.flies) { this.flies.visible = night; this.motes.visible = !night; }
     const g = this.skyCanvas.getContext('2d'), G = g.createLinearGradient(0, 0, 0, 512); L.sky.forEach((c, i) => G.addColorStop(i / 2.6, c)); G.addColorStop(1, L.fog); g.fillStyle = G; g.fillRect(0, 0, 512, 512);
     if (night) for (let i = 0; i < 90; i++) { g.globalAlpha = .25 + (i * .37 % 1) * .6; g.fillStyle = '#fff'; g.fillRect(Math.floor(i * 191.7 % 512), Math.floor(i * 83.3 % 260), 1 + (i % 7 === 0), 1 + (i % 7 === 0)); } g.globalAlpha = 1; this.sky.needsUpdate = true;
   }
+  // the big moment of an attack or a spell: the world goes dark, the ground shines in the colour of the magic, the camera leans in
+  mood(k, color, at, lean = 1) { const a = this.act; a.to = k; if (color) a.c.set(color); if (at) a.at.copy(at); if (k) a.lean = lean; }
+  // a hit: time stands still for a moment, the colours split and the picture shakes
+  punch(power = 1) { this.hold = Math.max(this.hold, .055 + .035 * power); if (calm.matches) return; this.split = Math.max(this.split, .007 * power); this.shake = Math.max(this.shake, .055 * power); }
   // ---- the free camera: slide, turn, tilt and zoom. Once you move it yourself (own), the app leaves it alone while everybody is in the picture
   turn(a) { this.view.yawTo += a; this.view.own = true; }
   tilt(a) { const v = this.view; v.pitchTo = Math.min(1.45, Math.max(.16, v.pitchTo + a)); v.own = true; }
@@ -100,7 +110,7 @@ export class World {
   lookAt(points, room = 1) {   // brings all these points into the picture
     const v = this.view; if (v.own && points.every(p => { const s = this.screen(p.clone().setY(p.y + .6)); return s.x > 24 && s.x < this.w - 24 && s.y > this.pad.top && s.y < this.h - this.pad.bottom - 20; })) return;
     const c = new THREE.Vector3(); points.forEach(p => c.add(p)); c.divideScalar(points.length); v.to.copy(c); this.keep(); let r = 1.5; const a = this.aspect || 1, cs = Math.cos(v.yawTo), sn = Math.sin(v.yawTo), sp = Math.sin(v.pitchTo);
-    for (const p of points) { const dx = p.x - c.x, dz = p.z - c.z; r = Math.max(r, (Math.abs(dx * cs - dz * sn) + 1.1) / a, Math.abs(dz * cs + dx * sn) * Math.max(sp, .45) * 1.12 + 1.5); } const D = Math.min(30, Math.max(8, r * room / Math.tan(14 * Math.PI / 180))); v.distTo = v.own ? Math.max(v.distTo, D) : D;
+    for (const p of points) { const dx = p.x - c.x, dz = p.z - c.z; r = Math.max(r, (Math.abs(dx * cs - dz * sn) + (a < 1 ? 1.25 : 1.75)) / a, Math.abs(dz * cs + dx * sn) * Math.max(sp, .45) * 1.12 + 1.5); } const D = Math.min(30, Math.max(8, r * room / Math.tan(14 * Math.PI / 180))); v.distTo = v.own ? Math.max(v.distTo, D) : D;
   }
   size(w, h, pad) {
     this.w = w; this.h = h; Object.assign(this.pad, pad); const free = h - this.pad.bottom - this.pad.top; this.aspect = w / free; this.camera.fov = 28 * Math.min(h / free, 1.9); this.camera.aspect = w / h; this.camera.setViewOffset(w, h, 0, (this.pad.bottom - this.pad.top) / 2, w, h);
@@ -113,10 +123,11 @@ export class World {
   }
   clear(figures) { this.land.clear(this.camera.position, figures, clock.dt); }
   frame(dt) {
-    clock.dt = dt; clock.t += dt; uTime.value = uT.value = clock.t; for (const j of [...clock.jobs]) { j.age += dt; if (j.fn(dt, j.age) === false) clock.jobs.delete(j); }
-    const v = this.view, k = 1 - Math.exp(-dt * 6); v.yaw += (v.yawTo - v.yaw) * k; v.pitch += (v.pitchTo - v.pitch) * k; v.dist += (v.distTo - v.dist) * k; v.at.lerp(v.to, k); const p = v.pitch, c = this.camera; c.position.set(v.at.x + Math.sin(v.yaw) * Math.cos(p) * v.dist, v.at.y + Math.sin(p) * v.dist + .5, v.at.z + Math.cos(v.yaw) * Math.cos(p) * v.dist); const { w, d } = this.board, low = this.land.h(c.position.x + w / 2, c.position.z + d / 2) + .5; if (c.position.y < low) c.position.y = low; c.lookAt(v.at.x, v.at.y + .5, v.at.z);
-    if (this.shake > .001 && !calm.matches) { const s = this.shake; c.position.x += Math.sin(clock.t * 61) * s; c.position.y += Math.sin(clock.t * 53 + 1) * s; } this.shake *= Math.exp(-dt * 5); this.beams.rotation.y = v.yaw; this.beams.position.set(v.at.x, 0, v.at.z); if (this.quiet) return;
-    const flat = 1 - Math.min(1, Math.max(0, (v.pitch - .3) / .9)), D = this.dof.uniforms; D.f.value = v.dist; D.band.value.set(2.2 + v.dist * (.42 - .22 * flat), 10 + v.dist * (1.6 - .7 * flat), 2 + v.dist * (.40 - .20 * flat), 8 + v.dist * (.9 - .4 * flat)); D.edge.value = .10 + .25 * flat; D.k.value = this.plain ? 0 : 1;
-    c.updateMatrixWorld(); this.sprites.frame(dt); const r = this.renderer; r.setRenderTarget(this.rt); r.render(this.scene, c); r.setRenderTarget(null); this.composer.render(dt);
+    if (this.hold > 0) { this.hold -= dt; dt *= .06; } clock.dt = dt; clock.t += dt; uTime.value = uT.value = clock.t; for (const j of [...clock.jobs]) { j.age += dt; if (j.fn(dt, j.age) === false) clock.jobs.delete(j); }
+    const v = this.view, k = 1 - Math.exp(-dt * 6); v.yaw += (v.yawTo - v.yaw) * k; v.pitch += (v.pitchTo - v.pitch) * k; v.dist += (v.distTo - v.dist) * k; v.at.lerp(v.to, k); const A = this.act, L = this.look; A.k += (A.to - A.k) * (1 - Math.exp(-dt * (A.to > A.k ? 7 : 3.5))); this.sun.intensity = L.sunE * (1 - .74 * A.k); this.hemi.intensity = L.hemi * (1 - .58 * A.k); this.scene.backgroundIntensity = 1 - .62 * A.k; this.scene.fog.color.set(L.fog).multiplyScalar(1 - .62 * A.k); this.land.far.value = 1 - .62 * A.k; this.aura.color.copy(A.c); this.aura.intensity = A.k * 11; this.aura.position.copy(A.at).y += 1.1; const F = this.scene.fog; F.near = v.dist + L.fogAt[0]; F.far = v.dist + L.fogAt[1]; this.uWater.fogR.value.set(F.near, F.far); this.uWater.fogC.value.copy(F.color); const lean = A.k * A.lean * (calm.matches ? 0 : 1);
+    const p = Math.max(.16, v.pitch - .09 * lean), dist = v.dist * (1 - .15 * lean), c = this.camera; c.position.set(v.at.x + Math.sin(v.yaw) * Math.cos(p) * dist, v.at.y + Math.sin(p) * dist + .5, v.at.z + Math.cos(v.yaw) * Math.cos(p) * dist); const { w, d } = this.board, low = this.land.h(c.position.x + w / 2, c.position.z + d / 2) + .5; if (c.position.y < low) c.position.y = low; c.lookAt(v.at.x, v.at.y + .5, v.at.z);
+    if (this.shake > .001 && !calm.matches) { const s = this.shake; c.position.x += Math.sin(clock.t * 61) * s; c.position.y += Math.sin(clock.t * 53 + 1) * s; } this.shake *= Math.exp(-dt * 5); this.split *= Math.exp(-dt * 8); this.grade.uniforms.ab.value = this.split; this.beams.rotation.y = v.yaw; this.beams.position.set(v.at.x, 0, v.at.z); if (this.quiet) return;
+    const flat = 1 - Math.min(1, Math.max(0, (v.pitch - .3) / .9)), D = this.dof.uniforms; D.f.value = v.dist; D.band.value.set(2.2 + v.dist * (.42 - .22 * flat), 10 + v.dist * (1.6 - .7 * flat), 2 + v.dist * (.36 - .14 * flat), 5 + v.dist * (.62 - .22 * flat)); D.edge.value = .10 + .25 * flat; D.k.value = this.plain ? 0 : 1;
+    c.updateMatrixWorld(); this.sprites.frame(); const r = this.renderer; r.setRenderTarget(this.rt); r.render(this.scene, c); r.setRenderTarget(null); this.composer.render(dt);
   }
 }

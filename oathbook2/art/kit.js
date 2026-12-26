@@ -1,0 +1,18 @@
+// Small drawing kit for the characters, on top of the pxl pixel-art tool. A figure is a stack of parts;
+// every part is a drawn shape with its own colour steps, and gets a dark line around it when it is laid down.
+const CW = 96, CH = 96, FEET = 90, CX0 = 48;
+const newPart = () => new Array(CW * CH).fill(null), put = (b, x, y, k) => { x = Math.floor(x); y = Math.floor(y); if (x >= 0 && y >= 0 && x < CW && y < CH && k) b[y * CW + x] = k; };
+const at = (b, x, y) => x < 0 || y < 0 || x >= CW || y >= CH ? null : b[y * CW + x];
+const lim = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), step = (ramp, v) => ramp[lim(Math.floor(v * ramp.length), 0, ramp.length - 1)];
+const curve = pts => { const o = [], n = pts.length; for (let i = 0; i < n; i++) { const [p0, p1, p2, p3] = [-1, 0, 1, 2].map(k => pts[(i + k + n) % n]); for (let s = 0; s < 6; s++) { const t = s / 6, f = j => .5 * (2 * p1[j] + (p2[j] - p0[j]) * t + (2 * p0[j] - 5 * p1[j] + 4 * p2[j] - p3[j]) * t * t + (3 * p1[j] - p0[j] - 3 * p2[j] + p3[j]) * t ** 3); o.push([f(0), f(1)]); } } return o; };
+// closed shape; col = one colour key, or (x, y) => key
+function shape(b, pts, col, soft = true) { const P = soft ? curve(pts) : pts, ys = P.map(p => p[1]); for (let y = Math.floor(Math.min(...ys)); y <= Math.max(...ys); y++) { const X = []; for (let i = 0; i < P.length; i++) { const [ax, ay] = P[i], [bx, by] = P[(i + 1) % P.length], q = y + .5; if ((ay <= q) !== (by <= q)) X.push(ax + (q - ay) / (by - ay) * (bx - ax)); } X.sort((p, q) => p - q); for (let i = 0; i + 1 < X.length; i += 2) for (let x = Math.ceil(X[i] - .5); x + .5 < X[i + 1]; x++) put(b, x, y, typeof col === 'function' ? col(x, y) : col); } }
+// a limb from a to b that gets wider or thinner; v (0..1) = brightness across it, light from the upper left
+function limb(b, [ax, ay], [bx, by], r0, r1, ramp, bias = 0) { const vx = bx - ax, vy = by - ay, L = vx * vx + vy * vy || 1; for (let y = Math.floor(Math.min(ay, by) - 8); y < Math.max(ay, by) + 8; y++) for (let x = Math.floor(Math.min(ax, bx) - 8); x < Math.max(ax, bx) + 8; x++) { const t = lim(((x + .5 - ax) * vx + (y + .5 - ay) * vy) / L), r = r0 + (r1 - r0) * t, dx = x + .5 - ax - vx * t, dy = y + .5 - ay - vy * t; if (dx * dx + dy * dy <= r * r) put(b, x, y, step(ramp, .55 - (dx * .7 + dy * .5) / r * .42 + bias)); } }
+function stroke(b, x0, y0, x1, y1, k) { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1); for (let i = 0; i <= n; i++) put(b, Math.round(x0 + (x1 - x0) * i / n), Math.round(y0 + (y1 - y0) * i / n), k); }
+// lays a part on the figure: black line where it meets the air, a darker shade of itself where it lies on another part
+function lay(fig, b, inner = true) { for (let y = 0; y < CH; y++) for (let x = 0; x < CW; x++) { if (at(b, x, y)) continue; const n = at(b, x, y - 1) || at(b, x, y + 1) || at(b, x - 1, y) || at(b, x + 1, y); if (n) { if (!at(fig, x, y)) put(fig, x, y, 'k'); else if (inner && at(fig, x, y) !== 'k') put(fig, x, y, DEEP[n] || 'k'); } } for (let i = 0; i < b.length; i++) if (b[i]) fig[i] = b[i]; }
+const draw = (fig, fn, inner) => { const b = newPart(); fn(b); lay(fig, b, inner); return b; };
+// a figure lying down or leaning: turned around its feet, then every pixel snapped to the grid again
+function turned(fig, deg, dx, dy) { const o = newPart(), a = deg * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), cy = FEET - 6; for (let y = 0; y < CH; y++) for (let x = 0; x < CW; x++) { const u = x - CX0 - dx, v = y - cy - dy, k = at(fig, Math.round(CX0 + u * c + v * s), Math.round(cy - u * s + v * c)); if (k) put(o, x, y, k); } return o; }
+const show = (c, fig, col, row) => { for (let i = 0; i < fig.length; i++) if (fig[i]) c.px(col * CW + i % CW, row * CH + Math.floor(i / CW), fig[i]); };
