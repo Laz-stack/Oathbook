@@ -1,0 +1,20 @@
+# Build list
+
+Approved by the owner on 2026-12-26/27: "do all of that, don't stop." Work from top to bottom. After each part: test, commit, push, update the private page "Oathbook 2 art test", tick it here with a short note of what is missing.
+
+Owner's choices: heroes are drawn from parts (body, hair, outfit, weapon); everything goes on the same private page.
+
+- [ ] **A. Hero creator (levels 1 to 5):** species, class, background; ability scores by slow cinematic 3D dice, fixed set or points; skills, feats, languages, gear, spells; subclass from level 3; looks with the hero shown live; name and backstory; hero sheet; save, open, copy, delete
+- [ ] **B. Real fights:** own hero; initiative, cover, opportunity attacks, death saves, hiding, light; weapons, armor, class features, conditions; more maps (cave, dungeon, village, road)
+- [ ] **C. Spells up to 3rd level:** each with its own effect; spell gallery
+- [ ] **D. Monsters for levels 1 to 5:** pixel figures, attacks, special tricks
+- [ ] **E. AI Dungeon Master and story:** story text, choices, checks, 3D picture of the place; quests, treasure, shops, rests, leveling up; story memory, saving in a fight, backups
+- [ ] **F. Teammates:** up to 3, played by the player or the AI
+- [ ] **G. Finishing touches:** home screen, menus, more music and sound, weather
+- [ ] **H. Levels 6 to 10**
+- [ ] **I. Levels 11 to 20**
+- [ ] **J. Remaining monsters** (about 500 in total)
+
+## Notes for whoever continues
+
+- The rulebooks are never committed. Facts and numbers in our own words only.
