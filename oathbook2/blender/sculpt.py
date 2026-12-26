@@ -6,7 +6,7 @@ import bpy
 from mathutils import Matrix, Quaternion, Vector
 from skimage.measure import marching_cubes
 
-LIGHT = .36  # share of triangles kept; the normals stay exact, so it still looks smooth
+LIGHT = .55  # share of triangles kept; the normals stay exact, so it still looks smooth
 V = lambda *a: np.array(a, float)
 def lin(h):
     h = h.lstrip('#'); c = np.array([int(h[i:i+2], 16)/255 for i in (0, 2, 4)])
@@ -42,9 +42,31 @@ def chain(pts, rad, k=.01, flat=None, steps=5):
         for s in range(steps):
             t = s/steps; Q.append(.5*((2*p1)+(-p0+p2)*t+(2*p0-5*p1+4*p2-p3)*t*t+(-p0+3*p1-3*p2+p3)*t**3)); rr.append(r[i]+(r[i+1]-r[i])*t)
     Q.append(P[-1]); rr.append(r[-1]); fs = [cone(Q[i], Q[i+1], rr[i], rr[i+1], flat) for i in range(len(Q)-1) if np.linalg.norm(Q[i+1]-Q[i]) > 1e-6]
-    def f(p):
+    Q = np.array(Q); R_ = max(rr); lo, hi = Q.min(0)-R_, Q.max(0)+R_
+    def near(p):
         d = fs[0](p)
         for g in fs[1:]: d = np.minimum(d, g(p))
+        return d
+    def f(p):
+        o = np.linalg.norm(np.maximum(np.maximum(lo-p, p-hi), 0), axis=1); m = o < .05
+        if m.all(): return near(p)
+        d = o+.01
+        if m.any(): d[m] = near(p[m])
+        return d
+    return f
+def ribbon(pts, wid, thick, face, steps=5):
+    """Flat strand (hair, straps): wid = half widths, thick = share of the width, face = direction its flat side looks at, per point."""
+    P = np.array(pts, float); n = len(P); w = np.array(wid, float); F = np.array(face, float); Q = []; rr = []; ff = []
+    for i in range(n-1):
+        p0, p1, p2, p3 = P[max(i-1, 0)], P[i], P[i+1], P[min(i+2, n-1)]
+        for s in range(steps): t = s/steps; Q.append(.5*((2*p1)+(-p0+p2)*t+(2*p0-5*p1+4*p2-p3)*t*t+(-p0+3*p1-3*p2+p3)*t**3)); rr.append(w[i]+(w[i+1]-w[i])*t); ff.append(F[i]+(F[i+1]-F[i])*t)
+    Q.append(P[-1]); rr.append(w[-1]); Q = np.array(Q); lo, hi = Q.min(0)-max(rr), Q.max(0)+max(rr); fs = [cone(Q[i], Q[i+1], rr[i], rr[i+1], (tuple(ff[i]), thick)) for i in range(len(Q)-1)]
+    def f(p):
+        o = np.linalg.norm(np.maximum(np.maximum(lo-p, p-hi), 0), axis=1); m = o < .04; d = o+.01
+        if m.any():
+            q = p[m]; e = fs[0](q)
+            for g in fs[1:]: e = np.minimum(e, g(q))
+            d[m] = e
         return d
     return f
 def box(c, h, r=.01, R=None):
@@ -114,6 +136,22 @@ class Model:
     """A list of parts. Each part: a shape, a paint (colour or function), a material and the bones that move it."""
     def __init__(s, name): s.name = name; s.parts = []; s.bones = []
     def add(s, f, lo, hi, step, col, mat='paint', bones=None, keep=1, ao=True, tone=(.42, .30)): s.parts.append(dict(f=f, lo=V(*lo), hi=V(*hi), step=step, col=col, mat=mat, bones=bones, keep=keep, ao=ao, tone=tone))
+    def raw(s, v, f, N, C, mat='leaf', bones=None): s.parts.append(dict(raw=(np.array(v, float), f, np.array(N, float), np.array(C, float)), mat=mat, bones=bones, ao=False))
+    def tube(s, pts, rad, col, mat='paint', bones=None, sides=8, face=None, thick=1, steps=3, streak=0, dark=None):
+        """Perfectly smooth tube or flat strand along points. face = direction the flat side looks at, per point; dark(points) = shade 0..1."""
+        P = np.array(pts, float); n = len(P); r = np.array(rad if hasattr(rad, '__len__') else [rad]*n, float); F = None if face is None else np.array(face, float); C = []; R = []; G = []
+        for i in range(n-1):
+            p0, p1, p2, p3 = P[max(i-1, 0)], P[i], P[i+1], P[min(i+2, n-1)]
+            for k in range(steps): t = k/steps; C.append(.5*((2*p1)+(-p0+p2)*t+(2*p0-5*p1+4*p2-p3)*t*t+(-p0+3*p1-3*p2+p3)*t**3)); R.append(r[i]+(r[i+1]-r[i])*(t*t*(3-2*t))); G.append(None if F is None else F[i]+(F[i+1]-F[i])*t)
+        C.append(P[-1]); R.append(r[-1]); G.append(None if F is None else F[-1]); C = np.array(C); m = len(C); T = np.gradient(C, axis=0); T /= np.maximum(np.linalg.norm(T, axis=1), 1e-9)[:, None]; up = V(0, 0, 1) if abs(T[0][2]) < .9 else V(1, 0, 0)
+        v = []; N = []; K = []; base = lin(col) if isinstance(col, str) else V(*col); rn = np.random.RandomState(len(s.parts)*7+3); st = 1+streak*(rn.rand(sides)-.5)*2; sh = np.ones(m) if dark is None else dark(C)
+        for i in range(m):
+            f = G[i] if F is not None else up; b = np.cross(T[i], f); b /= max(np.linalg.norm(b), 1e-9); f = np.cross(b, T[i]); up = f
+            for j in range(sides): a = 2*math.pi*j/sides; c_, s_ = math.cos(a), math.sin(a); v.append(C[i]+b*R[i]*c_+f*R[i]*thick*s_); q = b*c_*thick+f*s_; q /= np.linalg.norm(q); N.append(q); K.append(base*st[j]*sh[i]*(.84+.22*(q[2]*.5+.5)))
+        fc = [(i*sides+j, i*sides+(j+1) % sides, (i+1)*sides+(j+1) % sides, (i+1)*sides+j) for i in range(m-1) for j in range(sides)]
+        fc = [tuple(reversed(q)) for q in fc]; k = len(v)
+        for e, i, o in ((0, 0, -1), (m-1, (m-1)*sides, 1)): v.append(C[e]); N.append(T[e]*o); K.append(base*sh[e]); fc += [(len(v)-1, i+(j+1) % sides, i+j) if o > 0 else (len(v)-1, i+j, i+(j+1) % sides) for j in range(sides)]
+        s.raw(v, fc, N, K, mat, bones)
     def bone(s, name, a, b, parent=None): s.bones.append((name, V(*a), V(*b), parent))
     def all(s, p, skip=None):
         d = np.full(len(p), 9.)
@@ -123,14 +161,28 @@ class Model:
             if m.any(): d[m] = np.minimum(d[m], q['f'](p[m]))
         return d
     def mesh_part(s, q):
-        n = np.maximum(np.ceil((q['hi']-q['lo'])/q['step']).astype(int)+1, 3); ax = [q['lo'][i]+np.arange(n[i])*q['step'] for i in range(3)]
-        G = np.stack(np.meshgrid(*ax, indexing='ij'), -1).reshape(-1, 3); d = np.concatenate([q['f'](G[i:i+400000]) for i in range(0, len(G), 400000)]).reshape(n)
+        # a coarse look first; only the space near the surface is measured finely
+        h = q['step']; K = 4; m = np.maximum(np.ceil((q['hi']-q['lo'])/(h*K)).astype(int), 1); n = m*K+1; ax = [q['lo'][i]+np.arange(n[i])*h for i in range(3)]
+        ev = lambda P: np.concatenate([q['f'](P[i:i+300000]) for i in range(0, len(P), 300000)]) if len(P) else np.zeros(0)
+        c = ev(np.stack(np.meshgrid(*[a[::K] for a in ax], indexing='ij'), -1).reshape(-1, 3)).reshape(m+1); near = np.abs(c) < h*K*2.6
+        cell = np.zeros(m, bool); lowc = np.full(m, 9.)
+        for a in (0, 1):
+            for b in (0, 1):
+                for e in (0, 1): sl = (slice(a, m[0]+a), slice(b, m[1]+b), slice(e, m[2]+e)); cell |= near[sl]; g = c[sl]; lowc = np.where(np.abs(g) < np.abs(lowc), g, lowc)
+        up = lambda A: np.pad(A.repeat(K, 0).repeat(K, 1).repeat(K, 2), ((0, 1),)*3, mode='edge'); d = up(np.sign(lowc)*np.maximum(np.abs(lowc), h*2)); mk = up(cell).copy()
+        for a in range(3): sh = np.roll(mk, 1, a); sh[tuple(slice(0, 1) if i == a else slice(None) for i in range(3))] = False; mk |= sh
+        ix = np.nonzero(mk); d[ix] = ev(np.stack([ax[i][ix[i]] for i in range(3)], -1))
         d = np.pad(d, 1, constant_values=q['step']*2)
         v, fc, _, _ = marching_cubes(d.astype(np.float32), 0); v = (v-1)*q['step']+q['lo']
         me = bpy.data.meshes.new('p'); me.from_pydata(v.tolist(), [], fc.tolist()); ob = bpy.data.objects.new('p', me); bpy.context.collection.objects.link(ob)
         if q['keep']*LIGHT < 1:
             m = ob.modifiers.new('d', 'DECIMATE'); m.ratio = q['keep']*LIGHT; dg = bpy.context.evaluated_depsgraph_get(); m2 = bpy.data.meshes.new_from_object(ob.evaluated_get(dg)); ob.modifiers.clear(); ob.data = m2; me = m2
         me.validate(); return ob
+    def raw_part(s, q, mats):
+        v, f, N, C = q['raw']; me = bpy.data.meshes.new('p'); me.from_pydata(v.tolist(), [], f); ob = bpy.data.objects.new('p', me); bpy.context.collection.objects.link(ob); ca = me.color_attributes.new('Col', 'FLOAT_COLOR', 'POINT')
+        ca.data.foreach_set('color', np.concatenate([np.clip(C, 0, 1), np.ones((len(v), 1))], 1).ravel().astype(np.float32)); me.shade_smooth(); me.normals_split_custom_set_from_vertices((N/np.maximum(np.linalg.norm(N, axis=1), 1e-9)[:, None]).tolist()); me.materials.append(mats[q['mat']])
+        if q['bones']: s.weigh(ob, q['bones'], v)
+        return ob
     def paint(s, ob, q, mats):
         me = ob.data; n = len(me.vertices); v = np.empty(n*3); me.vertices.foreach_get('co', v); v = v.reshape(-1, 3); e = q['step']*.6; f = q['f']
         N = np.stack([f(v+V(*(e*(i == a) for i in range(3))))-f(v-V(*(e*(i == a) for i in range(3)))) for a in range(3)], -1); N /= np.maximum(np.linalg.norm(N, axis=1), 1e-9)[:, None]
@@ -161,7 +213,9 @@ class Model:
                 if z > 0: g.add(np.nonzero(q == z)[0].tolist(), z/50, 'REPLACE')
     def build(s, scale):
         M = materials(); obs = []
-        for q in s.parts: o = s.mesh_part(q); s.paint(o, q, M); obs.append(o)
+        for q in s.parts:
+            if 'raw' in q: obs.append(s.raw_part(q, M)); continue
+            o = s.mesh_part(q); s.paint(o, q, M); obs.append(o)
         bpy.ops.object.select_all(action='DESELECT')
         for o in obs: o.select_set(True)
         bpy.context.view_layer.objects.active = obs[0]
@@ -177,32 +231,99 @@ class Model:
     def mark(s, name, bone, at):
         """A named point that follows a bone, so the app knows where the staff tip or the hand is."""
         e = bpy.data.objects.new(name, None); bpy.context.collection.objects.link(e); e.parent = s.arm; e.parent_type = 'BONE'; e.parent_bone = bone; bpy.context.view_layer.update(); e.matrix_world = Matrix.Translation(Vector(at)*s.scale)
-    def clip(s, name, keys, loop=False):
-        """keys = [(seconds, {bone: (rx, ry, rz) degrees in figure axes, 'move': (x,y,z)})]"""
-        ar = s.arm; act = bpy.data.actions.new(name); ar.animation_data_create(); ar.animation_data.action = act; FPS = 30; bones = {b[0] for b in s.bones}
+    LAG = dict(chest=.02, neck=.03, head=.05, armL=.03, armR=.02, foreL=.055, foreR=.035, handL=.085, handR=.05)   # seconds
+    def clip(s, name, keys, loop=False, feet=None, lag=1, legs='ik'):
+        """keys = [(seconds, {bone: (rx, ry, rz) degrees in figure axes, 'move': (x,y,z), 'footL': (dx, dy, dz, toe degrees)})]
+        Between the keys everything follows smooth curves. Feet stay planted unless a key moves them; feet(t) can give their path."""
+        ar = s.arm; act = bpy.data.actions.new(name); ar.animation_data_create(); ar.animation_data.action = act; FPS = 30; info = {n: (x, y, p) for n, x, y, p in s.bones if n not in s.soft}
         for pb in ar.pose.bones: pb.rotation_mode = 'QUATERNION'
-        last = {}; info = {n: (x, y, p) for n, x, y, p in s.bones}
         def quat(v, T):  # local turn of a bone; T = total turn of its parent
             if v[0] == 'abs': return T.inverted() @ euler(v[1:])
             if v[0] == 'dir': return T.inverted() @ Vector(v[1]).rotation_difference(Vector(v[2]))
             return euler(v)
+        K = {b: [] for b in info}; mv = []; ft = {'L': [], 'R': []}; fk = []; T_ = np.array([t for t, _ in keys], float); dur = T_[-1]
         for t, k in keys:
             tot = {None: Quaternion()}
             for b, (x, y, par) in info.items():
                 v = k.get(b, (0, 0, 0))
                 if v[0] == 'aim': v = ('dir', tuple(y-x), tuple(v[1:4]))
                 Q = quat(v, tot[par]); tot[b] = tot[par] @ Q
-                if b not in bones: continue
-                pb = ar.pose.bones[b]; A = pb.bone.matrix_local.to_quaternion(); q = A.inverted() @ Q @ A
-                if b in last and last[b].dot(q) < 0: q.negate()
-                last[b] = q; pb.rotation_quaternion = q; pb.keyframe_insert('rotation_quaternion', frame=t*FPS)
-            pb = ar.pose.bones['hips']; mv = Vector(k.get('move', (0, 0, 0)))*s.scale; pb.location = pb.bone.matrix_local.to_3x3().inverted() @ mv; pb.keyframe_insert('location', frame=t*FPS)
+                if K[b] and K[b][-1].dot(Q) < 0: Q.negate()
+                K[b].append(Q.copy())
+            mv.append(k.get('move', (0, 0, 0))); fk.append(k.get('legs', 0.)); [ft[S].append(k.get('foot'+S, (0, 0, 0, 0))) for S in 'LR']
+        curve = lambda A: _curve(T_, np.array([list(a) if hasattr(a, '__len__') else [a] for a in A], float), loop)
+        cu = {b: curve(K[b]) for b in info}; cm = curve(mv); cf = {S: curve(ft[S]) for S in 'LR'}; ck = curve(fk); last = {}; pos = {b: Vector(x) for b, (x, _, _) in info.items()}; n = int(round(dur*FPS))
+        for fr in range(n+1):
+            t = min(fr/FPS, dur) if fr < n else dur; tot = {None: Quaternion()}; where = {}; m_ = Vector(cm(t)); loc = {}
+            for b, (x, y, par) in info.items():
+                l = s.LAG.get(b, 0)*lag; tt = (t-l) % dur if loop else max(0, t-l*min(1, (dur-t)/max(l*3, 1e-6), t/max(l*2, 1e-6))); q = Quaternion(cu[b](tt)); q.normalize()
+                where[b] = (where[par]+tot[par] @ (pos[b]-pos[par])) if par else pos[b]+m_
+                if b[:5] == 'thigh' and legs == 'ik':
+                    S = b[5:]; f4 = feet(t, S) if feet else cf[S](t); w = 1-float(ck(t)[0])
+                    if w > .001: s.leg(S, info, pos, where[b], tot[par], f4, w, loc, q, cu, tt)
+                if b in loc: q = loc[b]
+                tot[b] = tot[par] @ q; pb = ar.pose.bones[b]; A = pb.bone.matrix_local.to_quaternion(); g = A.inverted() @ q @ A
+                if b in last and last[b].dot(g) < 0: g.negate()
+                last[b] = g; pb.rotation_quaternion = g; pb.keyframe_insert('rotation_quaternion', frame=fr)
+            pb = ar.pose.bones['hips']; pb.location = pb.bone.matrix_local.to_3x3().inverted() @ (m_*s.scale); pb.keyframe_insert('location', frame=fr)
         tr = ar.animation_data.nla_tracks.new(); tr.name = name; st = tr.strips.new(name, 0, act); tr.mute = True; ar.animation_data.action = None
         for pb in ar.pose.bones: pb.rotation_quaternion = (1, 0, 0, 0); pb.location = (0, 0, 0)
+    soft = ()   # bones that the app moves itself: cloth, hair, ears
+    def leg(s, S, info, pos, hip, T, f4, w, loc, q0, cu, tt):
+        """Bends hip and knee so that the foot is exactly where it should be."""
+        th, sh, fo = 'thigh'+S, 'shin'+S, 'foot'+S; kn, an = pos[sh], pos[fo]; a = (kn-pos[th]).length; b = (an-kn).length; aim = an+Vector(f4[:3]); d = aim-hip; L = min(d.length, (a+b)*.999); d.normalize()
+        side = 1 if S == 'L' else -1; pole = T @ Vector((side*.22, -1, 0)); pole = (pole-d*pole.dot(d)).normalized(); c = max(-1, min(1, (a*a+L*L-b*b)/(2*a*L))); knee = hip+d*a*c+pole*a*math.sqrt(1-c*c)
+        q1 = T.inverted() @ (kn-pos[th]).rotation_difference(knee-hip); k1 = Quaternion(cu[th](tt)).normalized(); loc[th] = k1.slerp(q1, w); T1 = T @ loc[th]; q2 = T1.inverted() @ (an-kn).rotation_difference(hip+d*L-knee); loc[sh] = Quaternion(cu[sh](tt)).normalized().slerp(q2, w)
+        T2 = T1 @ loc[sh]; loc[fo] = Quaternion(cu[fo](tt)).normalized().slerp(T2.inverted() @ euler((f4[3], 0, 0)), w)
+
+def _curve(T, Y, loop):
+    """Smooth curve through the keys that never swings past them (monotone cubic)."""
+    n = len(T); h = np.diff(T)[:, None]; dl = np.diff(Y, axis=0)/h; M = np.zeros_like(Y)
+    def mid(a, b, ha, hb): w1, w2 = 2*hb+ha, hb+2*ha; return np.where(a*b > 0, (w1+w2)/(w1/np.where(a == 0, 1, a)+w2/np.where(b == 0, 1, b)+1e-30), 0)
+    for i in range(1, n-1): M[i] = mid(dl[i-1], dl[i], h[i-1], h[i])
+    if loop: M[0] = M[-1] = mid(dl[-1], dl[0], h[-1], h[0])
+    def f(t):
+        i = int(np.clip(np.searchsorted(T, t, 'right')-1, 0, n-2)); g = T[i+1]-T[i]; u = (t-T[i])/g; return (2*u**3-3*u*u+1)*Y[i]+(u**3-2*u*u+u)*g*M[i]+(3*u*u-2*u**3)*Y[i+1]+(u**3-u*u)*g*M[i+1]
+    return f
+def stride(L, lift, share=.6, roll=24):
+    """Foot path of a walk: L = length on the ground, share = part of the time the foot stands. Returns path(phase) = (dy, dz, toe degrees)."""
+    def f(p):
+        p %= 1
+        if p < share: u = p/share; return (-L/2+L*u, .030*max(0, (u-.62)/.38)**1.6, -roll*.55*max(0, 1-u/.16)+roll*1.25*max(0, (u-.62)/.38)**1.4)
+        u = (p-share)/(1-share); e = u*u*(3-2*u); return (L/2-L*e, .030*(1-u)+lift*math.sin(math.pi*u**.85)**1.2, roll*1.25*(1-u)**1.5-roll*.55*u**3)
+    return f
+
+def steps(base, L=(), R=()):
+    """Feet that stand still and take real steps. base = {'L': (dx, dy)}, L/R = [(start, end, dx, dy, lift)]."""
+    def f(t, S):
+        x, y = base.get(S, (0, 0)); z = p = 0
+        for a, b, nx, ny, up in (L if S == 'L' else R):
+            if t >= b: x, y = nx, ny
+            elif t > a: u = (t-a)/(b-a); e = u*u*(3-2*u); x, y = x+(nx-x)*e, y+(ny-y)*e; z = up*math.sin(math.pi*u); p = 26*math.sin(math.pi*u)*(1-u)-14*u*math.sin(math.pi*u); break
+        return (x, y, z, p)
+    return f
+class Cloth:
+    """Columns of bones for hanging cloth or hair. The app swings them; here they only get their places and their share of the surface.
+    at(angle, z) gives a point of the cloth. angles are measured from the front."""
+    def __init__(s, m, name, parent, angles, zs, at, top=None):
+        s.n = name; s.a = np.array(angles, float); s.z = np.array(zs, float); s.par = parent; s.top = top; soft = []
+        for c, a in enumerate(angles):
+            for r in range(len(zs)-1): b = f'{name}{c}_{r}'; m.bone(b, at(a, zs[r]), at(a, zs[r+1]), parent if r == 0 else f'{name}{c}_{r-1}'); soft.append(b)
+        m.soft = tuple(m.soft)+tuple(soft)
+    def share(s, th, z, w=1., loop=False):
+        """Weights for points at angle th and height z; w = how much of the point belongs to the cloth."""
+        a, Z = s.a, s.z; C = np.zeros((len(a), len(th))); n = len(a)
+        if loop:
+            g = 2*math.pi/n; u = ((th-a[0])/g) % n; i = u.astype(int) % n; f = smooth(0, 1, u-np.floor(u)); np.add.at(C, (i, np.arange(len(th))), 1-f); np.add.at(C, ((i+1) % n, np.arange(len(th))), f)
+        else:
+            i = np.clip(np.searchsorted(a, th)-1, 0, n-2); f = smooth(0, 1, np.clip((th-a[i])/(a[i+1]-a[i]), 0, 1)); np.add.at(C, (i, np.arange(len(th))), 1-f); np.add.at(C, (i+1, np.arange(len(th))), f)
+        R = []; m = len(Z)-1
+        for r in range(m): hi = smooth(Z[r]+.05, Z[r]-.05, z) if r else np.ones(len(z)); lo = smooth(Z[r+1]+.05, Z[r+1]-.05, z) if r < m-1 else 0; R.append(np.clip(hi-lo, 0, 1))
+        return {f'{s.n}{c}_{r}': C[c]*R[r]*w for c in range(n) for r in range(m)}
 
 def materials():
     out = {}
-    for n, rough, metal, em in (('paint', .72, 0, 0), ('skin', .55, 0, 0), ('metal', .34, .75, 0), ('gloss', .18, 0, 0), ('glow', .3, 0, 1.0)):
+    for n, rough, metal, em in (('paint', .72, 0, 0), ('skin', .55, 0, 0), ('metal', .34, .75, 0), ('gloss', .18, 0, 0), ('glow', .3, 0, 1.0), ('cloth', .82, 0, 0), ('leather', .56, 0, 0), ('hair', .48, 0, 0), ('wood', .74, 0, 0), ('stone', .86, 0, 0), ('bark', .88, 0, 0), ('leaf', .62, 0, 0)):
         m = bpy.data.materials.get(n) or bpy.data.materials.new(n); m.use_nodes = True; nt = m.node_tree; b = nt.nodes['Principled BSDF']
         if not any(x.type == 'VERTEX_COLOR' for x in nt.nodes):
             c = nt.nodes.new('ShaderNodeVertexColor'); c.layer_name = 'Col'; nt.links.new(c.outputs[0], b.inputs['Base Color'])
