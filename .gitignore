@@ -1,0 +1,13 @@
+node_modules/
+tests/build/
+tests/results/
+fight_trace.txt
+.env
+.env.*
+*.pem
+*.key
+# never commit real save data or backups made by the app
+oathbook-backup*.json
+*.save.json
+.claude/settings.local.json
+.DS_Store

@@ -1,0 +1,21 @@
+{
+  "name": "oathbook",
+  "version": "70.0.0",
+  "private": true,
+  "description": "D&D 5E (SRD 5.1) character creator and AI Dungeon Master, built as one HTML page",
+  "scripts": {
+    "build": "bash build.sh",
+    "test": "bash tests/run-all.sh",
+    "test:quick": "bash tests/run-all.sh quick",
+    "fightcmp": "bash tests/fightcmp.sh"
+  },
+  "devDependencies": {
+    "@fontsource/alegreya-sans": "^5.2.0",
+    "@fontsource/im-fell-english-sc": "^5.2.0",
+    "@fontsource/literata": "^5.2.0",
+    "@fontsource/press-start-2p": "^5.2.0",
+    "@fontsource/silkscreen": "^5.2.0",
+    "jsdom": "^26.1.0",
+    "playwright": "1.63.0"
+  }
+}

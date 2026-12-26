@@ -1,0 +1,34 @@
+/* Spells part 3b (c): Auto with rules and Auto with AI for the area spells; one hero (no party) */
+import {f13Open} from './f13_head.mjs';
+const H=[['dwarf','cleric',{str:13,dex:10,con:14,int:8,wis:15,cha:12},'Hilda'],['human','druid',{str:10,dex:14,con:13,int:12,wis:15,cha:8},'Wren'],['human','wizard',{str:8,dex:14,con:13,int:15,wis:12,cha:10},'Mira'],['halfling','rogue',{str:8,dex:15,con:14,int:12,wis:10,cha:13},'Pip']];
+const {b,p,errs,URL}=await f13Open(+(process.argv[2]||7),H);
+let bad=0;const T=[];const ck=(ok,m,extra,type)=>{console.log((ok?'ok  ':'FAIL')+' '+m+(extra&&(!ok||process.env.V)?'\n       '+String(extra).slice(0,2400):''));if(!ok)bad++;if(type)T.push([type,m,ok])};
+const E=(f,a)=>p.evaluate(f,a);
+await E(async()=>{await lvTo(5);set3('Hilda',['Spirit Guardians']);set3('Wren',['Call Lightning','Sleet Storm','Plant Growth','Wind Wall','Daylight']);set3('Mira',['Stinking Cloud']);
+  ch('Mira').spellcasting.firstLevelSpells.forEach(s=>s.prepared=false);{const sp=ch('Mira').spellcasting;sp.secondLevelSpells.forEach(s=>s.prepared=false);sp.secondLevelSpells.push({name:'Darkness',prepared:true})}
+  window.only=(ids)=>{DM.cur.combat.foes.forEach(f=>{if(!ids.includes(f.id))f.status='dead'})};
+  const c=DM.cur;c.settings.difficulty='hard';await fight([{type:'bandit'},{type:'cultist'},{type:'guard'},{type:'orc'},{type:'skeleton'}]);foes(60);park();place('Hilda',0,2);place('Wren',0,4);place('Mira',0,6);place('Pip',0,8)});
+const auto=async(n,setup)=>E(async([n,setup])=>{const c=DM.cur,cb=c.combat;await toTurn(n);fresh();foes(60);eval(setup);cb.tctl='auto_rules';const i=LL();pbAutoRules(c);await idle();cb.tctl='manual';
+  return {L:lines(i).filter(t=>/cast|Call Lightning|Spirit|Stinking|Sleet|bolt/i.test(t)),z:f6Zs(c).map(z=>z.k)}},[n,setup]);
+let r=await auto('Hilda',"only(['e1','e2']);place('Hilda',2,4);foeAt('e1',5,4);foeAt('e2',7,4);");
+ck(r.L.some(t=>/You cast Spirit Guardians/.test(t))&&r.z.includes('sg'),'Auto with rules: Hilda casts Spirit Guardians with an enemy within 15 ft and two within 30 ft',JSON.stringify(r),'auto');
+r=await auto('Hilda',"only(['e1']);place('Hilda',2,4);foeAt('e1',9,4);");
+ck(!r.L.some(t=>/Spirit Guardians/.test(t)),'With only one enemy far away, she does not',JSON.stringify(r),'auto');
+r=await auto('Wren',"only(['e1','e2','e4']);place('Wren',0,4);place('Hilda',0,0);place('Mira',0,9);place('Pip',1,9);foeAt('e1',6,4);foeAt('e2',7,4);foeAt('e4',7,5);");
+ck(r.L.some(t=>/You cast Call Lightning/.test(t)),'Auto with rules: outdoors, Wren casts Call Lightning on clustered enemies with no ally near',JSON.stringify(r),'auto');
+r=await E(async()=>{const c=DM.cur,cb=c.combat;await toTurn('Wren');Object.assign(cb.pc,cbFresh(c));W9('Wren',c=>{c.combat.conc=c.combat.conc||{spell:'Call Lightning'}});cb.tctl='auto_rules';const i=LL();pbAutoRules(c);await idle();cb.tctl='manual';
+  const opts=(Object.assign(cb.pc,cbFresh(c)),pbOptions(c).map(o=>o.label));return {L:lines(i).filter(t=>/Call Lightning \(action\)/.test(t)),opts}});
+ck(r.L.length===1,'Next turn, Auto calls a bolt onto the enemies (action, no new slot)',JSON.stringify(r.L),'auto');
+ck(r.opts.some(l=>/Call a lightning bolt/.test(l))&&r.opts.some(l=>/Plant Growth/.test(l))&&r.opts.some(l=>/Wind Wall between you and/.test(l)),'Auto with AI is offered the bolt, Plant Growth and Wind Wall (between Wren and an archer)',JSON.stringify(r.opts.filter(l=>/bolt|Plant|Wind|Sleet|Daylight/.test(l))),'auto');
+r=await E(async()=>{const c=DM.cur;W9('Wren',c=>{if(c.combat.conc)cbEndConc(c,'test')});return 1});
+r=await auto('Mira',"only(['e1','e2','e4','e5']);place('Mira',0,6);place('Hilda',0,0);place('Wren',0,2);place('Pip',0,9);foeAt('e1',6,4);foeAt('e2',7,4);foeAt('e4',6,5);foeAt('e5',7,5);");
+ck(r.L.some(t=>/You cast Stinking Cloud/.test(t)),'Auto with rules: Mira casts Stinking Cloud on three or more enemies that breathe poison (the Skeleton does not count)',JSON.stringify(r),'auto');
+r=await E(async()=>{const c=DM.cur,cb=c.combat;await toTurn('Pip');Object.assign(cb.pc,cbFresh(c));const M=cb.map,z=f6Zs(c,'stink')[0];{let k=0;while(z.cells.includes(k)||mapWho(c,k%M.w,(k/M.w)|0))k++;place('Pip',k%M.w,(k/M.w)|0)}const sq=pbSquares(c).filter(s=>!s.here);
+  return {n:sq.length,bad:sq.filter(s=>z&&z.cells.includes(s.y*M.w+s.x)).length}});
+ck(r.n>0&&r.bad===0,'Auto heroes never walk into the Stinking Cloud on their own ('+r.n+' squares offered, none inside)',JSON.stringify(r),'auto');
+r=await E(async()=>{const c=DM.cur,cb=c.combat;W9('Mira',c=>{if(c.combat.conc)cbEndConc(c,'t')});await toTurn('Mira');fresh();foes(60);only(['e1']);foeAt('e1',7,4);pick('Darkness',{area:{pt:{x:7,y:4}}});
+  await toTurn('Wren');Object.assign(cb.pc,cbFresh(c));return {o:pbOptions(c).map(o=>o.label).filter(l=>/Daylight/.test(l)),help:/3rd-level areas \(Auto with rules\)/.test(HELP.pbauto.h)}});
+ck(r.o.length===1&&r.help,'Auto with AI can choose Daylight to end a magical Darkness; the "?" popup explains the area rules',JSON.stringify(r),'auto');
+console.log('TYPES '+JSON.stringify(T.map(x=>[x[0],x[2]?1:0])));
+console.log('errors',JSON.stringify(errs),bad?'FAILS '+bad:'ALL OK');
+await b.close();process.exit(bad?1:0);

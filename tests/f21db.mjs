@@ -1,0 +1,22 @@
+/* Backup restore when the app saves to the Claude account (db mode): Replace, Add as new copies, Replace again */
+import {chromium} from 'playwright';
+import {f13Open} from './f13_head.mjs';
+let bad=0;const ck=(ok,m,x)=>{console.log((ok?'ok  ':'FAIL')+' '+m+(!ok&&x?'\n       '+String(x).slice(0,1500):''));if(!ok)bad++};
+const A=await f13Open(7);
+const FULL=await A.p.evaluate(async()=>{await fight([{type:'goblin'}]);await dmSave();await DM.chain;return bakBuild('backup')});await A.b.close();
+const b=await chromium.launch();const p=await (await b.newContext()).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.addInitScript(()=>{localStorage.clear();window.STORE={};const subs=[];
+  const fire=()=>subs.forEach(s=>{const pre=s.p+'/';s.cb({docs:Object.keys(STORE).filter(k=>k.startsWith(pre)&&!k.slice(pre.length).includes('/')).map(k=>({data:()=>JSON.parse(STORE[k])}))})});
+  const col=p=>({doc:id=>({set:async d=>{STORE[p+'/'+id]=JSON.stringify(d);setTimeout(fire,0)},delete:async()=>{delete STORE[p+'/'+id];setTimeout(fire,0)}}),onSnapshot:(cb)=>{subs.push({p,cb});setTimeout(fire,0);return ()=>{}}});
+  const db={doc:p=>({collection:n=>col(p+'/'+n)})};window.claude={use:async n=>n==='db'?db:n==='user'?{id:async()=>'u1'}:null}});
+await p.goto('file://'+process.cwd()+'/oathbook.html');await p.waitForTimeout(600);
+const r=await p.evaluate(async(t)=>{const W=ms=>new Promise(r=>setTimeout(r,ms));const o=JSON.parse(t);const n=()=>{const k=Object.keys(STORE);return {c:k.filter(x=>/\/characters\//.test(x)).length,m:k.filter(x=>/\/campaigns\//.test(x)).length}};
+  const out={mode:LIB.mode+'/'+DM.mode,start:n()};const chk=bakCheck(t);
+  let x=await bakApply(chk,'all');await W(50);out.rep=n();out.same=o.characters.every(c=>STORE['data/users/u1/profile/characters/'+c.id]===JSON.stringify(c))&&o.campaigns.every(c=>STORE['data/users/u1/profile/campaigns/'+c.id]===JSON.stringify(c));
+  x=await bakApply(chk,'add');await W(50);out.add=n();out.libItems=LIB.items.length;
+  x=await bakApply(chk,'all');await W(50);out.rep2=n();out.err=x.err||'';return out},FULL);
+ck(r.mode==='db/db'&&r.start.c===0,'The app saves to the Claude account here (db mode), starting empty',JSON.stringify(r));
+ck(r.rep.c===4&&r.rep.m===1&&r.same,'Replace everything writes every character and the campaign to the account, identical to the file',JSON.stringify(r));
+ck(r.add.c===8&&r.add.m===2&&r.libItems===8,'Add as new copies adds 4 characters and 1 campaign next to them',JSON.stringify(r));
+ck(r.rep2.c===4&&r.rep2.m===1&&!r.err,'Replace everything again deletes the copies (only after all writes worked): back to 4 and 1',JSON.stringify(r));
+console.log('errors',JSON.stringify(errs));if(errs.length)bad++;await b.close();console.log(bad?'FAILS '+bad:'ALL OK');process.exit(bad?1:0);
