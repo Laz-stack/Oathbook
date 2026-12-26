@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Oathbook 2 art test</title>
-<meta name="claude:search" content="A small 3D test fight for the tabletop role-playing app Oathbook 2. An elf wizard faces three goblins on a tilted 3D forest map with trees, a stream, ruins and a campfire. The person taps squares to move, casts Fireball, Mage Armor and Web, turns and zooms the map, and switches between day and night. A turn-based tactics game with painted-miniature style figures.">
+<meta name="claude:search" content="A small 3D test fight for the tabletop role-playing app Oathbook 2. An elf wizard faces three goblins on a 3D forest map with trees, a stream, ruins and a campfire. The person taps squares to move, casts Fireball, Mage Armor and Web, turns and zooms the map, and switches between day and night. A turn-based tactics game with detailed pixel art heroes in a 3D world with soft light, and a free camera.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap">
@@ -16,8 +16,8 @@
 
 <header id="order" aria-label="Turn order"></header>
 <nav id="tools" aria-label="Map buttons">
-  <button id="turnL" aria-label="Turn the map left"><svg viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2.6 6.4M4 5v6h6"/></svg></button>
-  <button id="turnR" aria-label="Turn the map right"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.6 6.4M20 5v6h-6"/></svg></button>
+  <button id="view" aria-label="Switch between the high fight view and the low scenery view"><svg viewBox="0 0 24 24"><path d="M4 8V5.500A1.5 1.5 0 0 1 5.500 4H8M16 4h2.500A1.5 1.5 0 0 1 20 5.500V8M20 16v2.500a1.500 1.500 0 0 1-1.500 1.500H16M8 20H5.500A1.500 1.500 0 0 1 4 18.500V16"/><circle cx="12" cy="12" r="2.500"/></svg></button>
+  <button id="spin" aria-label="Drag to turn and tilt the camera" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 12c0-2 4-3.500 9-3.500s9 1.500 9 3.500-4 3.500-9 3.500M15 12.800l-3 2.700 3 2.700M12 4v2"/></svg></button>
   <button id="time" aria-label="Switch day and night"></button>
   <button id="sound" aria-label="Sound on or off"></button>
   <button id="info" aria-label="About this test"><svg viewBox="0 0 24 24"><path d="M9.2 9a2.9 2.9 0 1 1 4.3 2.6c-1 .6-1.5 1.1-1.5 2.3M12 17.6v.1"/></svg></button>
@@ -40,7 +40,7 @@
 
 <dialog id="about">
   <h2>About this test</h2>
-  <p><b>Move:</b> tap a green square. <b>Look around:</b> drag to slide, pinch or scroll to zoom, round arrows to turn the map.</p>
+  <p><b>Move:</b> tap a green square. <b>Free camera:</b> drag to slide. With two fingers: pinch to zoom, twist to turn, slide up or down to tilt. With a mouse: hold the right button to turn and tilt, scroll to zoom. The turn button lets you do it with one finger, and the frame button switches between the high fight view and the low scenery view.</p>
   <p><b>Spells:</b> tap a spell, tap a spot on the map, then tap Cast. Web and Fireball together: fire burns the web.</p>
   <p><b>Real rules (2024):</b> every die is rolled by the app. Saving throws, damage, spell slots, armor, being Restrained, concentration and climbing work.</p>
   <p><b>Not yet:</b> cover, opportunity attacks, rolling for who goes first (Mira starts), the goblins' bows and special tricks, and death saving throws.</p>

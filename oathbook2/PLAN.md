@@ -8,8 +8,9 @@ Approved by the owner on 2026-12-26.
 - **New app:** separate page and saves. Version 70 stays untouched; its heroes are not converted.
 - **Built from zero**, reusing what works: the Dungeon Master instructions, saving and backup, story memory, campaign endings.
 - **Content:** levels 1 to 20; 12 classes, 48 subclasses, 10 species, 16 backgrounds, 75 feats, nearly 400 spells; about 500 monsters, starting with the 330 free ones (SRD 5.2.1). Monsters are designed from descriptions, never copied from the book's pictures.
-- **Models:** all made in Blender by script. Smooth, like painted tabletop miniatures.
-- **Battle map:** real 3D, tilted, zoom, quarter turns, up to about 30 x 30 squares, real height that matters for the rules. Built by the app from Blender pieces to match the story, with day, night and weather.
+- **Look of the world (changed by the owner on 2026-12-26):** detailed, fine pixel art in a real 3D world with soft light, blur near and far, and glow (in the spirit of Octopath Traveler). This replaces the smooth painted miniatures. All models are still made in Blender by script; the app draws the figures live as fine pixel pictures from the camera's angle.
+- **Camera:** free. The player slides, turns, tilts and zooms. It starts high for fights; one button switches to a low scenery view. The app never turns or tilts a camera the player has set.
+- **Battle map:** real 3D, up to about 30 x 30 squares, real height that matters for the rules. Built by the app from Blender pieces to match the story, with day, night and weather.
 - **Figures:** walk, attack, cast, get hit, fall. Heroes show species, body, face, hair, skin, colours, armor and weapon.
 - **Spells:** every spell has its own effect. Lasting ones stay visible. Plus a spell gallery. Open-ended spells use the slot and play the effect, the Dungeon Master decides ("Narrative").
 - **Outside fights:** story text with a 3D picture of the place and the party in it.
@@ -20,7 +21,7 @@ Approved by the owner on 2026-12-26.
 
 ## Order
 
-1. **Art test** (built, waiting for the owner's feedback)
+1. **Art test** (built; now in the fine pixel look with a free camera, waiting for the owner's feedback)
 2. Levels 1 to 5: hero creator; fights on the 3D map; Dungeon Master, story and saving; teammates; rest of the spells and monsters for these levels; sound and music
 3. Levels 6 to 10
 4. Levels 11 to 20, then the remaining monsters

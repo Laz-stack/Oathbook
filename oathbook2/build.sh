@@ -5,7 +5,7 @@ cd "$(dirname "$0")"; rm -rf dist; mkdir -p dist/models; cp page/* dist/; cp -r 
 python3 - <<'P'
 import base64, json, pathlib
 sizes = {}
-for f in sorted(pathlib.Path('models').glob('*.glb')):
+for f in [pathlib.Path('models') / (n + '.glb') for n in ('elf_wizard', 'forest_pieces', 'goblin')]:   # only what the page loads
     t = json.dumps({'glb': base64.b64encode(f.read_bytes()).decode()}); (pathlib.Path('dist/models') / (f.stem + '.glb.json')).write_text(t); sizes[f.stem] = len(t)
 pathlib.Path('dist/models/sizes.json').write_text(json.dumps(sizes))
 P

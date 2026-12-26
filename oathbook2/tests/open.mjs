@@ -8,5 +8,7 @@ const bad = []; p.on('pageerror', e => bad.push('ERROR ' + e.message)); p.on('co
 // the test drives time itself, so slow computers still show the exact moment
 await p.addInitScript(() => { globalThis.oathbookTest = true; let q = []; globalThis.requestAnimationFrame = f => q.push(f); let now = 1000; globalThis.go = async (s, step = .1) => { for (let t = 0; t < s; t += step) { now += step * 1000; const a = q; q = []; const last = t + step >= s; if (globalThis.oathbook?.world) globalThis.oathbook.world.quiet = !last; for (const f of a) f(now); await new Promise(r => setTimeout(r, 0)); } }; });
 await p.goto('http://localhost:' + srv.address().port + '/'); await p.waitForFunction(() => { const g = document.getElementById('go'); return !g.disabled || document.getElementById('intro').textContent.includes('could not'); }, null, { timeout: 40000, polling: 100 }).catch(e => bad.push(String(e)));
+// play tests on big screens draw at half sharpness: without a graphics card one full picture takes seconds. Layout, taps and rules stay the same
+if (touch && w * h > 9e5) await p.evaluate(() => { oathbook.world.scale = .5; dispatchEvent(new Event('resize')); });
 await p.evaluate(() => go(2)); return { p, bad, w, h, close: async () => { await b.close(); srv.close(); } };
 }

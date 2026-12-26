@@ -18,11 +18,11 @@ const ICON = {
   on: '<path d="M4 9.500v5h3.500L12 18V6L7.5 9.500zM15.5 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/>', off: '<path d="M4 9.500v5h3.500L12 18V6L7.5 9.500zM16 9.500l5 5M21 9.500l-5 5"/>',
 };
 const icon = n => `<svg viewBox="0 0 24 24">${ICON[n]}</svg>`;
-let world, sound, fx, board, fight, hero, foes = [], files, faces = {}, busy = true, aim = null, active = 'hero', reach = new Map(), night = true;
+let world, sound, fx, board, fight, hero, foes = [], files, faces = {}, busy = true, aim = null, active = 'hero', reach = new Map(), night = true, turning = false;
 
 // ---- loading, with real progress
 async function load() {
-  const names = ['elf_wizard', 'goblin', 'forest_ground', 'forest_pieces'], json = async f => { const r = await fetch('models/' + f); if (!r.ok) throw Error(f + ' ' + r.status); return r.json(); };
+  const names = ['elf_wizard', 'goblin', 'forest_pieces'], json = async f => { const r = await fetch('models/' + f); if (!r.ok) throw Error(f + ' ' + r.status); return r.json(); };
   const sizes = await json('sizes.json'), all = names.reduce((s, n) => s + sizes[n], 0), loader = new GLTFLoader(); let got = 0;
   const model = async n => {   // a 3D model packed as text in a data file, read piece by piece so the bar shows real progress
     const r = await fetch(`models/${n}.glb.json`); if (!r.ok) throw Error(n + ' ' + r.status); const parts = [], reader = r.body.getReader();
@@ -30,7 +30,7 @@ async function load() {
     const text = atob(JSON.parse(await new Blob(parts).text()).glb), bytes = new Uint8Array(text.length); for (let i = 0; i < text.length; i++) bytes[i] = text.charCodeAt(i); return loader.parseAsync(bytes.buffer, '');
   };
   const [data, ...g] = await Promise.all([json('forest.json'), ...names.map(model)]);
-  files = { elf: g[0], goblin: g[1] }; board = new Board(data); world = new World($('map'), board, data); resize(); world.build(g[2].scene, g[3].scene);
+  files = { elf: g[0], goblin: g[1] }; board = new Board(data); world = new World($('map'), board, data); resize(); world.build(g[2].scene);
 }
 function fail(e) { console.error(e); $('intro').textContent = 'The 3D map could not start on this device. Please tell Claude the message below.'; $('goText').textContent = String(e?.message || e).slice(0, 90); }
 
@@ -38,7 +38,7 @@ function fail(e) { console.error(e); $('intro').textContent = 'The 3D map could 
 const TINT = ['#ffffff', '#ffe0a8', '#c4ffdf'];
 function setup() {
   fx.dropWeb(); hero?.remove(); foes.forEach(f => { fx.unwrap(f); f.remove(); }); $('labels').textContent = '';
-  fight = new Fight(board); hero = new Figure(world, files.elf, { ring: '#7fe0b0' }); hero.place(fight.hero.pos); foes = fight.goblins.map((g, i) => { const f = new Figure(world, files.goblin, { tint: TINT[i], size: [1, .94, 1.06][i], ring: '#ff7a5a', offset: i * .55 }); f.c = g; f.place(g.pos); return f; });
+  fight = new Fight(board); hero = new Figure(world, files.elf, 'elf', { ring: '#7fe0b0' }); hero.place(fight.hero.pos); foes = fight.goblins.map((g, i) => { const f = new Figure(world, files.goblin, 'goblin', { tint: TINT[i], size: [1, .94, 1.06][i], ring: '#ff7a5a', offset: i * .55 }); f.c = g; f.place(g.pos); return f; });
   hero.c = fight.hero; const mid = foes[0].at; hero.root.rotation.y = Math.atan2(mid.x - hero.at.x, mid.z - hero.at.z); for (const f of foes) { f.root.rotation.y = Math.atan2(hero.at.x - f.at.x, hero.at.z - f.at.z); f.tag = Object.assign(document.createElement('div'), { className: 'tag', innerHTML: '<i></i>' }); $('labels').append(f.tag); }
   world.setTime(night); world.uGround.scorch.value.forEach(v => { v.w = 99; }); aim = null; active = 'hero'; busy = false; frameAll(); refresh();
 }
@@ -68,7 +68,7 @@ function paint() {
 }
 let newsTimer = 0;
 function news(title, { dice, note, hold = 2.6 } = {}) { const n = $('news'); n.innerHTML = `<b>${title}</b>${dice ? `<div class="dice">${dice.map((d, i) => `<i style="animation-delay:${i * .04}s">${d}</i>`).join('')}</div>` : ''}${note ? `<small>${note}</small>` : ''}`; n.classList.add('on'); if (dice) sound.dice(); const id = ++newsTimer; wait(hold).then(() => { if (id === newsTimer) n.classList.remove('on'); }); }
-function pop(figure, text, cls = '') { const e = Object.assign(document.createElement('div'), { className: 'pop ' + cls, textContent: text }), at = figure.at.clone(); at.y = Math.max(at.y, 0); figure.pops = (figure.pops || 0) + 1; const lift = (figure.pops - 1) * (cls === 'dmg' ? 30 : 26); $('labels').append(e); every((dt, age) => { const p = world.screen(at.clone().setY(at.y + (figure === hero ? 1.55 : 1.15) + age * .32)); e.style.transform = `translate(${p.x}px,${p.y - lift}px) translate(-50%,-50%) scale(${Math.min(1, age * 7)})`; e.style.opacity = Math.min(1, (1.7 - age) * 3); if (age > 1.7) { e.remove(); figure.pops--; return false; } return true; }); }
+function pop(figure, text, cls = '') { const e = Object.assign(document.createElement('div'), { className: 'pop ' + cls, textContent: text }), at = figure.at.clone(); at.y = Math.max(at.y, 0); figure.pops = (figure.pops || 0) + 1; const lift = (figure.pops - 1) * (cls === 'dmg' ? 30 : 26); $('labels').append(e); every((dt, age) => { const p = world.screen(at.clone().setY(at.y + (figure === hero ? 1.65 : 1.40) + age * .32)); e.style.transform = `translate(${p.x}px,${p.y - lift}px) translate(-50%,-50%) scale(${Math.min(1, age * 7)})`; e.style.opacity = Math.min(1, (1.7 - age) * 3); if (age > 1.7) { e.remove(); figure.pops--; return false; } return true; }); }
 const saveText = s => `${s.rolls.length > 1 ? s.rolls.join(' and ') + ', worse counts: ' : ''}${s.total} against ${s.dc}: ${s.ok ? 'made it' : 'failed'}`;
 const plus = n => n < 0 ? '−' + -n : '+' + n;
 
@@ -130,14 +130,16 @@ function tap(x, y) {
   const n = reach.get(key(sq)); if (n) walk(n); else if (!same(sq, fight.hero.pos)) news(board.free(sq.x, sq.y) ? 'Too far to walk this turn' : 'Something is in the way', { hold: 1.4 });
 }
 function controls() {
-  const c = $('map'), on = new Map(); let moved = 0, gap = 0;
-  c.addEventListener('pointerdown', e => { c.setPointerCapture(e.pointerId); on.set(e.pointerId, [e.clientX, e.clientY]); if (on.size === 1) moved = 0; gap = 0; });
-  c.addEventListener('pointermove', e => { const a = on.get(e.pointerId); if (!a) return; const dx = e.clientX - a[0], dy = e.clientY - a[1]; on.set(e.pointerId, [e.clientX, e.clientY]); moved += Math.hypot(dx, dy); if (on.size === 1) { if (moved > 8) world.pan(dx, dy); } else { moved = 99; const [p, q] = [...on.values()], g = Math.hypot(p[0] - q[0], p[1] - q[1]); if (gap) world.zoom(gap / g); gap = g; world.pan(dx / 2, dy / 2); } });
-  const up = e => { const a = on.get(e.pointerId); on.delete(e.pointerId); gap = 0; if (a && e.type === 'pointerup' && moved <= 8 && !on.size) tap(e.clientX, e.clientY); }; c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up);
+  const c = $('map'), on = new Map(); let moved = 0, gap = 0, ang = 0, mid = 0, spin = false;
+  c.addEventListener('pointerdown', e => { try { c.setPointerCapture(e.pointerId); } catch { /* the finger is already gone */ } on.set(e.pointerId, [e.clientX, e.clientY]); if (on.size === 1) { moved = 0; spin = e.button === 2 || e.button === 1 || e.shiftKey || turning; } gap = 0; });
+  c.addEventListener('pointermove', e => { const a = on.get(e.pointerId); if (!a) return; const dx = e.clientX - a[0], dy = e.clientY - a[1]; on.set(e.pointerId, [e.clientX, e.clientY]); moved += Math.hypot(dx, dy); if (on.size === 1) { if (moved > 8) { if (spin) { world.turn(-dx * .006); world.tilt(dy * .005); } else world.pan(dx, dy); } }
+    else { moved = 99; const [p, q] = [...on.values()], g = Math.hypot(p[0] - q[0], p[1] - q[1]), a2 = Math.atan2(q[1] - p[1], q[0] - p[0]), my = (p[1] + q[1]) / 2; if (gap) { world.zoom(gap / g); let t = a2 - ang; t -= Math.round(t / 6.2832) * 6.2832; world.turn(t); world.tilt((my - mid) * .006); } gap = g; ang = a2; mid = my; } });
+  const up = e => { const a = on.get(e.pointerId); on.delete(e.pointerId); gap = 0; if (a && e.type === 'pointerup' && moved <= 8 && !on.size && e.button !== 2 && e.button !== 1) tap(e.clientX, e.clientY); }; c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up);
   c.addEventListener('wheel', e => { e.preventDefault(); world.zoom(Math.exp(Math.sign(e.deltaY) * Math.min(Math.abs(e.deltaY), 120) * .0016)); }, { passive: false }); c.addEventListener('contextmenu', e => e.preventDefault());
-  $('acts').addEventListener('click', e => { const b = e.target.closest('button'); if (b && !b.disabled && (!busy)) DO[b.dataset.do]?.(); }); $('turnL').onclick = () => world.turn(1); $('turnR').onclick = () => world.turn(-1); $('time').onclick = () => setNight(!night); $('sound').onclick = () => { sound.set(!sound.on); $('sound').innerHTML = icon(sound.on ? 'on' : 'off'); };
+  $('acts').addEventListener('click', e => { const b = e.target.closest('button'); if (b && !b.disabled && (!busy)) DO[b.dataset.do]?.(); }); $('spin').onclick = () => { turning = !turning; $('spin').setAttribute('aria-pressed', turning); news(turning ? 'Drag to turn and tilt' : 'Drag to slide', { note: turning ? 'Tap the button again to slide the map.' : '', hold: 2 }); };
+  $('view').onclick = () => { world.preset(!world.low); frameAll(); }; $('time').onclick = () => setNight(!night); $('sound').onclick = () => { sound.set(!sound.on); $('sound').innerHTML = icon(sound.on ? 'on' : 'off'); };
   $('info').onclick = () => { $('speed').textContent = `Speed on this device: about ${Math.round(rate)} pictures per second at ${Math.round(world.w * world.scale)} x ${Math.round(world.h * world.scale)}.`; $('about').showModal(); };
-  addEventListener('keydown', e => { if ($('about').open || !fight) return; const k = e.key.toLowerCase(); if (k === 'q') world.turn(1); else if (k === 'e') world.turn(-1); else if (k === '+' || k === '=') world.zoom(.85); else if (k === '-') world.zoom(1.18); else if (k === 'escape' && aim && !busy) DO.cancel(); });
+  addEventListener('keydown', e => { if ($('about').open || !fight) return; const k = e.key.toLowerCase(); const go = { a: [60, 0], d: [-60, 0], w: [0, 60], s: [0, -60], arrowleft: [60, 0], arrowright: [-60, 0], arrowup: [0, 60], arrowdown: [0, -60] }[k]; if (go) { const at = world.view.at.clone(); world.pan(...go); world.view.at.copy(at); } else if (k === 'q') world.turn(Math.PI / 8); else if (k === 'e') world.turn(-Math.PI / 8); else if (k === 'r') world.tilt(.12); else if (k === 'f') world.tilt(-.12); else if (k === 'v') $('view').click(); else if (k === '+' || k === '=') world.zoom(.85); else if (k === '-') world.zoom(1.18); else if (k === 'escape' && aim && !busy) DO.cancel(); });
 }
 function setNight(n) { night = n; body.classList.toggle('night', n); sound.night = n; $('time').innerHTML = icon(n ? 'sun' : 'moon'); world.setTime(n); if (fight) paint(); }
 function resize() { const w = innerWidth, h = innerHeight, p = $('panel').getBoundingClientRect(); world.size(w, h, { bottom: body.classList.contains('loading') ? h * .12 : Math.max(0, h - p.top), top: 60 }); }
@@ -146,15 +148,15 @@ function resize() { const w = innerWidth, h = innerHeight, p = $('panel').getBou
 let last = 0, rate = 60, slow = 0;
 function frame(now) {
   requestAnimationFrame(frame); const dt = Math.min((now - last) / 1000 || .016, .1); last = now; rate += (1 / Math.max(dt, .004) - rate) * .04; if (hero) world.clear([hero.at, ...foes.filter(f => f.c.hp > 0).map(f => f.at)]); world.frame(dt);
-  for (const f of foes) if (f.tag && f.c.hp > 0) { const s = world.screen(f.at.clone().setY(f.at.y + 1.02 * f.size)); f.tag.style.transform = `translate(${s.x}px,${s.y}px)`; }
-  if (clock.t > 6 && !document.hidden && !globalThis.oathbookTest) { slow = rate < 33 ? slow + dt : 0; if (slow > 2.5 && world.scale > 1) { world.scale = Math.max(1, world.scale - .4); slow = 0; resize(); } }   // softer picture if the device is slow
+  for (const f of foes) if (f.tag && f.c.hp > 0) { const s = world.screen(f.at.clone().setY(f.at.y + 1.34 * f.size)); f.tag.style.transform = `translate(${s.x}px,${s.y}px)`; }
+  if (clock.t > 6 && !document.hidden && !globalThis.oathbookTest) { slow = rate < 33 ? slow + dt : 0; if (slow > 2.5) { slow = 0; if (world.scale > 1) { world.scale = Math.max(1, world.scale - .4); resize(); } else world.plain = true; } }   // softer picture if the device is slow
 }
 (async () => {
   $('time').innerHTML = icon('sun'); $('sound').innerHTML = icon('on'); sound = new Sound();
   try { await load(); } catch (e) { return fail(e); }
   try {
-    fx = new Effects(world, sound); world.setTime(true); faces.hero = portrait(world, files.elf, { eye: [.35, 1.24, 1.75], look: [0, 1.13, 0] }); TINT.forEach((t, i) => { faces[i] = portrait(world, files.goblin, { eye: [-.3 + i * .3, .86, 1.75], look: [0, .79, 0], tint: t }); }); $('face').src = faces.hero;
-    setup(); controls(); world.view.yaw = -.5; world.view.dist = 24; addEventListener('resize', () => { resize(); }); new ResizeObserver(resize).observe($('panel')); document.addEventListener('webglcontextlost', () => fail('The 3D picture stopped. Please reload the page.'), true); requestAnimationFrame(frame);
+    fx = new Effects(world, sound); world.setTime(true); faces.hero = portrait(world, files.elf, 'elf', { at: 1.08, size: .36, bg: '#7a6aa8' }); TINT.forEach((t, i) => { faces[i] = portrait(world, files.goblin, 'goblin', { at: .88, size: .30, yaw: -.4 + i * .4, tint: t, bg: ['#a8563f', '#9a7a3a', '#5c7a4a'][i] }); }); $('face').src = faces.hero;
+    setup(); controls(); world.view.yaw = -.5; world.view.pitch = .30; world.view.dist = 24; addEventListener('resize', () => { resize(); }); new ResizeObserver(resize).observe($('panel')); document.addEventListener('webglcontextlost', () => fail('The 3D picture stopped. Please reload the page.'), true); requestAnimationFrame(frame);
     $('go').disabled = false; $('goText').textContent = 'Start'; $('go').onclick = () => { sound.start(); sound.night = night; $('start').classList.add('off'); body.classList.remove('loading'); resize(); frameAll(); refresh(); news('Your turn', { note: 'Tap a green square to move, or tap a spell.', hold: 4 }); };
   } catch (e) { fail(e); }
 })();

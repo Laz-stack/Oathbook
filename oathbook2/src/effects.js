@@ -6,8 +6,9 @@ const rnd = (a, b) => a + Math.random() * (b - a);
 const FIRE = { vertexShader: `uniform float age,seed,swell;varying vec3 vN,vV,vO;varying float vD;${NOISE}
   void main(){vec3 n=normalize(position);float d=fbm(n*2.1+vec3(seed,-age*1.6,seed*.7))*.75+fbm(n*5.+vec3(0.,-age*2.6,seed))*.32;vD=d;vO=n;vec3 p=position*(1.+(d-.52)*swell);vec4 q=modelViewMatrix*vec4(p,1.);vN=normalize(normalMatrix*n);vV=-q.xyz;gl_Position=projectionMatrix*q;}`,
   fragmentShader: `uniform float age,life,seed,heat;varying vec3 vN,vV,vO;varying float vD;${NOISE}
-  void main(){float k=age/life;float n=fbm(vO*3.4+vec3(seed,-age*2.2,0.));float hot=clamp(vD*1.25+n*.55-k*1.35*heat+.22,0.,1.3);float cut=smoothstep(.0,1.,k*1.25-.18);if(n*.75+vD*.4<cut*1.02)discard;
-  vec3 smoke=mix(vec3(.030,.024,.026),vec3(.20,.17,.17),clamp(vN.y*.5+.4+n*.3,0.,1.));vec3 c=mix(smoke,vec3(.62,.045,.006),smoothstep(.20,.46,hot));c=mix(c,vec3(1.25,.27,.018),smoothstep(.42,.70,hot));c=mix(c,vec3(1.75,.78,.13),smoothstep(.70,.98,hot));c=mix(c,vec3(2.3,1.7,.75),smoothstep(1.0,1.28,hot));c*=.46+.9*n;
+  void main(){float k=age/life;vec3 O=floor(vO*24.+.5)/24.;float n=fbm(O*3.4+vec3(seed,-age*2.2,0.));   // little blocks and few colours, like pixel art
+float hot=clamp(vD*1.25+n*.55-k*1.35*heat+.16,0.,1.3);hot=floor(hot*9.+.5)/9.;float cut=smoothstep(.0,1.,k*1.25-.18);if(n*.75+vD*.4<cut*1.02)discard;
+  vec3 smoke=mix(vec3(.030,.024,.026),vec3(.20,.17,.17),clamp(vN.y*.5+.4+n*.3,0.,1.));vec3 c=mix(smoke,vec3(.62,.045,.006),smoothstep(.20,.46,hot));c=mix(c,vec3(1.25,.27,.018),smoothstep(.42,.70,hot));c=mix(c,vec3(1.75,.78,.13),smoothstep(.70,.98,hot));c=mix(c,vec3(2.3,1.7,.75),smoothstep(1.0,1.28,hot));c*=.40+.75*n;
   float f=abs(dot(normalize(vN),normalize(vV)));float a=smoothstep(0.,.34,f)*smoothstep(1.,.45,k)*mix(.62,1.,smoothstep(.1,.45,hot));gl_FragColor=vec4(c,a);}` };
 const BALL = new THREE.IcosahedronGeometry(1, 24), PUFF = new THREE.IcosahedronGeometry(1, 9);
 
@@ -36,7 +37,7 @@ export class Effects {
     await tween(T, k => { b.position.lerpVectors(from, to, k); b.position.y += Math.sin(k * Math.PI) * Math.min(1.3, from.distanceTo(to) * .12); this.w.flash.position.copy(b.position); this.w.flash.color.set('#ff8a35'); this.w.flash.intensity = 7; if (clock.t - last > .014) { last = clock.t; this.fire(b.position, .04, .13, .42, { heat: 1.1, rise: .3 }); } }); b.removeFromParent();
   }
   explode(at) {
-    const R = 4, c = at.clone(); c.y += .5; this.s.boom(); this.w.shake = .34; this.light(c.clone().setY(c.y + 1.6), '#ff7a2a', 120, 1.3); this.w.scorch(at, R * .92); this.ringWave(at, R * 1.5, .7, '#ffb469'); this.burst(c, 150, { speed: [3, 13], life: [.5, 1.7], size: .13, gravity: 7 });
+    const R = 4, c = at.clone(); c.y += .5; this.s.boom(); this.w.shake = .34; this.light(c.clone().setY(c.y + 1.6), '#ff7a2a', 70, 1.3); this.w.scorch(at, R * .92); this.ringWave(at, R * 1.5, .7, '#ffb469'); this.burst(c, 150, { speed: [3, 13], life: [.5, 1.7], size: .13, gravity: 7 });
     this.fire(c, .4, R * .80, 1.25, { heat: .82, swell: .62, rise: .9 });
     for (let i = 0; i < 15; i++) { const a = i * 2.4, r = R * rnd(.45, .84), p = c.clone().add(new THREE.Vector3(Math.cos(a) * r, rnd(-.1, .7), Math.sin(a) * r)); wait(rnd(.03, .16)).then(() => this.fire(p, .2, rnd(.8, 1.35), rnd(.95, 1.6), { heat: rnd(.8, 1.1), rise: rnd(.8, 1.9), swell: .8 })); }
     for (let i = 0; i < 10; i++) { const a = i * 2.4 + 1, r = R * rnd(.1, .7), p = c.clone().add(new THREE.Vector3(Math.cos(a) * r, rnd(.4, 1.6), Math.sin(a) * r)); wait(rnd(.35, .75)).then(() => this.fire(p, .4, rnd(.6, 1.1), rnd(1.5, 2.4), { heat: 2.6, rise: rnd(1.1, 1.9), swell: .8 })); }
@@ -45,7 +46,7 @@ export class Effects {
 
   // ---- Mage Armor: runes rise around the hero, then a shining skin and three slow plates stay
   async armor(figure) {
-    this.s.ward(); figure.shell(); const u = figure.shellMat, G = new THREE.Group(); figure.root.add(G); this.light(figure.at.clone().setY(figure.at.y + 1.6), '#5db4ff', 11, 2.4); this.ringWave(figure.at, 1.7, .9, '#7cc8ff');
+    this.s.ward(); figure.shell(); const u = figure.shellMat, G = new THREE.Group(); figure.root.add(G); this.light(figure.at.clone().setY(figure.at.y + 1.6), '#5db4ff', 5, 2.4); this.ringWave(figure.at, 1.7, .9, '#7cc8ff');
     const rune = this.runeDisc(); rune.scale.setScalar(.9); figure.root.add(rune); tween(2.2, k => { rune.material.uniforms.k.value = Math.sin(Math.min(k * 1.15, 1) * Math.PI); rune.rotation.y = k * 2.4; }).then(() => rune.removeFromParent());
     const rise = this.w.points(70, '#8fd6ff', .06, (i, t, v) => { const l = (t * .75 + i * .618) % 1, a = i * 2.4 + l * 4.5, r = .62 - .18 * l; v.set(figure.at.x + Math.cos(a) * r, figure.at.y + l * 1.7, figure.at.z + Math.sin(a) * r); return Math.sin(l * 3.14); }); every((dt, age) => { rise.material.uniforms.k.value = Math.max(0, 1 - age / 2.3); if (age > 2.3) { rise.visible = false; rise.removeFromParent(); return false; } return true; });
     tween(1.5, k => { u.sweep.value = k * 1.9 - .15; u.on.value = ease(k * 1.3 - .3) * (1 - .55 * ease(k * 2 - 1)); }).then(() => { u.sweep.value = -9; });

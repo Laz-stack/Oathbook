@@ -21,7 +21,7 @@ export function d20(bonus, edge = 0) {
 // ---- the map
 export class Board {
   constructor(data) {
-    this.w = data.w; this.d = data.d; this.top = data.top; this.fine = data.fine;
+    this.w = data.w; this.d = data.d; this.top = data.top; this.fine = data.fine; this.res = 4;   // res = height points per square
     this.level = data.plan.map(r => [...r].map(c => c === 'w' ? 0 : +c));
     this.water = data.plan.map(r => [...r].map(c => c === 'w'));
     this.solid = data.plan.map(r => [...r].map(() => false));
@@ -36,7 +36,7 @@ export class Board {
   free(x, y) { return this.inside(x, y) && !this.solid[y][x]; }
   // exact ground height anywhere, in squares (x and y may be fractions)
   height(x, y) {
-    const F = this.fine, a = Math.min(Math.max(x * 4, 0), F[0].length - 1.001), b = Math.min(Math.max(y * 4, 0), F.length - 1.001);
+    const F = this.fine, r = this.res, a = Math.min(Math.max(x * r, 0), F[0].length - 1.001), b = Math.min(Math.max(y * r, 0), F.length - 1.001);
     const i = a | 0, j = b | 0, u = a - i, v = b - j;
     return (F[j][i] * (1 - u) + F[j][i + 1] * u) * (1 - v) + (F[j + 1][i] * (1 - u) + F[j + 1][i + 1] * u) * v;
   }
@@ -72,6 +72,7 @@ export class Fight {
     const B = this.board; if (!B.free(b.x, b.y)) return Infinity;
     const up = B.level[b.y][b.x] - B.level[a.y][a.x]; if (Math.abs(up) > 1) return Infinity;
     const other = this.at(b); if (other && other !== who && !!other.hero !== !!who.hero) return Infinity;
+    if (other && other !== who && !who.webbed && this.webs.has(key(b))) return Infinity;   // nobody walks through a friend in a web: getting caught there would put two figures on one square
     const hard = B.water[b.y][b.x] || this.webs.has(key(b)) || (other && other !== who);
     return (hard ? 2 : 1) + (up > 0 ? 2 * up : 0);
   }

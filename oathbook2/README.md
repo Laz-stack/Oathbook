@@ -10,7 +10,10 @@ The rebuild of Oathbook with the 2024 rules and real 3D. Its own app, its own pa
 | `blender/` | Python scripts that build every 3D model in Blender. `sculpt.py` is the toolkit, `build.sh` builds all |
 | `models/` | The finished models (`.glb`) and the forest map (`forest.json`) |
 | `src/rules.js` | Dice and rules. No graphics, tested on its own |
-| `src/world.js`, `figures.js`, `effects.js`, `sound.js` | 3D scene and camera, figures and movements, spell effects, sound and music |
+| `src/world.js` | Light, sky, free camera, and the photo look (blur, glow, colours) |
+| `src/land.js`, `textures.js` | The forest: ground, water, trees, grass, lamps, and the pixel patterns on them |
+| `src/sprites.js` | Draws the 3D figures live as fine pixel art |
+| `src/figures.js`, `effects.js`, `sound.js` | Figures and movements, spell effects, sound and music |
 | `src/main.js` | Starts everything; taps, buttons, turns |
 | `page/` | `index.html` and `style.css` |
 | `vendor/three/` | three.js 0.187.0 (MIT licence), unchanged |
@@ -29,6 +32,7 @@ Models only need a rebuild after a change in `blender/`: `BPY=<python with bpy, 
 
 ## Good to know
 
+- `mockups/pixel-look/` is the first test of the pixel look. The app does not use it. The unfinished smooth models in `blender/` (`sculpt.py`, `elf_wizard.py`) are paused and not used either.
 - claude.ai's page viewer refused `.glb` files in our check (error 415), so `build.sh` packs each model as text in a `.glb.json` file.
 - One square = 5 feet = 1 unit in 3D. Figures face the viewer (-Y in Blender, +Z in three.js).
 - `rules.js` changes the state first and returns what happened; `main.js` then shows it.
