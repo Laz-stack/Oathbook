@@ -123,30 +123,30 @@ zWWWyYz...
 zWWy.G....
 .zz..G....`, -5, -36));
 A('wp_axe', pole(17, 8), G0(`
-...zz..G...
-..zWWz.T...
-.zWWWWzYz..
-zWWWWWzYzWz
-zWWWWWyYyWy
-zWWWWyyYyy.
-.yWWy..T...
-..yy...T...`, -7, -20));
+..WW...G...
+.WWzy..T...
+WWzzyyxYx..
+Wzzyyyxgyzy
+WzzyyxxGyzW
+WWzyyyxgxy.
+.WzyyxxYx..
+..Wzy..T...`, -7, -20));
 A('wp_hatchet', pole(12, 6), G0(`
-..zz.G
-.zWWzY
-zWWWzY
-zWWWyY
-.yWy.G
-..y..T`, -5, -14));
+.WW..G
+WWzyxY
+WzzyyG
+WzyyxY
+.Wzy.G
+..Wy.T`, -5, -14));
 A('wp_gaxe', pole(28, 12), G0(`
-...zz.....zz...
-..zWWz.G.zWWz..
-.zWWWWzYzWWWWz.
-zWWWWWzYzWWWWWz
-zWWWWWyGyWWWWWy
-zWWWWWyYyWWWWWy
-.yWWWy.G.yWWWy.
-..yyy..Y..yyy..`, -7, -32));
+..WW...G...zz..
+.WWzy..Y..yyzz.
+WWzzyyxGxyyyzzW
+WzzyyyxYxyyyyzW
+WzzyyxxGxxyyyzW
+WzzyyyxYxyyyyzW
+.WzzyyxGxyyyzz.
+..Wzy..Y..yyz..`, -7, -32));
 A('wp_mace', pole(14, 7), G0(`
 ..xzWy..
 .zyzWyz.

@@ -1,5 +1,5 @@
 // Heroes and the people of a story in the small-figure look: which pieces a hero wears (dress() in hero.js), in the colours the player chose, in every pose of octo_moves.js.
-import { Pic, paint, tones, turned, turn, piece, has, rgb, mix, hexOf } from './octo.js';
+import { Pic, lowest, paint, tones, turned, turn, rgb, mix, hexOf } from './octo.js';
 import { P as POSES, LEGS } from './octo_moves.js';
 import { dress, magicOf } from './hero.js';
 import { AT, PARTS } from '../rich/poses.js';
@@ -28,10 +28,10 @@ const bare = o => o.top === 'bare';
 const SKIRT = { sr_: { 0: 'sr_0', 1: 'sr_0', w0: 'sr_w', w1: 'sr_0', l: 'sr_l', k: 'sr_0' }, sk_: { 0: 'sk_0', 1: 'sk_1', w0: 'sk_w0', w1: 'sk_w1', l: 'sk_l', k: 'sk_k' } };
 // one pose of one hero. 0,0 is the ground between the feet
 export const W = 150, FOOT = 10;
-export function draw(R, name) {
-  if (name === 'y1' || name === 'y2') { const end = name === 'y2', f = turn(draw(R, end ? 'yl' : 'y0', true).piece(), end ? 270 : 315), G = new Pic(W, W, W >> 1, W - FOOT); f.x = -(f.w >> 1) - 4; f.y = -f.h + (end ? 1 : 0); G.put(f, 0, 0, {}); if (end && R.mainW) G.put(turned(R.mainW, 87), -2, -1, R.mainC, { edge: .5, below: 2 }); G.outline(); return G; }
+export function draw(R, name, bare = false) {
+  if (name === 'y1' || name === 'y2') { const end = name === 'y2', f = turn(draw(R, end ? 'yl' : 'y0', true).piece(), end ? 270 : 315), G = new Pic(W, W, W >> 1, W - FOOT); f.x = -(f.w >> 1) - 4; f.y = -lowest(f) + 1; G.put(f, 0, 0, {}); if (end && R.mainW) G.put(turned(R.mainW, 87), -2, -1, R.mainC, { edge: .5, below: 2 }); G.outline(); return G; }
   const { o, col, short, wide } = R, p = { ...POSES[name] }, bowed = p.bow && R.bow, G = new Pic(W, W, (W >> 1) - 21, W - FOOT - 49), rest = 'iwe'.includes(name[0]) || name[0] === 'r';
-  if (rest || name === 'd0' || name === 'c0') { if (R.two) Object.assign(p, { M: POSES.J0.M, w: POSES.J0.w, N: POSES.J0.N, t: 1 }); else if (!R.mainW) p.M = POSES.J1.M; else if (R.long && name[0] !== 'e') p.w = name[0] === 'r' ? 40 : 8; }
+  if (rest || name === 'd0' || name === 'c0') { if (R.two) Object.assign(p, { M: POSES.J0.M, w: POSES.J0.w, N: POSES.J0.N, t: 1, b: null }); else if (!R.mainW) p.M = POSES.J1.M; else if (R.long && name[0] !== 'e') p.w = name[0] === 'r' ? 40 : 8; }
   const kneel = p.l === 'kn', low = kneel ? 0 : Math.min(short, 7), y = (p.y || 0) + low - (kneel && short > 0 ? 0 : 0), x = p.x || 0, n = (p.n || 0) + (R.X.hunch || 0), wd = wide, w2 = Math.floor(wd / 2), lean = n ? [n, 23, 38] : null, sl = Math.round(n * .7), W1 = wd ? [wd, 21] : null, bx = x - w2;
   const NS = [15 + bx + sl, 28 + y], FS = [28 + bx + sl + wd, 28 + y], head = [11 + bx + w2 + n + (p.h?.[0] || 0), 4 + y + (p.h?.[1] || 0) + Math.round((R.X.hunch || 0) * .6)], M = [FS[0] + p.M[0], FS[1] + p.M[1]], N = [NS[0] + p.N[0], NS[1] + p.N[1]], id = (k, v, b) => 'ar_' + R.sleeve + '_' + k + v.join('_') + (b ? 'b' : ''), body = (q, e = {}) => G.put(q, bx, y, col, { lean, wide: W1, ...e });
   const weapon = bowed || name === 'yl' ? null : R.mainW, off = bowed || name === 'yl' ? null : R.offW, armM = () => G.put(id('M', p.M, p.b?.[0]), ...FS, col, { edge: .35 }), handM = () => G.put(R.hand, ...M, col, { edge: 0 }), slide = R.two || R.kindW && ['glaive', 'halberd', 'pole', 'pike'].includes(R.kindW) && 'tq'.includes(name[0]) ? 6 : R.long && rest ? -low : 0;
@@ -43,7 +43,6 @@ export function draw(R, name) {
   if (o.tail) tail(G, R, bx, y, p); if (R.bow && !bowed && !cp && !R.X.skull && !o.robe) G.put('be_quiver', bx + sl, y, col);
   if (p.z) { armM(); swing(); handM(); }
   if (hc) for (const q of hc[0]) if (q !== 'hb_topknot') G.put(q, head[0] + (q.includes('twin2') ? 0 : sway), head[1] + (sway ? -1 : 0), col, { edge: .3 }); if (o.halo) G.put('ho_halo', ...head, col);
-  if (o.wings) wings(G, R, bx + sl, y, p);
   if (!p.z && p.M[0] >= 4) { armM(); swing(); bowIt(); handM(); }
   if (R.plate || o.shoulder === 'plate') G.put('pa_plate2', bx + sl + wd, y, col); else if (o.shoulder === 'fur') G.put('pa_fur2', bx + sl + wd, y, col);
   { const gap = (p.y || 0) + low - (LEGS[p.l]?.[4] || 0); if (low < 0 || gap < -1) G.put('le_' + R.legs + '_' + p.l, x - w2, Math.min(low, gap), col, { wide: W1, below: 43 }); }
@@ -52,11 +51,10 @@ export function draw(R, name) {
   if (o.tabard) body('to_tabard', { edge: .2 }); if (o.collar && !cp) body('ca_collar'); if (o.top === 'gi') body('be_sash');
   if (cp && !under) body(o.hood === 'down' ? 'ca_hood' : 'ca_neck', { edge: .25 }); else if (o.hood === 'down') body('ca_hood', { edge: .25 });
   if (!p.z && p.M[0] < 4) { armM(); swing(); bowIt(); handM(); }
-  const near = () => { G.put(id('N', p.N, p.b?.[1]), ...NS, col, { edge: .4 }); if (off && !p.t) G.put(turned(off, p.v ?? 60), ...N, R.offC, { edge: .3 }); if (o.shield && !p.t && !bowed && name[0] !== 'y') G.put('sh_' + o.shield, N[0] - 1, N[1] - 2, col, { edge: .45 }); else G.put(R.hand, ...N, col); pad(); }, pad = () => { if (R.plate || o.shoulder === 'plate') G.put('pa_plate', bx + sl, y, col, { edge: .35 }); else if (o.shoulder === 'fur') G.put('pa_fur', bx + sl, y, col, { edge: .35 }); }, high = p.N[1] < -3 && p.N[0] > -4 && !p.pull;
+  const near = () => { G.put(id('N', p.N, p.b?.[1]), ...NS, col, { edge: .4 }); if (off && !p.t) G.put(turned(off, p.v ?? 60), ...N, R.offC, { edge: .3, below: 50 - N[1] }); if (o.shield && !p.t && !bowed && name[0] !== 'y') G.put('sh_' + o.shield, N[0] - 1, N[1] - 2, col, { edge: .45, below: 53 - N[1] }); else G.put(R.hand, ...N, col); pad(); }, pad = () => { if (R.plate || o.shoulder === 'plate') G.put('pa_plate', bx + sl, y, col, { edge: .35 }); else if (o.shoulder === 'fur') G.put('pa_fur', bx + sl, y, col, { edge: .35 }); }, high = p.N[1] < -3 && p.N[0] > -4 && !p.pull;
   if (high) near(); face(G, R, head, p.f, hc, under); if (!high) near();
-  if (!raw(arguments[2])) G.outline(); return G;
+  if (!bare) G.outline(); return G;
 }
-const raw = v => v === true;
 // where the eye of a monster's head is
 const EYE = { gob: [13, 10], kob: [8, 11], gnoll: [9, 10], lizard: [9, 9], brute: [8, 10], wolfman: [8, 10], bird: [10, 10], bull: [7, 9], frog: [8, 6], fish: [7, 11] };
 function face(G, R, [x, y], f, hc, under) {
@@ -72,8 +70,7 @@ function face(G, R, [x, y], f, hc, under) {
   if (under || o.hood === 'antler') hood(); if (o.hood === 'antler') put('ht_antler');
   function hood() { put('ht_hood', { edge: .3 }); }
 }
-function tail(G, R, x, y, p) { const s = p.c === 'l' || p.c === 'r' ? -3 : p.c === '1' || p.c === 'w' ? -1 : 0, c = R.col, q = R.o.snout ? [[13, 37, 3], [9, 40, 3], [4, 42 + s, 2.6], [0, 42 + s, 2.1], [-4, 40 + s * 2, 1.6], [-7, 37 + s * 2, 1.1]] : [[14, 37, 1.4], [9, 40, 1.3], [4, 41 + s, 1.2], [0, 38 + s, 1.1], [-2, 33 + s * 2, 1], [-1, 29 + s * 2, .9]]; for (let i = 0; i < q.length - 1; i++) { const [a, b, r] = q[i], [d, e, t] = q[i + 1]; for (let k = 0; k <= 6; k++) { const u = k / 6, X = a + (d - a) * u, Y = b + (e - b) * u, r1 = r + (t - r) * u; for (let j = -4; j <= 4; j++) for (let m = -4; m <= 4; m++) if (j * j + m * m <= r1 * r1 + .3) { const l = (-j - m) / (r1 + .5); G.dot(Math.round(X + x) + j, Math.round(Y + y) + m, l > .7 ? c.d : l > -.4 ? c.c : l > -1 ? c.b : c.a); } } } if (!R.o.snout) { const [a, b] = q[5]; for (const [i, j] of [[0, 0], [0, -1], [0, -2], [-1, -1], [1, -1], [0, -3], [-1, 0], [1, 0]]) G.dot(a + x + i, b + y + j, j < -1 ? c.d : c.b); } }
-function wings() {}
+function tail(G, R, x, y, p) { const s = p.c === 'l' || p.c === 'r' ? -3 : p.c === '1' || p.c === 'w' ? -1 : 0, c = R.col, q = R.o.snout ? [[13, 37, 3], [9, 40, 3], [4, 42 + s, 2.6], [0, 42 + s, 2.1], [-4, 40 + s * 2, 1.6], [-7, 37 + s * 2, 1.1]] : [[14, 37, 1.4], [9, 40, 1.3], [4, 41 + s, 1.2], [0, 38 + s, 1.1], [-2, 33 + s * 2, 1], [-1, 29 + s * 2, .9]]; for (let i = 0; i < q.length - 1; i++) { const [a, b, r] = q[i], [d, e, t] = q[i + 1]; for (let k = 0; k <= 6; k++) { const u = k / 6, X = a + (d - a) * u, Y = b + (e - b) * u, r1 = r + (t - r) * u; for (let j = -4; j <= 4; j++) for (let m = -4; m <= 4; m++) if (j * j + m * m <= r1 * r1 + .3) { if (Math.round(Y + y) + m > 50) continue; const l = (-j - m) / (r1 + .5); G.dot(Math.round(X + x) + j, Math.round(Y + y) + m, l > .7 ? c.d : l > -.4 ? c.c : l > -1 ? c.b : c.a); } } } if (!R.o.snout) { const [a, b] = q[5]; for (const [i, j] of [[0, 0], [0, -1], [0, -2], [-1, -1], [1, -1], [0, -3], [-1, 0], [1, 0]]) G.dot(a + x + i, b + y + j, j < -1 ? c.d : c.b); } }
 // where the tip of the weapon is: [forward, above the ground]
 export function tipOf(R, name) { const p = POSES[name]; if (!p) return [0, 6]; const y = (p.y || 0) + (p.l === 'kn' ? 0 : Math.min(R.short, 7)), x = 28 + (p.x || 0) + Math.round((p.n || 0) * .7) + p.M[0] - 21, h = 49 - (28 + y + p.M[1]), rest = 'iw'.includes(name[0]), a = (rest ? R.two ? 40 : R.long ? 8 : p.w : p.w) * Math.PI / 180, l = !R.mainW || p.bow ? 2 : R.mainW.startsWith('st_') ? 32 : TIP[R.kindW] ?? 28; return [x + Math.sin(a) * l, h + Math.cos(a) * l]; }
 // ---- the sheet for the fights: every pose once, and a list that says which pose belongs to which moment
@@ -91,4 +88,3 @@ const kept = new Map(), rigOf = h => { const id = JSON.stringify([h.look, h.spec
 const pic = (d, n) => d.pic[n] ??= (() => { const c = canvasOf(W, W); c.getContext('2d').putImageData(imageOf(draw(d.R, n)), 0, 0); return c; })();
 export function heroPic(h, pose, { k = 1, w, h: H, x = w / 2, y = H } = {}) { const d = rigOf(h), [n, i = 0] = pose.split('+'), c = canvasOf(w, H), g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(pic(d, d.list[AT[n] + +i]), x - W / 2 * k, y - (W - FOOT) * k, W * k, W * k); return c; }
 export function heroFace(h, size) { const d = rigOf(h), { R } = d, k = size / 34, c = canvasOf(size, size), g = c.getContext('2d'), top = W - FOOT - 49 + 4 + Math.min(R.short, 7); g.imageSmoothingEnabled = false; g.drawImage(pic(d, 'i0'), (17 - (W / 2 + (R.o.snout ? 1 : 0))) * k, (8 - top) * k, W * k, W * k); return c; }
-void has; void piece; void LEGS;

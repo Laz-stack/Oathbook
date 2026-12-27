@@ -37,3 +37,5 @@ export class Pic {
   // the finished picture as a piece (for turning it when somebody falls)
   piece() { let a = this.w, b = this.h, c = 0, e = 0; for (let y = 0; y < this.h; y++) for (let x = 0; x < this.w; x++) if (this.d[y * this.w + x]) { a = Math.min(a, x); c = Math.max(c, x); b = Math.min(b, y); e = Math.max(e, y); } const w = c - a + 1, h = e - b + 1, k = Array(w * h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) k[y * w + x] = this.d[(y + b) * this.w + x + a] || '.'; return { w, h, x: a - this.ox, y: b - this.oy, k }; }
 }
+// the lowest row of a piece that has anything in it (rows from its top)
+export function lowest(p) { for (let y = p.h - 1; y > 0; y--) for (let x = 0; x < p.w; x++) { const k = p.k[y * p.w + x]; if (k && k !== '.') return y + 1; } return p.h; }

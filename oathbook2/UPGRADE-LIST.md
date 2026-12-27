@@ -69,8 +69,10 @@ Order was: the list, then one test battle, then the whole game.
 ## 8. Figures in the look of Octopath Traveler
 - **[x]** First try with bigger figures out of loose pieces (`art/hand/`): the owner said it lost the Octopath look, so it is not on the page
 - **[x]** Three samples in the right look (`art/octo/`): fighter, goblin, ogre. About 45 pixels high, big head, small body, seen from the side, every pose one whole picture
-- **[ ]** The owner's yes to the samples
-- **[ ]** Then all heroes and all monsters like this
+- **[x]** The owner's yes to the samples
+- **[x]** Group 1: all heroes, story people and human-shaped monsters; goblins, kobolds, gnolls and similar; wolves, bears, cats, rats, horses, boars, spiders, bats, slimes, ogres, trolls, a minotaur, the owlbear and all coloured dragons
+- **[ ]** The owner's yes to group 1, then it goes on the page
+- **[ ]** The other monsters, group by group. Until then they keep the older look
 
 ## Limits, said plainly
 - Everything is drawn by code. It gets much richer, but not equal to a game by a big art team
