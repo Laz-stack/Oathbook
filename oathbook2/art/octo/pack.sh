@@ -7,7 +7,7 @@ import sys, re, json, pathlib
 from PIL import Image
 key = {tuple(int(h[i:i + 2], 16) for i in (0, 2, 4)): k for k, h in re.findall(r"(\w): '#(\w{6})'", open('a_lib.px.js').read())}
 # where the anchor of a piece lies in its picture
-A = {'to': (8, -12), 'sk': (8, -12), 'sr': (8, -12), 'ca': (8, -12), 'pa': (8, -12), 'be': (8, -12), 'le': (10, -20), 'ar': (24, 24), 'ha': (2, 2), 'wp': (24, 60), 'st': (24, 60), 'sh': (24, 24), 'ql': (40, 14), 'qb': (40, 30), 'qt': (40, 30), 'qh': (24, 24), 'qn': (40, 30), 'qw': (90, 80), 'ga': (60, 60), 'gl': (60, 40), 'gf': (12, 12), 'gt': (40, 60), 'gh': (13, 22), 'gw': (30, 48), 'oz': (40, 57)}
+A = {'to': (8, -12), 'sk': (8, -12), 'sr': (8, -12), 'ca': (8, -12), 'pa': (8, -12), 'be': (8, -12), 'le': (10, -20), 'ar': (24, 24), 'ha': (2, 2), 'wp': (24, 60), 'st': (24, 60), 'sh': (24, 24), 'ql': (40, 14), 'qb': (40, 30), 'qt': (40, 30), 'qh': (24, 24), 'qn': (40, 30), 'qw': (90, 80), 'ga': (60, 60), 'gl': (60, 40), 'gf': (12, 12), 'gt': (40, 60), 'gh': (13, 22), 'gw': (30, 48), 'oz': (40, 57), 'lo': (40, 10), 'lb': (60, 20), 'sn': (60, 60), 'fl': (40, 40), 'cl': (20, 30), 'sp': (8, -12), 'qf': (40, 30), 'hs': (60, 70), 'hh': (60, 106)}
 out, n = {}, 0
 for f in sorted(pathlib.Path(sys.argv[1]).glob('*.png')):
     im = Image.open(f).convert('RGBA'); b = im.getbbox()
