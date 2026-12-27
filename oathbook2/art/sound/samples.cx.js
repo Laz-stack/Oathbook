@@ -13,22 +13,31 @@ sfx("sword_hit", { vol: .5, fx: [filter({ type: "hp", cutoff: 75 }), reverb({ si
     noise({ color: "brown", dur: .1, env: [.001, .08, .1, .06], filter: lp(1800, 200), vol: .9 }),
     [2217, 3380, 4790, 6120].map((f, i) => tone({ wave: "fm", freq: f, fm: { ratio: 1.41, index: 1.6, decay: .12 }, dur: .03, env: [.0005, .03, .5, .75 - i * .13], vol: .5 - i * .08, pan: i % 2 ? .25 : -.2 }))))
 
-sfx("fire_spell", { vol: .85, fx: [filter({ type: "hp", cutoff: 60 }), drive({ amount: 1.3 }), reverb({ size: .7, damp: .5, mix: .18 }), limiter({ ceiling: .6 })] },
-  noise({ color: "pink", dur: .55, env: [.45, .05, .8, .05], filter: bp(260, 2600, 1.4), vol: .6 }),
-  tone({ wave: "saw", freq: 70, to: 240, dur: .55, env: [.4, .05, .7, .04], filter: lp(300, 1600), vol: .16 }),
-  at(.58,
-    noise({ color: "white", dur: .03, env: [.001, .03, 0, .02], filter: lp(7000), vol: .7 }),
-    noise({ color: "brown", dur: .9, env: [.002, .35, .45, .9], filter: lp(4200, 160), vol: 1 }),
-    tone({ wave: "sine", freq: 120, to: 30, slide: .5, dur: .6, env: [.002, .3, .4, .4], vol: .9 }),
-    noise({ color: "pink", dur: 1.1, env: [.06, .3, .4, .8], filter: bp(1500, 500, .9), vol: .9 })),
-  many(26, i => at(.75 + rnd(i) * 1.5, noise({ color: "white", dur: .006, env: [.0005, .008, 0, .012], filter: bp(1500 + rnd(i, 2) * 3800, undefined, 5), vol: 1.3 * (1 - i / 45), pan: rnd(i, 3) * 1.4 - .7 }))))
+// quiet, then a huge bang: the gap before the blast is what makes it hit hard. Real cannons and fireworks (rec/)
+const gather = (t, v = 1) => [
+  noise({ color: "pink", dur: t, env: [t * .9, .02, .9, .02], filter: bp(300, 4200, 1.8), vol: .34 * v }),
+  tone({ wave: "saw", freq: 55, to: 330, dur: t, env: [t * .8, .02, .9, .02], filter: lp(240, 2400), tremolo: { rate: 17, depth: .5 }, vol: .13 * v }),
+  many(9, i => at(t * (.25 + .07 * i), noise({ color: "white", dur: .005, env: [.0005, .008, 0, .012], filter: bp(2200 + rnd(i, 2) * 3000, undefined, 5), vol: .25 + i * .04, pan: rnd(i, 3) * 1.4 - .7 }))),
+  at(t - .75, sample("rec/suck.wav", { vol: .6 * v }))]
+const bang = (v = 1, k = 0, pan = 0) => [
+  sample("rec/crack.wav", { vol: .95 * v, root: "C4", freq: 261.63 * 2 ** (k / 12), pan }), sample("rec/shot.wav", { vol: .7 * v, root: "C4", freq: 261.63 * 2 ** ((k - 4) / 12), pan: -pan }),
+  at(.012, sample("rec/boom.wav", { vol: .95 * v, root: "C4", freq: 261.63 * 2 ** (k / 12) })),
+  tone({ wave: "sine", freq: 190, to: 42, slide: .28, dur: .3, env: [.001, .2, .4, .35], vol: .85 * v }), tone({ wave: "triangle", freq: 380, to: 84, slide: .2, dur: .16, env: [.001, .12, .2, .1], vol: .4 * v })]
+const flames = (d, v = 1) => [
+  noise({ color: "pink", dur: d, env: [.03, .5, .45, d * .7], filter: bp(2600, 420, .7), tremolo: { rate: 11, depth: .35 }, vol: .6 * v, pan: -.3 }), noise({ color: "brown", dur: d, env: [.05, .6, .4, d * .6], filter: bp(700, 220, .8), tremolo: { rate: 7, depth: .3 }, vol: .8 * v, pan: .3 }),
+  at(.3, sample("rec/sparks.wav", { vol: .4 * v })), many(22, i => at(.35 + rnd(i) ** 1.4 * 1.9, noise({ color: "white", dur: .005, env: [.0005, .008, 0, .012], filter: bp(1600 + rnd(i, 2) * 3600, undefined, 5), vol: .8 * (1 - i / 34) * v, pan: rnd(i, 3) * 1.6 - .8 })))]
+const loud = [filter({ type: "hp", cutoff: 38 }), drive({ amount: 1.7 }), reverb({ size: .75, damp: .5, mix: .14 }), limiter({ ceiling: .92, release: .09 })]
+sfx("fire_big", { vol: .95, fx: loud }, gather(.95), at(1.04, bang(1.15), sample("rec/blast.wav", { vol: .8 }), at(.06, flames(.8, .62))))
+sfx("fire_chain", { vol: .95, fx: loud }, gather(.78, .8), at(.86, bang(.62, 5, -.55), at(.21, bang(.75, 2, .55)), at(.5, bang(1.15, -3), sample("rec/blast.wav", { vol: .9, root: "C4", freq: 233 }), at(.06, flames(.8, .62)))))
 
-const throat = (f, to, dur, o) => [-.31, 0, .27].map((d, i) => tone({ wave: "saw", freq: f * 2 ** (d / 12), to: to * 2 ** (d / 12), dur, curve: "exp", vibrato: { rate: 9 + i * 2.3, depth: .3 }, tremolo: { rate: 27 + i * 5, depth: .55 }, pan: (i - 1) * .4, ...o }))
-sfx("dragon_roar", { vol: .62, fx: [filter({ type: "hp", cutoff: 85 }), drive({ amount: 1.5 }), reverb({ size: .7, damp: .55, mix: .16 }), limiter({ ceiling: .6 })] },
-  throat(62, 128, .5, { env: [.2, .1, .9, .1], filter: bp(420, 1000, 1.2), vol: .9 }),
-  at(.45, throat(132, 58, 1.7, { env: [.06, .3, .8, .6], filter: bp(900, 380, 1.1), vol: 1.1 }), throat(66, 34, 1.7, { env: [.06, .3, .8, .6], filter: lp(900, 350), vol: .45 }), throat(264, 120, 1.2, { env: [.08, .3, .5, .5], filter: bp(1900, 900, 2), vol: .7 })),
-  noise({ color: "pink", dur: 2, env: [.4, .3, .7, .8], filter: bp(700, 420, .8), tremolo: { rate: 31, depth: .5 }, vol: .32 }),
-  at(.4, noise({ color: "brown", dur: 1.6, env: [.05, .4, .6, .8], filter: lp(500, 140), vol: .35 })))
+// real animals, slowed down and layered, the way films do it
+const roarFx = [filter({ type: "hp", cutoff: 45 }), drive({ amount: 1.6 }), reverb({ size: .8, damp: .55, mix: .13 }), limiter({ ceiling: .9, release: .1 })]
+const chest = (t, v = 1) => at(t, tone({ wave: "saw", freq: 62, to: 38, dur: 1.5, env: [.15, .3, .7, .7], filter: lp(420, 160), tremolo: { rate: 23, depth: .6 }, vol: .3 * v }))
+sfx("roar_beast", { vol: .8, fx: roarFx }, sample("rec/beast.wav", { vol: .95, pan: -.12 }), at(.04, sample("rec/beast_low.wav", { vol: .6, pan: .15 })), at(.12, sample("rec/troll.wav", { vol: .3 })), at(2.0, sample("rec/growl.wav", { vol: .4 })))
+sfx("roar_bear", { vol: .85, fx: roarFx }, sample("rec/bear_a.wav", { vol: .95, pan: -.15 }), at(.05, sample("rec/bear_b.wav", { vol: .85, pan: .15 })), at(.1, sample("rec/bear_c.wav", { vol: .35 })), chest(.1), at(1.6, sample("rec/growl.wav", { vol: .5 })))
+sfx("roar_dragon", { vol: .75, fx: roarFx }, sample("rec/growl.wav", { vol: .45, dur: .5, env: [.05, .1, 1, .2] }),
+  at(.38, sample("rec/beast.wav", { vol: .8, root: "C4", freq: 247, pan: -.2 }), sample("rec/beast_low.wav", { vol: .7, pan: .2 }), at(.05, sample("rec/bear_a.wav", { vol: .75 }), sample("rec/bear_b.wav", { vol: .6 })), sample("rec/troll.wav", { vol: .4 }), chest(.05, 1.3),
+    at(.25, noise({ color: "pink", dur: 1.4, env: [.3, .4, .5, .8], filter: bp(1500, 600, .9), tremolo: { rate: 29, depth: .6 }, vol: .16 })), at(2.2, sample("rec/growl.wav", { vol: .5, root: "C4", freq: 208 }))))
 
 const clack = (i, v) => [
   noise({ color: "white", dur: .004, env: [.0004, .006, 0, .012], filter: bp(2600 + rnd(i) * 1800, undefined, 3), vol: .9 * v }),
