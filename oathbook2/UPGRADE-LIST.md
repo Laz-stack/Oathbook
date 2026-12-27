@@ -83,7 +83,7 @@ Order was: the list, then one test battle, then the whole game.
 - **[x]** Everything checked: every pose by the look test, the main poses and real fights by eye, opening time, all 44 tests. Not on the page yet: waits for a yes
 - **[x]** The owner saw groups 3 to 8: the big monsters did not look like Octopath (too plain, too smooth). Three samples in a new way (`art/octo/big/`) got a yes, first still, then moving
 - **[x]** All 209 Large, Huge and Gargantuan monsters drawn again in the new way, 41 moments each, packed as pictures so the phone draws nothing itself
-- **[ ]** The owner's yes to put them on the page (with the small monsters of groups 3 to 8)
+- **[x]** On the page since 27 December 2026, together with the small monsters of groups 3 to 8 (44 of 44 tests passed)
 
 ## Limits, said plainly
 - Everything is drawn by code. It gets much richer, but not equal to a game by a big art team
