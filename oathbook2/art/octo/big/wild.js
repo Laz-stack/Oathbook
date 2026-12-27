@@ -1,0 +1,21 @@
+// Bodies that are neither on two legs nor on four: the moment is worked out here, draw(c) does the rest
+import { stage, TAU, D } from './parts.js';
+import { step } from './poses.js';
+import { at, rnd } from './sculpt.js';
+import { SKIN } from './stuff.js';
+const { sin, cos, max, min, abs, round, floor } = Math;
+export function wild(q, o) {
+  const st = stage(q, { k: o.k || .62, x: o.x || 0, pivot: o.pivot || [0, -50], bob: o.bob ?? 2, breath: o.breath, move: o.move }), { S, p, dn } = st, m = o.mats(S), sk = o.skin || SKIN.skin, tx = o.tex ? o.tex(S, m) : null, tex = (n, k) => tx || sk(n, k), bt = (n, k) => (tx || sk(n, k)).ball;
+  S.oy = 310 + (o.drop || 0); S.ox += round((o.slide || 0) * dn); S.k *= 1 - (o.small || 0) * dn;
+  // jaws: how far the mouth is open in this moment
+  const O = min(1, p.roar + p.up * .5 + p.hurt * .4 + (p.go > .2 && p.go < .98 ? .7 : 0)), c = { ...st, m, o, O, lie: dn, w0: p.ph * TAU, tex, bt, LL: 0, TT: 0, lean: 0, R: rnd, dy: o.fly ? st.wave(0, o.hover ?? 4) - o.fly * (1 - dn) + (st.walk ? sin(p.ph * TAU) * 4 : 0) : 0 }; o.draw(c); S.fly = o.fly;
+  if (dn > .15 && (o.pass || 0) < 4) { let y1 = 0, x0 = 320, x1 = 0; for (let i = 0; i < S.n; i++) if (S.z[i] > -1e8) { const x = i % 320; y1 = (i - x) / 320; if (x < x0) x0 = x; if (x > x1) x1 = x; } const drop = dn > .9 || !o.fly ? 312 - y1 : 0, right = x1 > 315 ? -(x1 > 318 ? 14 : x1 - 315) : x0 < 4 ? 4 - x0 : 0, wide = x1 - x0 > 306 ? .05 : 0; if (drop || right || wide) return wild(q, { ...o, drop: (o.drop || 0) + drop, slide: (o.slide || 0) + (wide ? 0 : right / dn), small: (o.small || 0) + wide, pass: (o.pass || 0) + 1 }); }
+  return S; }
+// a long body: P = points [x, y, z, r] from the tail to the head; from point `rise` on it stands up and does the hitting
+export function snake(c, P, m, tex, o = {}) { const { S, p, dn } = c, n = P.length - 1, i0 = o.rise ?? 0, v = (k, d) => (o[k] || d), go = v('go', [44, 30]), up = v('up', [-26, -12]), ro = v('roar', [-10, -14]), hu = v('hurt', [-24, -2]), du = v('duck', [-6, 22]), fa = v('fall', [40, 0]), sum = j => p.go * go[j] + p.up * up[j] + p.roar * ro[j] + p.hurt * hu[j] + p.duck * du[j];
+  const Q = P.map(([x, y, z, r], i) => { const f = max(0, (i - i0) / (n - i0)), e = f ** 1.6, w = c.wave(i * .75, o.sway ?? 3) + (c.walk ? sin(c.w0 - i * .9) * (o.crawl ?? 5) : 0), X = x + w * (.5 + .6 * f) * (i ? 1 : .6) + sum(0) * e + fa[0] * dn * f, Y0 = y + sum(1) * e - p.br * 1.4 * f + w * .3 * f, Y = Y0 + (-r * .95 - Y0) * dn * (f > 0 || y < -r * 2 ? min(1, .2 + f * 2) : 0); return [X, o.fly ? Y : min(-r * .95, Y), z, r]; }); return S.tube(Q, m, { tex, join: o.join }); }
+// the head on the end of a long body
+export function top(c, C, a, fn, o = {}) { const { S, p, dn } = c, e = at(C, 1); S.at(0, 0, (a + p.up * (o.up ?? -10) + p.go * (o.go ?? 14) + p.roar * (o.roar ?? -16) - p.hurt * 16 + p.duck * 8 + c.wave(2, 1.6) + dn * (o.fall ?? -6)) * D, e.x + (o.dx || 0), e.y + (o.dy || 0) - dn * 17, () => { S.mark((o.tip || 34), -4); fn(c, c.O); }); return e; }
+// many small legs under a long body, on places a..b of it
+export function feet(c, C, n, a, b, o) { const { S, p, dn } = c; for (let i = 0; i < n; i++) { const t = a + (b - a) * (n > 1 ? i / (n - 1) : 0), q = at(C, t), ph = (i * (o.wave ?? .22) + (o.far ? .5 : 0)) % 1, [sx, sy] = step(p, ph, o.step || 9, o.high || 8), h = -q.y, len = o.len, off = h > len * 1.25, far = o.far, z = q.z + (far ? -1 : 1) * q.r * .8, r = (o.r || 5) * (far ? .9 : 1), x0 = q.x + (far ? 5 : 0), y0 = min(-r, q.y + q.r * .45), dir = o.dir ?? 1, w = c.wave(i, off ? 5 : 0); let P; if (off) { const A = q.a + 90 * D; const L = len * .8; P = [[x0, y0, z, r], [x0 + cos(A) * L * .5 + 8 * dir, y0 + sin(A) * L * .5 + w * .5, z + 5, r * .85], [x0 + cos(A) * L * .7 + 18 * dir + w, y0 + sin(A) * L * .7 + 4, z + 6, r * .5]]; } else P = [[x0, y0, z, r], [x0 + (o.knee ?? 8) * dir + sx * .5, y0 * .5 - 3 + sy * .5, z + (far ? -6 : 7), r * .9], [x0 + (o.out ?? 2) * dir + sx, -3 + sy, z + (far ? -5 : 8), r * .55]]; S.tube(P, o.m, { tex: o.tex }); if (o.foot) { const e = P[2]; o.foot(e[0], e[1], e[2], r, i); } else if (o.claw) S.spike(P[2][0] - dir, P[2][1] - 1, P[2][2] + 2, (off ? 40 : 60) * D * dir + (dir < 0 ? PI180 : 0), r * 1.9, r * .5, o.claw); } }
+const PI180 = Math.PI;
