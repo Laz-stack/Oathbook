@@ -21,13 +21,13 @@ The rebuild of Oathbook with the 2024 rules and real 3D. Its own app, its own pa
 | `src/maps.js`, `props.js`, `assets.js` | The nine places, the things standing in them, loading |
 | `src/looks.js` | Which picture belongs to which creature |
 | `src/art/people.js` | Enemies with a human shape, made from hero parts |
-| `src/art/forge.js`, `bodies.js`, `beasts.js`, `beasts2.js` | All other creatures: a small 3D sculptor that paints pixel pictures, the body plans, and the bestiary |
+| `src/art/forge.js`, `bodies.js`, `beasts.js`, `beasts2.js`, `beasts3.js` | All other creatures: a small 3D sculptor that paints pixel pictures, the body plans, and the bestiary |
 | `src/world.js` | Light, sky, free camera, and the photo look (blur, glow, colours) |
 | `src/air.js` | The air: dark corners, mist, sunbeams that follow the real shadows, glow around lamps, fire and spells |
 | `src/land.js`, `textures.js` | The forest: ground, water, trees, grass, lamps, and the pixel patterns on them |
 | `src/sprites.js` | Stands the drawn figures in the 3D world: front, side or back, shadow, glow, breaking up |
 | `src/figures.js`, `effects.js`, `sound.js` | Figures and movements, spell effects, sound and music |
-| `src/rich/` | The rich look of every fight and story picture: `battle.js` (camera, slow motion, blows), `show.js` (hits and spells), `figure.js`, `poses.js`, `sheets.js` (115 pictures for each figure from three sides, kept in the browser), `nature.js` (animals, leaves, smoke), `wind.js`, `water.js`, `scenery.js`, `bits.js` (particles), `sounds.js`, `rich.js` (picture quality) |
+| `src/rich/` | The rich look of every fight and story picture: `battle.js` (camera, slow motion, blows), `show.js` (hits and spells), `figure.js`, `poses.js`, `sheets.js` (115 pictures for each figure from three sides, kept in the browser), `nature.js` (animals, leaves, smoke), `wind.js`, `water.js`, `scenery.js`, `places.js` (extra things around each place), `kin.js` and `spells.js` (the show of every spell), `bits.js` (particles), `sounds.js`, `rich.js` (picture quality) |
 | `src/app.js`, `ui.js`, `page/app.css` | Home screen, list of heroes, settings; small helpers for all screens |
 | `src/hero.js` | The hero brain: which choices there are (`needs`), and every number (`sheet`). No graphics |
 | `src/data/` | Facts in our own words: species, backgrounds, feats, gear, classes, spells |
@@ -55,7 +55,7 @@ node tests/story.test.mjs 7            # story rules with good, odd and broken a
 node tests/tale.test.mjs 412x915 7     # plays a story by tapping, with a stand-in Dungeon Master; all six sizes
 node tests/figures.test.mjs             # paints every monster in the browser
 node tests/look.test.mjs               # every monster has a figure
-MORE=1 node tests/foes.test.mjs        # also the 169 newer monsters, which the game hides until they are drawn
+node tests/spells.test.mjs 0 50         # casts spells 0 to 50 of the 393 and checks their show
 node tests/play.test.mjs 412x915 7     # plays a whole fight by tapping; run for all six sizes, seeds 7 and 12
 node tests/rich.test.mjs 412x915 7       # the rich look: picture quality, camera, story pictures in every place
 ```

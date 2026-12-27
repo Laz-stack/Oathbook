@@ -3,9 +3,11 @@ import { CW, CH, FEET, relief, normals, toImage, turned } from '../art/kit.js';
 import { dress, posed, tipOf } from '../art/hero.js';
 import { PEOPLE, fake, folkLook } from '../art/people.js';
 import { hasBeast, beastSheet } from '../art/beasts2.js';
+import '../art/beasts3.js';
 import { MONSTERS } from '../data/monsters.js';
 import { heroPoses, beastPoses, COUNT, AT, PARTS, FALL, DOWN } from './poses.js';
 
+export const busy = { n: 0 };   // how many figures are being drawn right now
 const VERSION = 3, made = new Map(), canvasOf = (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h });
 // ---- pictures kept in this browser. If the browser does not allow it, they are simply drawn again
 let store; const box = () => store ??= new Promise(ok => { try { const q = indexedDB.open('oathbook2-pictures', 1); q.onupgradeneeded = () => q.result.createObjectStore('s'); q.onsuccess = () => ok(q.result); q.onerror = q.onblocked = () => ok(null); setTimeout(() => ok(null), 1500); } catch { ok(null); } });
@@ -16,7 +18,7 @@ async function keep(id, make) {
   const job = (async () => {
     const old = await ask('readonly', s => s.get(id)); if (old?.v === VERSION) try { const [canvas, rel, face] = await Promise.all([read(old.canvas), read(old.rel), read(old.face)]); return { ...old.more, sheet: { ...old.sheet, canvas, rel, face } }; } catch { /* draw it again */ }
     const r = await make(), { canvas, rel, face, ...sheet } = r.sheet, { sheet: _, ...more } = r; void _; Promise.all([blob(canvas), blob(rel), blob(face)]).then(([a, b, c]) => ask('readwrite', s => s.put({ v: VERSION, canvas: a, rel: b, face: c, sheet, more }, id))).catch(() => {}); return r;
-  })(); made.set(id, job); job.catch(() => made.delete(id)); return job;
+  })(); made.set(id, job); busy.n++; job.catch(() => made.delete(id)).finally(() => busy.n--); return job;
 }
 const pause = async t0 => { if (performance.now() - t0 > 14) { await new Promise(r => setTimeout(r)); return performance.now(); } return t0; };
 
@@ -33,7 +35,7 @@ export async function heroRich(h, tell, few = false) {
 const CAST = new Set(['Bard', 'Cleric', 'Druid', 'Paladin', 'Ranger', 'Sorcerer', 'Warlock', 'Wizard', 'Monk']);
 // goblins had hand-drawn pictures; here they are drawn from parts like everybody else, so that they can move as richly
 const L = (body, skin, hair, hairColor, main, second = 0, face = 0) => ({ body, skin, hair, hairColor, main, beard: 0, face, second, eyes: 4 }), gob = (skin, o = {}, colours = {}) => ({ colours: { skin, eye: [[200, 150, 30], [255, 226, 90]], ...colours }, o: { ears: 'elf', W: .92, tusks: 1, ...o } });
-const GOBLIN = { 'Goblin Warrior': [{ species: 'Halfling', cls: 'Rogue', pick: {}, look: L('a', 0, 7, 0, 9, 7), equip: { main: 'Scimitar', shield: 'Shield', bow: 'Shortbow', armor: 'Leather Armor' }, art: gob('#7f9c3a', { hood: null, cape: null }) }, .98], 'Goblin Minion': [{ species: 'Halfling', cls: 'Barbarian', pick: {}, look: L('a', 0, 4, 7, 6), equip: { main: 'Dagger' }, art: gob('#94a63e', { shoulder: null }) }, .92], 'Goblin Boss': [{ species: 'Dwarf', cls: 'Fighter', pick: {}, look: L('a', 0, 2, 0, 7), equip: { main: 'Scimitar', shield: 'Shield', armor: 'Chain Shirt' }, art: gob('#6d8c34', { cape: 'short', W: 1.05 }) }, 1.04] };
+const GOBLIN = { 'Goblin Hexer': [{ species: 'Halfling', cls: 'Warlock', pick: {}, look: L('b', 0, 1, 0, 7), equip: {}, art: gob('#7a9a4a', { hood: 'up', main: 'Staff' }, { main: '#4a2c6a', second: '#a8d050' }) }, .98], 'Goblin Warrior': [{ species: 'Halfling', cls: 'Rogue', pick: {}, look: L('a', 0, 7, 0, 9, 7), equip: { main: 'Scimitar', shield: 'Shield', bow: 'Shortbow', armor: 'Leather Armor' }, art: gob('#7f9c3a', { hood: null, cape: null }) }, .98], 'Goblin Minion': [{ species: 'Halfling', cls: 'Barbarian', pick: {}, look: L('a', 0, 4, 7, 6), equip: { main: 'Dagger' }, art: gob('#94a63e', { shoulder: null }) }, .92], 'Goblin Boss': [{ species: 'Dwarf', cls: 'Fighter', pick: {}, look: L('a', 0, 2, 0, 7), equip: { main: 'Scimitar', shield: 'Shield', armor: 'Chain Shirt' }, art: gob('#6d8c34', { cape: 'short', W: 1.05 }) }, 1.04] };
 const SIZE = { Tiny: .62, Small: .82, Medium: 1, Large: 1.7, Huge: 2.5, Gargantuan: 3.3 };
 export const canRich = n => !!(GOBLIN[n] || PEOPLE[n] || hasBeast(n));
 export async function monsterRich(n, tell) {
