@@ -37,8 +37,8 @@ const CAST = new Set(['Bard', 'Cleric', 'Druid', 'Paladin', 'Ranger', 'Sorcerer'
 const SIZE = { Tiny: .62, Small: .82, Medium: 1, Large: 1.7, Huge: 2.5, Gargantuan: 3.3 };
 export const canRich = n => !!(PEOPLE[n] || hasOcto(n) || hasBeast(n));
 export async function monsterRich(n, tell) {
-  if (PEOPLE[n]) return heroRich(fake(n), tell);
   if (hasBig(n)) try { return await once('b' + n, () => bigSheet(n)); } catch { /* the picture did not come: draw the small one */ }
+  if (PEOPLE[n]) return heroRich(fake(n), tell);
   if (hasOcto(n)) return keep('n' + n, () => octoSheet(n));
   return keep('m' + n, () => beastSheet(n, false, { frames: beastPoses(), tell }));
 }

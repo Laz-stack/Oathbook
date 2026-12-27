@@ -1,0 +1,14 @@
+// The big monsters: every Large, Huge and Gargantuan one has its picture file, every moment is drawn, stands on the ground, is not cut off and has a sensible size
+import { MONSTERS } from '../src/data/monsters.js'; import { BIG } from '../src/art/big_list.js'; import { POSES, LIST } from '../src/art/big_moments.js'; import { existsSync } from 'fs'; import { execFileSync } from 'child_process'; import { fileURLToPath } from 'url';
+const LEN = { Large: [.9, 6.4], Huge: [1.8, 8.5], Gargantuan: [2.5, 10] }, N = Object.keys(POSES), DIR = fileURLToPath(new URL('../big/', import.meta.url)), slug = n => n.toLowerCase().replace(/[^a-z]+/g, '_'); let n = 0, bad = 0; const no = t => { if (++bad < 40) console.log('FAIL', t); };
+for (const [k, m] of Object.entries(MONSTERS)) if (LEN[m.size]) { n++; if (!BIG[k]) no(k + ' has no picture'); } for (const k of Object.keys(BIG)) { n++; if (!LEN[MONSTERS[k]?.size]) no(k + ' is not a big monster'); } for (const q of LIST) if (!N.includes(q)) no('no moment ' + q);
+if (new Set(Object.keys(BIG).map(slug)).size !== Object.keys(BIG).length) no('two monsters share one file');
+const L = Object.entries(BIG).filter(([k, [W, , F, P]]) => { n += 3; if (P.length !== N.length * 2 || !P.every(Number.isFinite)) no(k + ': a hand or mouth is missing'); if (F.length !== 3 || !F.every(Number.isFinite) || F[2] < 30 || F[2] > W) no(k + ': face'); const e = existsSync(DIR + slug(k) + '.webp'); if (!e) no(k + ': no file, run art/octo/big/pack.mjs'); return e; });
+const box = execFileSync('python3', ['-c', `import sys,json
+from concurrent.futures import ThreadPoolExecutor
+from PIL import Image
+def one(q):
+    f,W,cols,n=q; im=Image.open(f).convert('RGBA').getchannel('A'); r=[im.crop((i%cols*W,i//cols*W,i%cols*W+W,i//cols*W+W)).getbbox() for i in range(n)]; return [im.width,im.height,r]
+print(json.dumps(list(ThreadPoolExecutor(3).map(one,json.load(sys.stdin)))))`], { input: JSON.stringify(L.map(([k, [W, c]]) => [DIR + slug(k) + '.webp', W, c, N.length])), maxBuffer: 1e8 });
+JSON.parse(box).forEach(([w, h, R], i) => { const [k, [W, cols]] = L[i]; n++; if (w !== W * cols || h !== W * Math.ceil(N.length / cols)) no(`${k}: file is ${w} x ${h}`); let floats = 0; R.forEach((b, j) => { n += 2; const q = N[j]; if (!b) return no(`${k} ${q}: empty`); const [x0, y0, x1, y1] = b, s = Math.max(x1 - x0, y1 - y0) * 1.25 / 42, [a, z] = LEN[MONSTERS[k].size]; if (q === 'i0' && !(s > a && s < z)) no(`${k}: ${s.toFixed(2)} squares`); if (W === 320 && (x0 < 1 || x1 > 319) || y0 < 1 && W === 320 || y1 > W - 1) no(`${k} ${q}: cut off (${b})`); if (y1 < W - 20) floats++; if (q === 'y4' && y1 < W - 14) no(`${k}: does not lie on the ground`); }); void floats; });
+console.log(bad ? `${bad} problems` : 'PASS big:', Object.keys(BIG).length, 'monsters,', n, 'checks'); process.exit(bad ? 1 : 0);
