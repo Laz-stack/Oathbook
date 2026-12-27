@@ -1,0 +1,30 @@
+// The monster list the game uses: the bestiary, a few small changes, and how strong a fight should be.
+import { BESTIARY } from './bestiary.js';
+
+export const MONSTERS = {}; for (const m of BESTIARY) MONSTERS[m.name] = m;
+
+// how some monsters are drawn when they are close relatives
+for (const m of BESTIARY) if (/Dragon|Wyrmling/.test(m.name) && m.type === 'dragon') m.breed = /Black|Blue|Brass|Bronze|Copper|Gold|Green|Red|Silver|White/.exec(m.name)?.[0];
+export const BEASTS = BESTIARY.filter(m => m.type === 'beast' && !(m.tags || []).includes('swarm') && m.speed >= 20 && m.attacks?.length).map(m => m.name);
+export const crWord = c => ({ .125: '1/8', .25: '1/4', .5: '1/2' })[c] ?? '' + c;
+// experience points for one hero: a light, a normal and a hard fight, by level
+const BUDGET = [[], [50, 75, 100], [100, 150, 200], [150, 225, 400], [250, 375, 500], [500, 750, 1100], [600, 1000, 1400], [750, 1300, 1700], [1000, 1700, 2100], [1300, 2000, 2600], [1600, 2300, 3100], [1900, 2900, 4100], [2200, 3700, 4700], [2600, 4200, 5400], [2900, 4900, 6200], [3300, 5400, 7800], [3800, 6100, 9800], [4500, 7200, 11700], [5000, 8700, 14200], [5500, 10700, 17200], [6400, 13200, 22000]];
+export const budget = (levels, how = 1) => levels.reduce((s, l) => s + BUDGET[Math.min(20, Math.max(1, l))][how], 0);
+// groups that belong together, by place. the first is the leader (used once), the others fill up
+export const GROUPS = {
+  forest: [['Goblin Boss', 'Goblin Warrior', 'Goblin Minion', 'Wolf'], ['Dire Wolf', 'Wolf'], ['Giant Spider', 'Giant Wolf Spider', 'Spider'], ['Bugbear Warrior', 'Goblin Warrior'], ['Owlbear'], ['Brown Bear', 'Black Bear'], ['Ettercap', 'Giant Spider'], ['Satyr', 'Blink Dog'], ['Troll', 'Ogre'], ['Green Hag', 'Awakened Shrub', 'Needle Blight', 'Twig Blight'], ['Hill Giant', 'Ogre', 'Goblin Warrior'], ['Young Green Dragon', 'Kobold Warrior']],
+  road: [['Bandit Captain', 'Bandit'], ['Tough Boss', 'Tough', 'Bandit'], ['Hobgoblin Captain', 'Hobgoblin Warrior', 'Worg'], ['Ogre', 'Goblin Warrior'], ['Gnoll Warrior', 'Hyena'], ['Hippogriff'], ['Worg', 'Goblin Warrior'], ['Griffon'], ['Manticore'], ['Wyvern']],
+  village: [['Cultist Fanatic', 'Cultist'], ['Tough Boss', 'Tough'], ['Bandit Captain', 'Bandit'], ['Wererat', 'Giant Rat', 'Rat'], ['Zombie', 'Skeleton'], ['Werewolf', 'Wolf'], ['Doppelganger', 'Tough'], ['Spy', 'Bandit'], ['Vampire Spawn', 'Zombie']],
+  cave: [['Giant Spider', 'Spider'], ['Kobold Warrior', 'Giant Rat'], ['Ogre', 'Goblin Warrior'], ['Orc', 'Goblin Warrior'], ['Giant Bat', 'Bat', 'Stirge'], ['Ochre Jelly', 'Gray Ooze'], ['Rust Monster'], ['Roper'], ['Basilisk'], ['Hook Horror'], ['Troll'], ['Minotaur of Baphomet'], ['Young Black Dragon', 'Kobold Warrior'], ['Xorn'], ['Bulette']],
+  crypt: [['Wight', 'Zombie', 'Skeleton'], ['Skeleton'], ['Ghoul', 'Zombie'], ['Ghast', 'Ghoul'], ['Specter', 'Shadow'], ['Mummy', 'Skeleton'], ['Wraith', 'Specter'], ['Minotaur Skeleton', 'Skeleton'], ['Ghost', 'Shadow'], ['Vampire Spawn', 'Zombie']],
+  dungeon: [['Gelatinous Cube'], ['Mimic'], ['Animated Armor', 'Animated Flying Sword'], ['Hobgoblin Captain', 'Hobgoblin Warrior'], ['Cultist Fanatic', 'Cultist'], ['Gargoyle'], ['Imp', 'Dretch'], ['Bugbear Stalker', 'Goblin Warrior'], ['Minotaur of Baphomet'], ['Ettin'], ['Hell Hound', 'Imp']],
+  swamp: [['Lizardfolk Geomancer', 'Crocodile'], ['Giant Toad', 'Giant Frog'], ['Will-o\'-Wisp', 'Zombie'], ['Shambling Mound'], ['Green Hag', 'Giant Toad'], ['Crocodile'], ['Hydra'], ['Young Black Dragon']],
+  snow: [['Winter Wolf', 'Wolf'], ['Polar Bear'], ['Ice Mephit'], ['Saber-Toothed Tiger'], ['Frost Giant', 'Winter Wolf'], ['Young White Dragon']],
+  desert: [['Giant Scorpion', 'Scorpion'], ['Gnoll Warrior', 'Hyena'], ['Dust Mephit'], ['Mummy', 'Skeleton'], ['Lamia', 'Gnoll Warrior'], ['Fire Elemental'], ['Young Blue Dragon'], ['Giant Vulture', 'Vulture']],
+};
+for (const k in GROUPS) GROUPS[k] = GROUPS[k].map(g => g.filter(n => MONSTERS[n])).filter(g => g.length);
+// picks monsters for a fight. levels: of the heroes, how: 0 light, 1 normal, 2 hard
+export function encounter(levels, how, place, rnd = Math.random) {
+  const xp = budget(levels, how), max = Math.max(...levels), list = (GROUPS[place] || GROUPS.forest).filter(g => MONSTERS[g.at(-1)].xp <= xp * 1.05 && MONSTERS[g[0]].cr >= max / 8 - .1); const g = list.length ? list[Math.floor(rnd() * list.length)] : ['Goblin Warrior', 'Goblin Minion'], out = []; let left = xp * 1.08; const cap = levels.length + 3;
+  if (MONSTERS[g[0]].xp <= left && MONSTERS[g[0]].cr <= max + (levels.length > 2 ? 1 : .5)) { out.push(g[0]); left -= MONSTERS[g[0]].xp; } const rest = g.length > 1 ? g.slice(1) : g; for (let i = 0; out.length < cap && i < 30; i++) { const fit = rest.filter(n => MONSTERS[n].xp <= left); if (!fit.length) break; const n = fit[Math.floor(rnd() * Math.min(2, fit.length))]; out.push(n); left -= MONSTERS[n].xp; } if (!out.length) out.push(g.at(-1)); return out;
+}
