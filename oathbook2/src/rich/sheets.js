@@ -1,6 +1,7 @@
 // Draws the big picture sheets of the richer look (one picture for every pose; for animals also where every pixel looks) and keeps them for next time.
 import { heroSheet } from '../art/octo_hero.js';
 import { dress, magicOf } from '../art/hero.js';
+import { hasOcto, octoSheet } from '../art/octo_beast.js';
 import { PEOPLE, fake, folkLook } from '../art/people.js';
 import { hasBeast, beastSheet } from '../art/beasts2.js';
 import '../art/beasts3.js';
@@ -28,9 +29,10 @@ export async function heroRich(h, tell, few = false) {
 }
 const CAST = new Set(['Bard', 'Cleric', 'Druid', 'Paladin', 'Ranger', 'Sorcerer', 'Warlock', 'Wizard', 'Monk']);
 const SIZE = { Tiny: .62, Small: .82, Medium: 1, Large: 1.7, Huge: 2.5, Gargantuan: 3.3 };
-export const canRich = n => !!(PEOPLE[n] || hasBeast(n));
+export const canRich = n => !!(PEOPLE[n] || hasOcto(n) || hasBeast(n));
 export async function monsterRich(n, tell) {
   if (PEOPLE[n]) return heroRich(fake(n), tell);
+  if (hasOcto(n)) return keep('n' + n, () => octoSheet(n));
   return keep('m' + n, () => beastSheet(n, false, { frames: beastPoses(), tell }));
 }
 export async function richLook(c, tell) {

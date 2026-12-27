@@ -1,5 +1,6 @@
 // Which picture belongs to which creature on the map.
 import { PEOPLE } from './art/people.js';
+import { hasOcto } from './art/octo_beast.js';
 import { wrapSheet, portrait } from './sprites.js';
 import { MONSTERS } from './data/monsters.js';
 import { hasBeast, beastSheet } from './art/beasts2.js';
@@ -13,7 +14,7 @@ export const hasLook = n => !!(GOB[n] || PEOPLE[n] || makers.some(m => m.has(n))
 const made = new Map(), faces = new Map();
 // {sheet, size}: the pictures and how big they are drawn. files = the hand-drawn ones
 export async function lookOf(c, files, tell) {
-  const who = c.kind === 'hero' && !c.beast ? '' : (q => q.like || q.name)(c.beast ? MONSTERS[c.beast.name || c.beast] || c.beast : c.m); if (rich.on || !who || PEOPLE[who]) { const r = await richLook(c, tell); wrapSheet(r.sheet); return r; }
+  const who = c.kind === 'hero' && !c.beast ? '' : (q => q.like || q.name)(c.beast ? MONSTERS[c.beast.name || c.beast] || c.beast : c.m); if (rich.on || !who || PEOPLE[who] || hasOcto(who)) { const r = await richLook(c, tell); wrapSheet(r.sheet); return r; }
   const m = c.beast ? MONSTERS[c.beast.name || c.beast] || c.beast : c.m, n = m.like || m.name; if (GOB[n]) return { sheet: files[GOB[n][0]], size: GOB[n][1] }; const id = n + (m.look || '') + (m.like ? m.size : ''); if (made.has(id)) return made.get(id); let r = null;
   for (const k of makers) if (k.has(n) || k.any) { r = await k.make(n); if (r) { wrapSheet(r.sheet); if (m.like && MONSTERS[n] && MONSTERS[n].size !== m.size) r = { ...r, size: r.size * SIZE[m.size] / SIZE[MONSTERS[n].size] }; break; } }
   if (!r) { r = await richLook(c, tell); wrapSheet(r.sheet); } r.faint ??= 0; made.set(id, r); return r;
