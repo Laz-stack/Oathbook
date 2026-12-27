@@ -66,10 +66,11 @@ Order was: the list, then one test battle, then the whole game.
 - **[x]** Loading screen that says what is being prepared; pictures are kept for the next time
 - **[x]** Switches for camera movement and shaking, for anyone who gets dizzy
 
-## 8. Monsters drawn by hand
-- **[x]** Three samples that move: owlbear, ogre, wolf
-- **[x]** All 499 monsters
-- **[ ]** Heroes and story people: ready in the code, waiting for the owner's yes
+## 8. Figures in the look of Octopath Traveler
+- **[x]** First try with bigger figures out of loose pieces (`art/hand/`): the owner said it lost the Octopath look, so it is not on the page
+- **[x]** Three samples in the right look (`art/octo/`): fighter, goblin, ogre. About 45 pixels high, big head, small body, seen from the side, every pose one whole picture
+- **[ ]** The owner's yes to the samples
+- **[ ]** Then all heroes and all monsters like this
 
 ## Limits, said plainly
 - Everything is drawn by code. It gets much richer, but not equal to a game by a big art team
