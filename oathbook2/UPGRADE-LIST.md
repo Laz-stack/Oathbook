@@ -73,8 +73,15 @@ Order was: the list, then one test battle, then the whole game.
 - **[x]** Group 1: all heroes, story people and human-shaped monsters; goblins, kobolds, gnolls and similar; wolves, bears, cats, rats, horses, boars, spiders, bats, slimes, ogres, trolls, a minotaur, the owlbear and all coloured dragons
 - **[x]** The owner's yes to group 1; it is on the page
 - **[x]** Group 2 drawn: 93 demons, devils, elementals and undead (all of these kinds)
-- **[ ]** The owner's yes to group 2; then it goes on the page
-- **[ ]** The other 226 monsters, group by group. Until then they keep the older look
+- **[ ]** Group 2 is on the page (the owner said yes)
+- **[ ]** Group 3: beasts (63)
+- **[ ]** Group 4: giants, fey and celestials (38)
+- **[ ]** Group 5: dragon-kin and oozes (11)
+- **[ ]** Group 6: constructs and plants (36)
+- **[ ]** Group 7: aberrations (26)
+- **[ ]** Group 8: monstrosities (52)
+- **[ ]** Everything checked: every pose, fight pictures, speed, all tests
+- **[ ]** The owner saw groups 3 to 8 and said yes; then they go on the page. Until then those monsters keep the older look there
 
 ## Limits, said plainly
 - Everything is drawn by code. It gets much richer, but not equal to a game by a big art team
