@@ -10,7 +10,7 @@ Owner's choices: heroes are drawn from parts (body, hair, outfit, weapon); every
 - [x] **D. Monsters for levels 1 to 5:** 330 monsters with their own figure, attacks and tricks; every one tested in real fights. *Simplified: being swallowed = held fast with damage each turn; Will-o'-Wisps do not finish off the fallen; legendary actions use a shorter list*
 - [x] **E. AI Dungeon Master and story:** story text, choices, rolls, 3D picture of the place with the people in it, time of day and weather; quests, treasure, 128 magic items, shops, rests, leveling up; journal, story memory in chapters, saving in a fight, backups. *Tested with a stand-in for the AI, not yet with the real one. Magic items marked "tale" are told by the Dungeon Master; crafting is narrative*
 - [x] **F. Teammates:** up to 4 heroes together, each played by the player or the app, switchable any time, also in a fight; new ones can join later
-- [ ] **G. Finishing touches:** home screen, menus, more music and sound, weather
+- [x] **G. Finishing touches:** story button on the home screen, music that follows the story (calm, town, danger, battle, victory), rain, storm, fog, snow, wind, light of the hour. *Weather is for the eyes and the story; it does not change fight rules yet*
 - [ ] **H. Levels 6 to 10**
 - [ ] **I. Levels 11 to 20**
 - [ ] **J. Remaining monsters** (about 500 in total)
