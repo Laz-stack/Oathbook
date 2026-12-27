@@ -24,7 +24,7 @@ export class Battle {
   constructor(S, B) { Object.assign(this, S); this.B = B; this.figs = new Map(); this.busy = true; this.aim = null; this.tab = null; this.reach = new Map(); this.open = true; this.fast = !!globalThis.oathbookTest; this.world.battleFig = x => this.figs.get(x?.id ?? x); }
   async start() {
     const { B, field } = this, E = this.engine = new Tricks(field, { light: B.light || 'bright', lamps: field.lamps(), place: B.place });
-    if (B.saved) E.load(B.saved, B.heroes); else {
+    if (B.saved) { E.load(B.saved, B.heroes); for (const i of E.broken) this.world.land.crush(i); } else {
       const near = (p, i) => { const ring = [[0, 0], [1, 1], [-1, 1], [0, 2], [2, 0], [-2, 0], [1, -1], [-1, -1], [2, 2], [-2, 2], [0, -2], [3, 1], [-3, 1]][i % 13]; return { x: Math.min(field.w - 1, Math.max(0, p[0] + ring[0])), y: Math.min(field.d - 1, Math.max(0, p[1] + ring[1])) }; };
       B.heroes.forEach((h, i) => E.addHero(h, { pos: E.nearFree(near(this.map.heroes, i)) || { x: 0, y: 0 }, ai: !!h.auto })); B.foes.forEach((m, i) => { const sz = { Large: 2, Huge: 3, Gargantuan: 4 }[m.size] || 1, p = E.nearFree(near(this.map.foes, i), { sz }, 14); if (p) E.addMonster(m, { pos: p }); });
     }
@@ -53,7 +53,7 @@ export class Battle {
   async reshape(c) { const old = this.fig(c); if (!old) return this.add(c); const y = old.root.rotation.y; this.fx.fire(old.at.clone().setY(old.at.y + .5), .1, .8, .6, { heat: 2.4, puff: true }); this.fx.burst(old.at.clone().setY(old.at.y + .5), 30, { color: '#a8f0b0', speed: [1, 4] }); old.remove(); old.tag.remove(); this.figs.delete(c.id); const f = await this.add(c); f.root.rotation.y = y; return f; }
   sync() {   // every figure looks the way the engine says it is
     const E = this.engine; for (const c of E.cs) { const f = this.fig(c); if (!f) continue; const on = E.onMap(c), down = c.hp <= 0, lie = on && (down || E.has(c, 'Prone') || E.has(c, 'Unconscious')); if (!on) { if (!f.gone) { f.gone = true; f.card.visible = f.shade.visible = f.ring.visible = false; f.tag.hidden = true; } continue; } if (f.gone) { f.gone = false; f.stand(); f.place(c.pos); }
-      const rest = lie ? 'down' : 'idle'; if (f.rest !== rest) { f.rest = rest; if (f.now.loop) f.play(rest); } f.veil(E.has(c, 'Invisible') || E.has(c, 'Hidden') ? .55 : c.look === 'mist' ? .5 : f.faint); f.air = c.air && !down ? c.kind === 'hero' && !c.beast ? .75 : .3 : E.has(c, 'Lifted') ? 1.2 : 0; const big = E.has(c, 'Enlarged') || E.has(c, 'BigForm') ? 1.4 : E.has(c, 'Reduced') ? .6 : 1; if (f.scaleTo) f.scaleTo(big);
+      const rest = lie ? 'down' : this.stance?.(c) || 'idle'; if (f.rest !== rest) { f.rest = rest; if (f.now.loop) f.play(rest); } f.veil(E.has(c, 'Invisible') || E.has(c, 'Hidden') ? .55 : c.look === 'mist' ? .5 : f.faint); f.air = c.air && !down ? c.kind === 'hero' && !c.beast ? .75 : .3 : E.has(c, 'Lifted') ? 1.2 : 0; const big = E.has(c, 'Enlarged') || E.has(c, 'BigForm') ? 1.4 : E.has(c, 'Reduced') ? .6 : 1; if (f.scaleTo) f.scaleTo(big);
       const twin = !down && E.has(c, 'Mirror'); this.spells.twins(f, twin ? [-.62, .62, 1.15].slice(0, twin.v ?? 3) : !down && E.has(c, 'Blur') ? [-.16, .16] : null, twin ? '#a8c0f0' : '#b0a8f0'); const held = E.has(c, 'Restrained'); if (held?.zone || held?.spell === 'Web') this.fx.wrap(f); else if (f.cocoon) this.fx.unwrap(f); const shell = E.has(c, 'MageArmor') || E.has(c, 'Shielded') || E.has(c, 'Ward') || c.temp > 0; if (shell && !f.shellMat) { f.shell(); f.u.ward.value = .55; } else if (!shell && f.shellMat) f.unshell();
       const max = E.maxOf(c); f.tag.hidden = down && c.kind !== 'hero' || down && c.dead; f.tag.firstChild.style.width = Math.max(0, c.hp / max * 100) + '%'; f.tag.classList.toggle('ours', c.side === 'party'); const marks = this.states(c).slice(0, 3); f.tag.lastChild.textContent = marks.map(m => m.word).join(' · '); f.tag.lastChild.hidden = !marks.length; f.ring.visible = !down; f.ring.material.opacity = c === E.now ? .95 : .5; }
     this.order();
@@ -128,6 +128,7 @@ export class Battle {
   async on_stable({ c }) { this.pop(this.fig(c), 'Stable', 'small ok'); await wait(.4); }
   async on_aid({ c, t, fx }) { const A = this.fig(c), T = this.fig(t); if (A && T && A !== T) { await A.face(T.at); A.play('push'); await wait(.4); } if (T) this.spells.power(T, fx || 'light'); await wait(.4); }
   async on_die({ c }) { if (c.kind === 'hero') { this.news(`${c.name} has died`, { hold: 4, bad: true }); await wait(1.2); } await this.gone(c); }
+  async on_break() {}
   async on_vanish({ c }) { await this.gone(c); }
   async gone(c) { const f = this.fig(c); if (!f || f.gone) return; f.gone = true; f.tag.hidden = true; if (f.now.loop && c.hp <= 0) await f.play('fall', { hold: true }); await f.vanish(); }
   async on_opp({ c, t }) { this.news(`${c.name} strikes as ${t.name} moves away`, { hold: 2, bad: c.side !== 'party' }); this.pop(this.fig(c), 'Opportunity!'); await wait(.45); }

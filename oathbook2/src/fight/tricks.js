@@ -21,6 +21,11 @@ export class Tricks extends Play {
   async cast(c, name, o) { const was = this.spellNow; this.spellNow = name; try { return await super.cast(c, name, o); } finally { this.spellNow = was; } }
   weapons(c) { const W = super.weapons(c); return c.kind === 'monster' && !c.beast ? W.map(w => w.also?.some(x => x.low) && c.hp > c.max / 2 ? { ...w, also: w.also.filter(x => !x.low) } : w) : W; }
 
+  // ---- wood and clay do not stand a blast: fire, force, thunder, lightning, acid and heavy blows in an area smash them
+  async crush(squares, type) { if (!squares?.length || !this.board.smash || !['fire', 'force', 'thunder', 'lightning', 'acid', 'bludgeoning', 'slashing'].includes(type)) return; const L = this.board.smash(squares); if (!L.length) return; const n = [...new Set(L.map(i => this.board.data.things[i][0].replace(/\d+$/, '').replace('roundtable', 'table')))]; await this.tell({ k: 'break', list: L, w: `The blast smashes ${n.map(x => x === 'hay' ? 'the hay' : 'a ' + x).join(' and ')}.` }); }
+  async effect(c, x, targets, at, squares, o) { const r = await super.effect(c, x, targets, at, squares, o), D = x.d?.dmg; if (squares && D) await this.crush(squares, D.type === 'pick' ? x.pick : D.type); return r; }
+  async trick(c, a, o = {}) { const sq = a.area && a.dmg ? this.shape(a.area, c, o.at || (o.t && this.mid(o.t)) || this.mid(c)) : null, r = await super.trick(c, a, o); if (sq) await this.crush(sq, a.type); return r; }
+
   // ---- answers to an attack
   async defend(a, t, r) {
     const ready = t.reactLeft; await super.defend(a, t, r); if (t.kind !== 'monster' || t.beast) return; if (!r.hit) { if (ready && !t.reactLeft && t.m.riposte) r.riposte = true; return; } if (!this.reacts(t)) return; const m = t.m;

@@ -10,7 +10,7 @@ const buttons = async where => { for (const b of await p.$$eval('button', a => a
 const cat = async t => { await p.tap(`.cats .t-${t}`, { timeout: 15000 }); await go(.2); };
 
 // the practice screen
-await get(() => { for (const cls of ['Wizard', 'Fighter']) { const h = oathbookApp.H.quickHero({ cls, level: 3 }); h.name = cls === 'Wizard' ? 'Mira' : 'Bram'; oathbookApp.Save.put('hero', h); } oathbookApp.home(); }); await p.tap('.tile:has-text("Practice")'); await p.waitForSelector('.page .chip'); await buttons('practice screen'); await p.tap('.hero:not(.on)'); ok('two heroes chosen', await p.$$eval('.hero.on', a => a.length) === 2); await p.tap('.chip:has-text("guard hall")'); ok('place chosen', await p.$('.chip.on:has-text("guard hall")'));
+await get(() => { for (const cls of ['Wizard', 'Fighter']) { const h = oathbookApp.H.quickHero({ cls, level: 3 }); h.name = cls === 'Wizard' ? 'Mira' : 'Bram'; oathbookApp.Save.put('hero', h); } oathbookApp.home(); }); await p.tap('.tile:has-text("Practice")'); await p.waitForSelector('.page .chip'); await buttons('practice screen'); await p.tap('.hero:not(.on)'); ok('two heroes chosen', await p.$$eval('.hero.on', a => a.length) === 2); await p.tap('.chip:text-is("Dungeon")'); ok('the maps of that place', (await p.$$('[aria-label="Which one"] .chip')).length > 2); await buttons('practice with maps'); await p.tap('.chip:has-text("guard hall")'); ok('place chosen', await p.$('.chip.on:has-text("guard hall")'));
 
 // one hero in the forest: layout, camera, walking
 const mira = { cls: 'Wizard', species: 'Elf', level: 5, name: 'Mira' }; await fight({ heroes: [mira], foes: ['Goblin Minion', 'Goblin Minion', 'Goblin Warrior'] }); await settle(); await go(1); await buttons('fight');

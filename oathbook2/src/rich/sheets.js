@@ -1,4 +1,4 @@
-// Draws the big picture sheets of the richer look (115 pictures from three sides, and where every pixel looks) and keeps them for next time.
+// Draws the big picture sheets of the richer look (137 pictures from three sides, and where every pixel looks) and keeps them for next time.
 import { CW, CH, FEET, relief, normals, toImage, turned } from '../art/kit.js';
 import { dress, posed, tipOf } from '../art/hero.js';
 import { PEOPLE, fake, folkLook } from '../art/people.js';
@@ -8,7 +8,7 @@ import { MONSTERS } from '../data/monsters.js';
 import { heroPoses, beastPoses, COUNT, AT, PARTS, FALL, DOWN } from './poses.js';
 
 export const busy = { n: 0 };   // how many figures are being drawn right now
-const VERSION = 3, made = new Map(), canvasOf = (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h });
+const VERSION = 4, made = new Map(), canvasOf = (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h });
 // ---- pictures kept in this browser. If the browser does not allow it, they are simply drawn again
 let store; const box = () => store ??= new Promise(ok => { try { const q = indexedDB.open('oathbook2-pictures', 1); q.onupgradeneeded = () => q.result.createObjectStore('s'); q.onsuccess = () => ok(q.result); q.onerror = q.onblocked = () => ok(null); setTimeout(() => ok(null), 1500); } catch { ok(null); } });
 const ask = (mode, f) => box().then(d => d && new Promise(ok => { try { const q = f(d.transaction('s', mode).objectStore('s')); q.onsuccess = () => ok(q.result); q.onerror = () => ok(null); } catch { ok(null); } }));
