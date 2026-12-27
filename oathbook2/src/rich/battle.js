@@ -32,7 +32,7 @@ export class RichBattle extends Battle {
   pop(f, text, cls = 'small', color) { super.pop(f, text, cls.includes('crit') ? cls + ' mega' : cls, color); }
 
   async on_walk({ c, steps }) { const f = this.fig(c); if (!f || steps.length < 2) return; f.air = c.air ? .75 : 0; await f.walk(steps, (s, fast) => { if (!c.air) this.sound.foot(this.under(f), fast); }); }
-  under(f) { const L = this.world.land, { w, d } = this.world.board, x = f.at.x + w / 2, y = f.at.z + d / 2, [e, s] = L.earth(x, y); return L.look(L.wet, x, y) > .3 ? 'water' : L.T.in || s > .1 ? 'stone' : e > .1 ? 'earth' : 'grass'; }
+  under(f) { const L = this.world.land, { w, d } = this.world.board, x = f.at.x + w / 2, y = f.at.z + d / 2, [e, s] = L.earth(x, y); return !L.T.lava && L.look(L.wet, x, y) > .3 ? 'water' : L.T.in || L.T.hard || s > .1 ? 'stone' : e > .1 ? 'earth' : 'grass'; }
 
   // damage on one creature: it is thrown forward or back, and what hurt it stays on it for a moment
   async wound(x, { crit, color, i = 0, from, plain } = {}) {

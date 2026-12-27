@@ -1,5 +1,6 @@
 // The places where fights happen. plan: digits = height (1 = 5 feet), w = water, # = wall, H = under a house. rough: ~ = hard ground.
 // things: [kind, x, y, turn, size, blocks the square?]. heroes / foes: where the two sides start. bright, dim or dark: how much one sees there.
+import { NEW_MAPS } from './maps_b.js';
 export const MAPS = [
   { id: 'forest', name: 'The old bridge', place: 'forest', file: 'forest', heroes: [4, 10], foes: [9, 4] },
   { id: 'road', name: 'The king\'s road', place: 'road', theme: 'road', heroes: [3, 8], foes: [12, 6], paths: [[[-16, 9], [-2, 8.4], [4, 8], [9, 6.6], [16, 6.2], [32, 5]]],
@@ -26,7 +27,10 @@ export const MAPS = [
   { id: 'desert', name: 'The buried temple', place: 'desert', theme: 'desert', heroes: [3, 10], foes: [11, 4], pave: [[10, 5, 3.4], [5, 9, 1.2]],
     plan: ['1111000000000011', '1100000000000001', '1000001111100000', '0000001111100000', '0000000000000000', '0000000000000000', '0000000000000000', '0000000000000000', '0000000000000000', '0000000000000000', '0000000000000000', '0000000000001100', '1000000000011111', '1110000000111111'],
     things: [['column', 6.5, 4.5, 0, .9, 1, 'sbrick'], ['column', 9.5, 4.5, 0, .9, 1, 'sbrick'], ['column', 12.5, 4.5, 0, .9, 1, 'sbrick'], ['column', 12.5, 8.5, 0, .7, 1, 'sbrick'], ['ruin', 8.5, 8.5, .1, 1, 1, 'sbrick'], ['ruin', 9.5, 8.5, 0, 1, 1, 'sbrick'], ['ruin', 5.5, 6.5, 1.4, 1, 1, 'sbrick'], ['statue', 8.5, 2.5, 0, 1.1, 1, 'sbrick'], ['palm', 2.5, 3.5, 0, 1, 1], ['palm', 14.5, 8.5, 2, .95, 1], ['cactus', 1.5, 6.5, 0, 1, 1], ['cactus', 14.5, 2.5, 1, 1.1, 1], ['cactus', 6.5, 12.5, 1, .9, 1], ['rock1', 4.5, 1.5, 0, 1, 1], ['rock2', 10.5, 11.5, 0, .9, 1], ['bones', 7.4, 10.4, 0, 1.2, 0], ['brazier', 11.5, 2.5, 0, .9, 1]] },
+  ...NEW_MAPS,
 ];
+// the kinds of places, for menus
+export const PLACES = { forest: 'Forest', road: 'Road', village: 'Village', castle: 'Castle', tavern: 'Tavern', cave: 'Cave', crypt: 'Crypt', dungeon: 'Dungeon', swamp: 'Swamp', snow: 'Snow', desert: 'Desert', seacave: 'Sea cave', ship: 'Ship', volcano: 'Volcano', sky: 'Sky ruins', under: 'Underworld', fairy: 'Fairy forest' };
 export const mapOf = id => MAPS.find(m => m.id === id) || MAPS[0];
 const fine = [[0, 0], [0, 0]];
 // the finished data of a map. flip = left and right swapped, so that a place can look new

@@ -14,11 +14,12 @@ const AROUND = {
   dungeon: [['rack', 12.9, 1.25, 0, 1], ['shelf', 9.6, 1.2, 0, .9], ['candles', 10.6, 1.4, 0, .9], ['urn', 5.4, 1.4, 0, .9], ['rug', 11.5, 4.4, 1.57, .85], ['rack', 2.6, 12.6, 3.14, .9], ['hay', 4.5, 10.4, .4, .8], ['bones', 1.6, 10.4, 0, 1], ['bones', 14.3, 10.6, 1, 1], ['candles', 5.4, 3.5, 0, .8], ['chest', 1.5, 4.4, 1.57, .9]],
 };
 // hangs on walls: [name, how high, how often, size]
-const WALL = { crypt: [['cobweb', 1.45, .3, .9], ['vines', 1.55, .16, 1]], dungeon: [['chains', .05, .12, 1], ['cobweb', 1.2, .16, .8]], cave: [['vines', 1.7, .2, 1]], hall: [['cobweb', 1.45, .08, .8]] };
+const WALL = { crypt: [['cobweb', 1.45, .3, .9], ['vines', 1.55, .16, 1]], dungeon: [['chains', .05, .12, 1], ['cobweb', 1.2, .16, .8]], cave: [['vines', 1.7, .2, 1]], under: [['vines', 1.7, .25, 1], ['cobweb', 1.5, .14, 1]], seacave: [['vines', 1.7, .3, 1]], castle: [['chains', .3, .0, 1]], tavern: [['cobweb', 1.45, .06, .7]], yard: [['vines', 1.9, .12, 1]], hall: [['cobweb', 1.45, .08, .8]] };
 
 export function places(L, R, noise) {
   const { w, d } = L.board, k = Q().grass, plan = L.data.plan, wall = (x, y) => plan[y]?.[x] === '#', wet = (x, y) => L.look(L.wet, x, y), flip = L.data.flipped;
-  if (!L.data.bare) for (const [n, x, y, r, s, o] of AROUND[L.theme] || []) { const X = flip ? w - x : x; if (wet(X, y) > .3 && !/boat|planks|shard/.test(n)) continue; L.made([n, X, y, flip ? -r : r, s, 0, o]); }
+  if (!L.data.bare) for (const [n, x, y, r, s, o, , lift] of L.data.around || AROUND[L.theme] || []) { const X = flip ? w - x : x; if (wet(X, y) > .3 && !/boat|planks|shard|lil|wreck|anchor/.test(n)) continue; L.made([n, X, y, flip ? -r : r, s, 0, o, lift]); }
+  if (L.data.rail) for (let y = 0; y < d; y++) for (let x = 0; x < w; x++) if (plan[y][x] !== 'v') for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { if ((plan[y + b]?.[x + a] ?? 'v') !== 'v') continue; const X = x + .5 + a * .40, Y = y + .5 + b * .40; L.made(['railing', X, Y, b ? 0 : Math.PI / 2, 1, 0, 0, L.h(x + .5, y + .5) - L.h(X, Y)]); }
   for (const [n, h, often, s] of WALL[L.theme] || []) for (let y = 0; y < d; y++) for (let x = 0; x < w; x++) if (wall(x, y)) for (const [a, b, r] of [[0, 1, 0], [1, 0, Math.PI / 2], [-1, 0, -Math.PI / 2]]) { if (wall(x + a, y + b) || !plan[y + b]?.[x + a] || R() > often) continue; L.made([n, x + .5 + a * .54, y + .5 + b * .54, r, s, null, null, h]); }
   if (L.theme === 'snow') for (const t of L.data.things) if (/rock|log/.test(t[0])) for (let i = 0; i < 5; i++) { const a = R() * 6.3, p = L.pos(t[1] + Math.cos(a) * .4, t[2] + Math.sin(a) * .4); L.card('snowgrass', p[0], p[1] + .12, p[2], .28, 0, 1, 0); }
   void noise; void k; void THREE;

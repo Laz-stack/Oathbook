@@ -1,6 +1,7 @@
 // Things that stand on the maps, built from simple shapes. make(add, R, thing): add(surface, shape, colour); R() = the same "random" numbers every time.
 // tall = height of things that dissolve when they are in the way, r = how wide they are.
 import * as THREE from 'three';
+import { PROPS_B } from './props_b.js';
 const box = (x, y, z, w, h, d, ry = 0, rz = 0, rx = 0) => new THREE.BoxGeometry(w, h, d).rotateX(rx).rotateZ(rz).rotateY(ry).translate(x, y, z), cyl = (x, y, z, r0, r1, h, n = 10, rz = 0, rx = 0) => new THREE.CylinderGeometry(r1, r0, h, n).rotateX(rx).rotateZ(rz).translate(x, y, z), ball = (x, y, z, r, k = 1) => new THREE.DodecahedronGeometry(r, k).translate(x, y, z), cone = (x, y, z, r, h, n = 7, rz = 0, rx = 0) => new THREE.ConeGeometry(r, h, n).translate(0, h / 2, 0).rotateX(rx).rotateZ(rz).translate(x, y, z), ring = (x, y, z, r, t, rx = 0, ry = 0) => new THREE.TorusGeometry(r, t, 6, 16).rotateX(rx).rotateY(ry).translate(x, y, z);
 const roof = (w, h, d, over = .28) => { const s = new THREE.Shape([[-w / 2 - over, 0], [w / 2 + over, 0], [0, h]].map(p => new THREE.Vector2(...p))); return new THREE.ExtrudeGeometry(s, { depth: d + over * 2, bevelEnabled: false }).translate(0, 0, -d / 2 - over); };
 const barrel = (add, x, z, s = 1, y = 0) => { add('wood', cyl(x, y + .16 * s, z, .15 * s, .20 * s, .32 * s, 12)); add('wood', cyl(x, y + .48 * s, z, .20 * s, .15 * s, .32 * s, 12)); for (const h of [.10, .32, .54]) add('iron', cyl(x, y + h * s, z, (h === .32 ? .212 : .178) * s, (h === .32 ? .212 : .178) * s, .04 * s, 12)); };
@@ -66,3 +67,4 @@ export const PROPS = {
   scarecrow: { make: add => { add('wood', cyl(0, .6, 0, .04, .04, 1.2, 6)); add('wood', box(0, .84, 0, 1.0, .05, .05)); add('cloth', box(0, .70, 0, .36, .46, .16), '#8a5a3a'); add('cloth', box(0, .84, 0, .84, .14, .12), '#8a5a3a'); add('thatch', ball(0, 1.12, 0, .15, 1)); add('thatch', cone(0, 1.18, 0, .24, .26, 9)); } },
   wheat: { make: (add, R) => { for (let i = 0; i < 34; i++) { const x = (R() - .5) * .95, z = (R() - .5) * .95, h = .42 + R() * .16; add('thatch', box(x, h / 2, z, .02, h, .02, R() * 3, (R() - .5) * .2)); add('thatch', box(x + .02, h, z, .045, .15, .045, R() * 3, .2), '#ffe6a0'); } } },
 };
+Object.assign(PROPS, PROPS_B);

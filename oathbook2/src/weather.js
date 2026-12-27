@@ -3,7 +3,7 @@ import * as THREE from 'three';
 const mixC = (a, b, k) => '#' + new THREE.Color(a).lerp(new THREE.Color(b), k).getHexString();
 // how the hour and the weather change the light L of a place outside
 export function light(L, night, part, weather, theme) {
-  L = { ...L }; const own = ['snow', 'desert', 'swamp'].includes(theme);
+  L = { ...L }; const own = ['snow', 'desert', 'swamp', 'volcano', 'ship', 'sky', 'fairy'].includes(theme);
   if (!night && part === 'morning') Object.assign(L, { sun: '#ffe2b4', sunE: L.sunE * .92, sunAt: [9, 8, 3], hemi: L.hemi * 1.45, up: mixC(L.up, '#a9d3ee', .5), vig: .75, expo: L.expo * 1.03, sky: own ? L.sky : ['#5b9ec4', '#a4cfd6', '#ffe0bd'], fog: own ? L.fog : '#93bcb9', tree: mixC(L.tree, '#4f8a80', .45), mist: ['#f0d2ae', L.mist[1] * 1.15, L.mist[2]], shade: L.shade.map(x => x * .7), lamp: .6 });
   if (!night && part === 'noon') Object.assign(L, { sun: '#fff1d6', sunE: L.sunE * .95, sunAt: [6, 12, 3.500], hemi: L.hemi * 1.75, up: mixC(L.up, '#b4dcff', .6), down: mixC(L.down, '#6a7a5a', .5), vig: .6, expo: L.expo * 1.02, sky: own ? L.sky : ['#3f97d6', '#86c6e8', '#d5eef2'], fog: own ? L.fog : '#a2cdd6', tree: mixC(L.tree, '#5b9a86', .5), mist: [mixC(L.mist[0], '#bfe0e6', .5), L.mist[1] * .7, L.mist[2]], shade: L.shade.map(x => x * .5), lamp: .3, self: L.self * 1.2 });
   if (!night && part === 'evening') Object.assign(L, { sun: '#ffb26a', sunE: L.sunE * 1.05, sunAt: [11, 5.600, 1], up: mixC(L.up, '#7a78c0', .5), sky: own ? L.sky.map(c => mixC(c, '#e08a5a', .4)) : ['#2f3f78', '#a86a84', '#ffb070'], fog: mixC(L.fog, '#a8705e', .55), mist: [mixC(L.mist[0], '#e89a6a', .6), L.mist[1] * 1.1, L.mist[2]], lamp: 5, camp: 8 });

@@ -1,4 +1,5 @@
 // The story on the screen: the picture of the place, the pages, choices, rolls, fights, rests, shops and the journal.
+import { mapOf } from '../maps.js';
 import { $, el, icon, ib, show, bar, popup, confirm, toast, addIcons } from '../ui.js';
 import * as Save from '../save.js';
 import * as H from '../hero.js';
@@ -47,7 +48,7 @@ export function page() {
 }
 const pads = () => { const r = P?.paper?.getBoundingClientRect(); if (!r?.width) return {}; return r.left > 40 ? { right: innerWidth - r.left, top: 60 } : { bottom: Math.max(0, innerHeight - r.top - 22), top: 92 }; };
 async function place() {   // the picture of the place, with everybody who is there
-  if (!P) return; const T = P.T, m = await import('../main.js'), me = P, ok = await m.scene({ map: T.place.map, flip: T.place.flip, night: S.isNight(T), part: S.partOf(T), weather: T.weather, music: !T.place.safe ? 'danger' : T.place.map === 'village' ? 'town' : 'calm', heroes: S.alive(T).slice(0, 5), people: T.here.map(n => T.people.find(p => p.n === n)).filter(Boolean).slice(0, 5).map(p => ({ name: p.n, look: p.look, folk: p.folk || p.role })), pads, onTap: who => { const h = T.heroes.find(h => h.id === who); if (h) heroCard(h); else person(who); } }); if (P !== me) { if (!P) m.stop(); return; } P.node?.classList.toggle('flat', !ok);
+  if (!P) return; const T = P.T, m = await import('../main.js'), me = P, ok = await m.scene({ map: T.place.map, flip: T.place.flip, night: S.isNight(T), part: S.partOf(T), weather: T.weather, music: !T.place.safe ? 'danger' : ['village', 'tavern', 'castle'].includes(mapOf(T.place.map).place) ? 'town' : 'calm', heroes: S.alive(T).slice(0, 5), people: T.here.map(n => T.people.find(p => p.n === n)).filter(Boolean).slice(0, 5).map(p => ({ name: p.n, look: p.look, folk: p.folk || p.role })), pads, onTap: who => { const h = T.heroes.find(h => h.id === who); if (h) heroCard(h); else person(who); } }); if (P !== me) { if (!P) m.stop(); return; } P.node?.classList.toggle('flat', !ok);
 }
 export function draw() { if (!P?.node) return; head(); party(); pages(); acts(); }
 function head() { const T = P.T; P.where.replaceChildren(el('b', {}, T.place.name || T.name), el('small', {}, `Day ${S.day(T)} · ${S.clockWord(T)}${T.weather !== 'clear' ? ' · ' + T.weather : ''}${T.place.safe ? '' : ' · danger'}`)); }
