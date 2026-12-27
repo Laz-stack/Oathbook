@@ -1,45 +1,72 @@
-# A sample for the ground rules of each type of figure. Our own drawing: no pixel is taken from another game. draw() gives the picture.
-from paint import Art
-def draw():
-    A = Art(68, 44, dict(k='#111112', a='#1c1b1d', b='#312f32', c='#4c4847', d='#696058', e='#887b6c', f='#b3a68f', g='#dcd3bf', h='#f6f1e4', m='#260f14', n='#5e2229', y='#e5a92f'))
-    # far legs: only darkness
-    A.limb('23,22,5 27,28,3.4 25.5,33,1.8 26,38,1.5 29,41,1.5', 'k'); A.limb('24,23,3 27.5,29,1.4 26.5,33,.7 27.5,38,.7', 'a')
-    A.limb('45,23,5 50,29,3 55,35,1.8 59,40,1.5 61,41.4,1.2', 'k'); A.limb('47,23,3 52,30,1.3 57,36.5,.8 60,40.5,.7', 'b'); A.tufts('52,30,50,9,1', 'c')
-    # tail, held low and stiff behind
-    t = A.shape('17,14.6 12,13.4 7,14 2,17.4 0,22 3,20.6 2,24 6,22 8,23 12,20.6 17,20', 'a')
-    A.tufts('15,16,172,10,2.4 12,18,160,9,2.2', 'c', t); A.tufts('13,17.4,166,9,1.7 9,19.6,150,7,1.4', 'e', t); A.tufts('11.4,18.2,160,7,1.1', 'f', t); A.tufts('14,14.6,176,8,1.2 7,16,150,6,1', 'b', t); A.dots('2,23 1,21', 'c')
-    # body: one dark mass, high shoulders, thin belly
-    B = A.shape('14,15 20,12.4 27,13 33,10.4 38,6.4 43,6 48,9.4 53,14 54,21 49,28 42,30 35,27.5 28,24 21,26 14,25 12,20', 'a')
-    A.shape('30,24 38,22 46,24 50,27 44,31 36,29 30,26', 'k', B)
-    # mane: broken edge, no line around it
-    A.tufts('31,12,196,5,2.4 34,10.6,198,5.5,2.6 37,8.6,202,5,2.8 40,7.4,206,4.4,2.8 43,7.4,212,3.6,2.8 46,9.4,216,3,2.4', 'a'); A.tufts('35,10.4,208,4,1 38.5,8,215,4,1 42,7.4,222,3.4,1 45,9,226,3,1', 'c')
-    A.tufts('27,14.6,176,7,1.6 33,13,172,8,1.8 37,11.6,166,8,1.8 22,15,176,6,1.4 41,12,160,6,1.6', 'b', B); A.tufts('31,14.8,172,5,1 24.6,15.6,176,5,1 37,13.8,166,5,1', 'c', B)
-    # ribs and flank
-    A.shape('22,15 28,15.4 33,14.6 36,18 34,23 28,22 22,20', 'b', B)
-    A.tufts('35,15,160,8,1.6 34,17.4,158,9,1.8 33.6,20,160,8,1.6 33,22.4,164,6,1.4', 'c', B); A.tufts('32,17.6,158,6,1.1 31.6,20.4,160,6,1.2 28,16.6,165,5,1', 'd', B); A.tufts('30,20.6,160,4,1.1 29.4,18.2,160,3,1', 'e', B)
-    # neck fur, running back and down
-    A.tufts('50,12,150,8,2 49,15,142,9,2 50,18,136,8,2 48,21,130,7,2 44,10,155,7,1.6 41,9.4,158,6,1.4', 'b', B); A.tufts('49,14,146,6,1.1 49,17.4,138,6,1.1 49,21,128,6,1.2 45,11.6,152,5,1', 'c', B); A.tufts('49,22.6,122,5,1.4 50,19.4,132,4,1 47.6,19,130,4,1', 'd', B); A.tufts('47.4,23.6,120,5,1.4', 'e', B); A.tufts('46.4,26,130,4,1.4 43.6,28,150,4,1.2', 'c', B)
-    # near hind leg: thigh, bent knee, long thin shank
-    H = A.shape('13,16 18,14 23,16.4 25,21 22.6,26 18,28.6 14.4,30.4 11,28 10.4,21', 'b'); L = A.limb('16,27,3 11,30,2.3 7.6,33.4,1.6 7.4,37,1.4 8.4,40.6,1.6 12,41.7,1.3', 'c')
-    A.shape('14,17.4 18,15.6 22,18 22.6,22 19,25.6 14.6,28.4 12.4,25', 'c', H); A.shape('15,18.6 18.6,17.6 21,20 19.6,23 15.6,26.4 14,24', 'd', H)
-    A.tufts('19.4,18.4,118,7,2 17,18.6,112,8,2', 'e', H); A.tufts('18.6,21,122,6,1.5', 'f', H); A.tufts('21.6,17,125,5,.9 15,17.4,110,6,.9', 'c', H)
-    A.limb('16,26.6,1.9 10.6,29.8,1.6 7.2,33.4,1.1 6.9,37,1 8,40.2,1 11,41,.7', 'd'); A.limb('14.6,27.2,1.1 10,29.8,1 6.8,33.4,.7 6.7,37,.6 8,40.2,.7', 'e'); A.limb('9.6,29.8,.6 7,32.6,.6 6.5,36,.5', 'f'); A.tufts('12,30.6,150,4,1', 'c'); A.dots('8,42 10,42 12,42', 'a')
-    # near fore leg: shoulder blade slants forward, elbow back under the ribs, then the straight shank
-    F = A.shape('35.6,14.6 40,11.6 45,14 48.4,19.6 47,24 43,27 40.6,30 36.6,29.6 35,26.6 37.4,23 35,19', 'b'); A.limb('38,27.6,2.7 39.4,31.6,1.9 39.6,35.4,1.5 40.6,39.8,1.6 44.4,41.7,1.3', 'c')
-    A.shape('37,15.4 40.6,13 44.4,15.6 46.6,20 43.6,24 39.6,27.6 37,27.4 39,22.6 36.6,19', 'c', F); A.shape('40,15 43.4,16 45,20 42,23.6 39.4,25.6 40.4,21', 'd', F)
-    A.tufts('43.4,16.4,100,7,1.8 45.6,19,118,8,2.2', 'e', F); A.tufts('45.4,19.8,124,8.6,1.7 42.6,17,100,5,1', 'f', F); A.tufts('44.4,21,128,6,1', 'g', F); A.tufts('38,17,64,7,1.2 40.4,13.6,60,6,1', 'b', F); A.tufts('38.6,19.6,80,6,1 41,14.6,70,5,.9', 'e', F); A.tufts('47.4,20.6,118,8,1.2', 'b', F)
-    A.limb('38.4,27,1.7 39.3,31,1.2 39.3,35,.9 40.2,39.4,1 43.6,41.1,.8', 'e'); A.limb('38.4,26.6,1.1 39.4,30.6,.8 39.3,35,.6 40.4,39.2,.7 43,40.8,.6', 'f'); A.limb('39.7,30,.5 39.6,34,.5', 'g'); A.dots('41,38 41,39 42,40', 'g'); A.dots('38,33 38,37 40,36', 'd'); A.dots('41,42 43,42 45,42', 'a')
-    # broken shades: the hair on the legs, thigh and shoulder
-    A.tufts('17,24,125,5,.9 20,16.6,120,6,1 22,20,118,6,1', 'b', H); A.tufts('16,20.4,112,6,1', 'f', H); A.tufts('14,19,105,6,1', 'd', H); A.dots('13,28 11,30 8,32 7,35 9,38', 'c'); A.dots('10,29 7,34 8,39', 'g'); A.dots('12,30 9,32 9,35', 'b')
-    # flank: hair in the light over the ribs, a dark hollow in front of the thigh
-    A.tufts('34.4,16,158,7,1.2 33.6,19,160,8,1.3 33.4,21.6,162,6,1.1', 'd', B); A.tufts('33.6,17,158,5,1 32.4,20,160,5,1.1', 'e', B); A.dots('31,18 30,20 31,21', 'f'); A.tufts('26,17,100,7,1.6 35.4,18,100,8,1', 'a', B); A.tufts('48.6,15,140,6,1.4 47,12.4,146,6,1.2', 'c', B); A.tufts('48.6,16,138,4,.9', 'd', B)
-    # head: small and low, lips pulled back
-    A.shape('48.8,15.2 52.4,14.7 56.8,17.0 58.9,19.6 57.3,24.0 53.2,27.6 48.8,26.2 47.1,20.5', 'b')
-    A.zig('49.7,17.0 47.8,11.7 52.7,15.2', 'a'); A.zig('50.4,16.1 49.4,13.5 51.8,15.4', 'd'); A.zig('53.6,16.1 54.5,12.1 56.4,17.0', 'k')
-    A.tufts('55.9,17.5,190,6,1.4 55.0,19.1,175,6,1.4', 'c')
-    A.shape('53.2,17.4 56.8,17.9 60.3,19.6 63.8,21.0 64.2,23.2 61.2,24.4 55.9,24.4 52.9,22.3', 'c'); A.shape('56.8,19.1 60.3,20.5 62.9,21.8 62.0,23.5 57.6,23.5 55.0,21.9', 'e')
-    A.shape('51.5,24.4 55.9,25.6 60.6,26.2 61.2,27.6 58.5,29.0 54.6,29.0 50.6,27.2', 'c'); A.shape('55.0,23.7 61.7,23.9 61.2,26.3 57.6,26.7 54.5,25.4', 'm'); A.limb('57.1,25.8,.6 59.9,26.0,.5', 'n')
-    A.tufts('55.0,20.9,150,8,2.8 54.6,23.2,140,8.4,3 55.5,25.6,150,8,2.4', 'e'); A.tufts('54.6,21.4,150,6.6,1.6 54.3,23.5,138,7.6,1.8 55.9,26.5,152,6,1.4', 'f'); A.tufts('54.1,22.3,146,5,1 53.8,24.4,138,5.6,1.1', 'g'); A.tufts('51.1,21.8,140,4,1 51.8,25.4,130,4,1', 'c')
-    A.limb('57.6,21.9,.6 61.7,22.8,.5', 'f'); A.limb('55.5,27.8,.5 59.4,27.9,.4', 'e')
-    A.dots('55,18 56,18 57,18 57,19 55,19', 'k'); A.dots('56,19', 'y'); A.dots('58,19 59,20', 'd'); A.dots('62,20 63,21 64,22', 'k'); A.dots('61,23 58,23 56,24 59,26', 'h'); A.dots('60,25', 'g')
-    return A.image()
+import sys,os; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); from rig import *
+import numpy as np
+P=sys.argv[1]; NF=float(sys.argv[3]) if len(sys.argv)>3 else 8000
+f=Fig(P+'/dl/wolf1/x/wolf.blend'); o=f.mesh[0]; me=o.data
+bpy.context.view_layer.objects.active=bpy.context.object or o
+if bpy.context.mode!='OBJECT': bpy.ops.object.mode_set(mode='OBJECT')
+bpy.ops.object.select_all(action='DESELECT'); bpy.context.view_layer.objects.active=o; o.select_set(True)
+for m in list(o.modifiers):
+    if m.type=='MIRROR':
+        bpy.context.view_layer.objects.active=o; o.select_set(True); bpy.ops.object.modifier_apply(modifier=m.name)
+sub=o.modifiers.new('sub','SUBSURF'); sub.levels=sub.render_levels=1
+bpy.ops.object.modifier_move_to_index(modifier='sub',index=0); bpy.ops.object.modifier_apply(modifier='sub')
+for v in me.vertices:
+    if -.3<v.co.y<2.0 and v.co.z>1.55: v.co.z+= (3.25-v.co.z)*(.30 if v.co.y>.6 else .16) if v.co.z<3.25 and abs(v.co.x)<.8 else 0
+# coat colours by place on the standing body
+ca=me.color_attributes.new('coat','FLOAT_COLOR','POINT'); lv=me.attributes.new('len','FLOAT','POINT'); vg=o.vertex_groups.new(name='furlen')
+bk,md,lt=np.array([.03,.03,.036]),np.array([.13,.125,.125]),np.array([.62,.58,.52])
+for v in me.vertices:
+    x,y,z=v.co; N=v.normal
+    if y<-1.55 and z>2.2:   # head
+        t=np.clip((z-2.95)/.5,0,1); c=lt*(1-t)+bk*1.6*t; c=c if y>-2.42 else bk
+        L=.12 if y<-1.75 else .5
+    elif z<1.7 and (y<-.2 or y>1.4) : t=np.clip((z-.9)/.9,0,1); c=lt*(1-t)*.8+md*t+lt*.12; L=.22 if y>2.5 else .12
+    else:
+        t=np.clip((z-1.95)/.95,0,1); c=(lt*.95*(1-t*2)+md*1.6*t*2) if t<.5 else md*1.6*(2-2*t)+bk*(2*t-1); L=.5 if y<-.2 or z>3 else .34
+    if y>2.45: L=.55; c=md*1.5 if z>1.9 else bk
+    if y<-1.55 and z>2.2 and y>-2.42: c=c*.75
+    if x>.12 and z<2.05: c=c*.16
+    elif z<1.7: c=c*1.25
+    ca.data[v.index].color=(*c,1); vg.add([v.index],float(min(1,L*1.7)),'REPLACE')
+mt=bpy.data.materials.new('fur'); mt.use_nodes=True; n=mt.node_tree; p=n.nodes['Principled BSDF']; a=n.nodes.new('ShaderNodeVertexColor'); a.layer_name='coat'; n.links.new(a.outputs[0],p.inputs['Base Color']); p.inputs['Roughness'].default_value=.6
+me.materials.clear(); me.materials.append(mt)
+# pose: head low and forward, back arched, front reaching, rear pushing
+A=f.arm.pose.bones
+def aim(*q): f.aim(*q)
+f.bulk({'BackLeg1_R':(1.45,1),'BackLeg1_L':(1.3,1),'BackLeg2_R':(1.4,.92),'BackLeg2_L':(1.2,.95),'BackLeg3_R':(1.3,1),'BackLeg3_L':(1.3,1),'FrontShoulder_R':(1.35,1),'FrontShoulder_L':(1.2,1),'FrontLeg1_R':(1.35,.92),'FrontLeg1_L':(1.3,1),'FrontLeg2_R':(1.3,.95),'FrontLeg2_L':(1.3,1),'FrontLeg3_R':(1.35,1),'FrontLeg3_L':(1.3,1),'FrontToe_R':(1.3,1.2),'FrontToe_L':(1.3,1.2),'BackToe_R':(1.3,1.2),'BackToe_L':(1.3,1.2),'Neck1':(1.1,1),'Neck2':(1.15,1),'Neck3':(1.2,1),'Tail2':(1.4,1.1),'Tail3':(1.6,1.1),'Tail4':(1.4,1.1)})
+aim('Bone',(1,0,-.03)); aim('Bone.005',(1,0,-.2)); aim('Bone.001',(1,0,-.25)); aim('Neck1',(1,0,-.05)); aim('Neck2',(1,.05,.0)); aim('Neck3',(1,.1,.1)); 
+aim('Head',(.95,.2,-.38)); aim('Jaw1',(.12,.05,-1)); aim('Jaw2',(.62,.12,-.85))
+for b in('Head','Jaw1','Jaw2'): A[b].scale=(1.25,1.2,1.25)
+near,far='R','L'
+aim('FrontShoulder_'+near,(.55,.12,-1)); aim('FrontLeg1_'+near,(-1,0,-.8)); aim('FrontLeg2_'+near,(.12,0,-1)); aim('FrontLeg3_'+near,(.35,0,-1)); aim('FrontToe_'+near,(1,0,-.1))
+aim('FrontShoulder_'+far,(1,-.1,-.55)); aim('FrontLeg1_'+far,(.4,0,-1)); aim('FrontLeg2_'+far,(1,0,-.75)); aim('FrontLeg3_'+far,(.7,0,-.6)); aim('FrontToe_'+far,(1,0,-.15))
+aim('BackLeg1_'+near,(.1,.12,-1)); aim('BackLeg2_'+near,(-1,0,-.38)); aim('BackLeg3_'+near,(-.1,0,-1)); aim('BackToe_'+near,(1,0,-.1))
+aim('BackLeg1_'+far,(.9,-.1,-.7)); aim('BackLeg2_'+far,(-.45,0,-1)); aim('BackLeg3_'+far,(.35,0,-1)); aim('BackToe_'+far,(1,0,-.1))
+hp=A['Bone'].matrix.translation; 
+for b,d in(('Tail1',(-1,0,.1)),('Tail2',(-1,0,.55)),('Tail3',(-1,0,.7)),('Tail4',(-1,0,.5))): aim(b,d)
+f.up()
+import random; R=random.Random(4); dg=bpy.context.evaluated_depsgraph_get(); e=o.evaluated_get(dg); m2=e.to_mesh(); m2.calc_loop_triangles()
+rest=[v.co.copy() for v in me.vertices]; V=[];F=[];C=[];NN=[]; col=[Vector(d.color[:3]) for d in ca.data]; ln=[v.groups and next((g.weight for g in v.groups if g.group==vg.index),0) or 0 for v in me.vertices]
+tr=list(m2.loop_triangles); ar=[t.area for t in tr]; mw=o.matrix_world
+for t in R.choices(tr,ar,k=int(NF)):
+    r1,r2=sorted((R.random(),R.random())); w=(r1,r2-r1,1-r2); i=t.vertices; p=sum((m2.vertices[i[k]].co*w[k] for k in range(3)),Vector()); nn=sum((m2.vertices[i[k]].normal*w[k] for k in range(3)),Vector()).normalized(); q=sum((rest[i[k]]*w[k] for k in range(3)),Vector()); L=sum(ln[i[k]]*w[k] for k in range(3))
+    if L<.24 :
+        if R.random()<.7: continue
+        L*=.6
+    L*=R.uniform(.5,1.05)*.42; g=Vector((0,1,-.55)) if q.z>1.7 or q.y>2.45 else Vector((0,.25,-1))
+    if q.y>2.45: g=Vector((0,1,.55))
+    g=(g+Vector((R.uniform(-.3,.3),R.uniform(-.3,.3),R.uniform(-.3,.3)))); g=(g-nn*g.dot(nn)).normalized()
+    lift=.9 if q.z>3.0 and -1.4<q.y<.6 else .3; sd=nn.cross(g).normalized()*(.03+.03*R.random()); b0=len(V); c=sum((col[i[k]]*w[k] for k in range(3)),Vector())*R.choice((.85,.95,1,1,1.05,1.15))
+    P1=p+g*L*.5+nn*L*lift*.7; P2=p+g*L+nn*L*lift*.8+Vector((0,0,-.12*L)); V+=[p-sd,p+sd,P1-sd*.8,P1+sd*.8,P2]; F+=[(b0+2,b0+3,b0+1,b0),(b0+4,b0+3,b0+2)]; C+=[c*.45,c*.45,c,c,c*1.25]; NN+=[(nn+g*.25).normalized()]*5
+fm=bpy.data.meshes.new('fur'); fm.from_pydata([mw@v for v in V],[],F); fa=fm.color_attributes.new('coat','FLOAT_COLOR','POINT')
+for k,c in enumerate(C): fa.data[k].color=(*c,1)
+fm.materials.append(mt); fm.polygons.foreach_set('use_smooth',[True]*len(fm.polygons)); fm.normals_split_custom_set_from_vertices(NN); fo=bpy.data.objects.new('fur',fm); f.S.collection.objects.link(fo)
+def onmesh(rx,ry,rz):      # place on the standing body -> the same place on the posed one
+    k=min(range(len(rest)),key=lambda i:(rest[i]-Vector((rx,ry,rz))).length); return mw@m2.vertices[k].co, m2.vertices[k].normal.copy(), rest[k]
+def cone(p,d,h,r,m):
+    d=d.normalized(); a=d.orthogonal().normalized(); b=d.cross(a); vv=[p+a*r*math.cos(t)+b*r*math.sin(t) for t in(0,1.57,3.14,4.71)]+[p+d*h]; q=bpy.data.meshes.new('c'); q.from_pydata(vv,[],[(0,1,4),(1,2,4),(2,3,4),(3,0,4)]); q.materials.append(m); x=bpy.data.objects.new('c',q); f.S.collection.objects.link(x)
+def flat(name,c,em=0):
+    m=bpy.data.materials.new(name); f.mat(m,col=(*c,1)); p=m.node_tree.nodes['Principled BSDF'] if 'Principled BSDF' in m.node_tree.nodes else [x for x in m.node_tree.nodes if x.type=='BSDF_PRINCIPLED'][0]; p.inputs['Emission Color'].default_value=(*c,1); p.inputs['Emission Strength'].default_value=em; return m
+EXTRA(locals()) if False else None
+exec(open(os.path.dirname(os.path.abspath(__file__))+'/wolfx.py').read())
+f.shoot(P+'/wolf_hi.png',22,96,float(sys.argv[2]),center=(0,0,2.1),elev=8,sun=(-.5,.75,-1),key=4.6,fill=.22)
