@@ -3,6 +3,8 @@ import { Attacks, once } from './attack.js';
 import { parse, sg, key, roll, rollMany, any } from './core.js';
 import { SPELLS } from '../data/spells.js';
 import { METAMAGIC } from '../data/classes.js';
+import { burnScroll } from '../data/magic.js';
+import { sheet } from '../hero.js';
 
 const sum = a => a.reduce((s, x) => s + x, 0), ELEM = ['acid', 'cold', 'fire', 'lightning', 'poison', 'thunder'], ELEM5 = ['acid', 'cold', 'fire', 'lightning', 'thunder'], ABS = ['str', 'dex', 'con', 'int', 'wis', 'cha'];
 export const CHOICES = {   // spells that need one more choice
@@ -33,7 +35,7 @@ export class Spells extends Attacks {
   // why a spell cannot be cast now ('' = it can)
   blocked(c, name, o = {}) { const s = SPELLS[name]; if (this.has(c, 'Rage')) return 'Not in a rage'; if (c.beast && !(c.sub === 'Circle of the Moon' && s.level > 0 && s.school === 'Abjuration') && c.lv < 18) return 'Not in beast form'; if (c.kind === 'hero') { const e = c.h.equip || {}; if (e.armor && c.s.warn.some(w => w.includes(e.armor) && w.startsWith('No training'))) return 'This armor is in the way'; } if (s.parts.includes('V') && this.zonesAt(c.pos).some(z => z.silence)) return 'Silence'; if (!o.react && s.cast === 'B' && !c.bonus) return 'Bonus action used'; if (!o.react && s.cast === 'A' && !c.action && !o.quick) return 'Action used'; if (/^\d/.test(s.cast)) return 'Takes too long in a fight'; return ''; }
   pay(c, name, x, o) {
-    if (!o.react && !o.nocost) { if (x.s.cast === 'B' || o.quick) c.bonus = 0; else c.action = 0; } if (c.kind === 'monster') { if (c.m.cast.list[name]) c.used['sp:' + name] = (c.used['sp:' + name] || 0) + 1; return; } if (o.free) { const b = c.h.used; if (name === 'Misty Step' && c.sub === 'Archfey Patron' && !(c.s.free[name] > (b['free:' + name] || 0))) this.spend(c, 'free:steps'); else if (c.s.free[name] > (b['free:' + name] || 0)) this.spend(c, 'free:' + name); } else if (x.s.level > 0) { this.useSlot(c, x.slot); if (!o.react && this.now === c) c.slotUsed = true; }
+    if (!o.react && !o.nocost) { if (x.s.cast === 'B' || o.quick) c.bonus = 0; else c.action = 0; } if (c.kind === 'monster') { if (c.m.cast.list[name]) c.used['sp:' + name] = (c.used['sp:' + name] || 0) + 1; return; } if (o.free) { const b = c.h.used; if (name === 'Misty Step' && c.sub === 'Archfey Patron' && !(c.s.free[name] > (b['free:' + name] || 0))) this.spend(c, 'free:steps'); else if (c.s.free[name] > (b['free:' + name] || 0)) { this.spend(c, 'free:' + name); if (burnScroll(c.h, name, c.s)) { this.say(`The scroll of ${name} turns to dust.`); c.s = sheet(c.h); } } } else if (x.s.level > 0) { this.useSlot(c, x.slot); if (!o.react && this.now === c) c.slotUsed = true; }
     for (const m of o.meta || []) this.spend(c, 'sorc', METAMAGIC[m][0]);
   }
   dmgDice(d, up, x) { const o = { ...d }; if (x.scale > 1) o.n *= x.scale; return o; }

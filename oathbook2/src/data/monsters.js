@@ -2,6 +2,11 @@
 import { BESTIARY } from './bestiary.js';
 
 export const MONSTERS = {}; for (const m of BESTIARY) MONSTERS[m.name] = m;
+// special actions whose numbers the list above does not hold. (Will-o'-Wisps do not finish off the fallen, and swallowing is told as being held fast: simplified)
+const BLIND = { cond: 'Restrained', cond2: 'Blinded', left: 3 }, more = (n, act, o) => { const m = MONSTERS[n], a = [...(m?.acts || []), ...(m?.legend?.list || [])].find(a => a.name === act); if (a) Object.assign(a, o); };
+more('Glabrezu', 'Pummel', { range: 5, held: 1, dmg: '3d6+5', type: 'bludgeoning', half: 1 }); more('Kraken', 'Swallow', { range: 5, held: 1, dmg: '3d8+10', type: 'piercing', on: BLIND }); more('Half-Dragon', "Dragon's Breath", { dmg: '8d6', type: 'fire', half: 1 }); more('Quasit', 'Scare', { on: { cond: 'Frightened', end: 1, left: 10 } }); more('Rust Monster', 'Antennae', { range: 5, on: { cond: 'Cracked', left: 20 } }); more('Shambling Mound', 'Engulf', { dmg: '3d6', type: 'lightning', on: BLIND });
+for (const a of ['Gold Dragon Wyrmling', 'Young Gold Dragon', 'Adult Gold Dragon', 'Ancient Gold Dragon']) more(a, 'Weakening Breath', { on: { cond: 'Weak', end: 1, left: 10 } });
+for (const n of ['Sphinx of Lore', 'Sphinx of Valor']) more(n, 'Weight of Years', { on: { cond: 'Exhausted', v: 1 } }); more('Vampire Spawn', 'Bite', { held: 1, dmg: '1d4+3', type: 'piercing', also: [{ dmg: '3d6', type: 'necrotic' }], on: { maxhp: 1, drain: 1 } });
 
 // how some monsters are drawn when they are close relatives
 for (const m of BESTIARY) if (/Dragon|Wyrmling/.test(m.name) && m.type === 'dragon') m.breed = /Black|Blue|Brass|Bronze|Copper|Gold|Green|Red|Silver|White/.exec(m.name)?.[0];

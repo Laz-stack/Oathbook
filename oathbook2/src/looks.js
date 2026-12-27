@@ -14,7 +14,7 @@ const made = new Map(), faces = new Map();
 export async function lookOf(c, files) {
   if (c.kind === 'hero' && !c.beast) return { sheet: wrapSheet(await heroSheet(c.h)), size: 1 };
   const m = c.beast ? MONSTERS[c.beast.name || c.beast] || c.beast : c.m, n = m.name; if (GOB[n]) return { sheet: files[GOB[n][0]], size: GOB[n][1] }; const id = n + (m.look || ''); if (made.has(id)) return made.get(id); let r = null;
-  if (PEOPLE[n]) r = { sheet: wrapSheet(await personSheet(n)), size: n.includes('Bugbear') ? 1.12 : 1 }; else for (const k of makers) if (k.has(n) || k.any) { r = await k.make(n, m); if (r) { wrapSheet(r.sheet); break; } }
+  if (PEOPLE[n]) r = { sheet: wrapSheet(await personSheet(n)), size: n.includes('Bugbear') ? 1.12 : 1 }; else for (const k of makers) if (k.has(n) || k.any) { r = await k.make(n); if (r) { wrapSheet(r.sheet); break; } }
   r ??= { sheet: wrapSheet(await personSheet(m.type === 'undead' ? 'Skeleton' : 'Doppelganger')), size: SIZE[m.size] || 1 }; r.faint ??= 0; made.set(id, r); return r;
 }
 export function faceOf(look, bg) { const k = look.sheet; if (!faces.has(k)) faces.set(k, portrait(k, bg)); return faces.get(k); }

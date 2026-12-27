@@ -7,6 +7,7 @@ import { SPELLS } from '../data/spells.js';
 import { WEAPONS } from '../data/core.js';
 import { martialDie } from '../hero.js';
 import { BEASTS, MONSTERS } from '../data/monsters.js';
+import { MAGIC } from '../data/magic.js';
 
 const sum = a => a.reduce((s, x) => s + x, 0), cr = s => ({ '1/8': .125, '1/4': .25, '1/2': .5 })[s] ?? +s;
 const foe = r => ({ kind: 'foe', range: r, n: 1 }), ally = (r, self = true) => ({ kind: 'ally', range: r, n: 1, self }), SELF = { kind: 'self' };
@@ -17,7 +18,7 @@ export class Game extends Spells {
   get F() { return FEATURES; }
   list(c) {
     const o = [], put = (id, group, name, sub, icon, cost, tgt, off, more) => o.push({ id, group, name, sub, icon, cost, tgt, off: off || '', ...more }), sick = c.sick === this.stamp; const noAct = this.off(c) ? 'Cannot act' : sick ? 'Sick from the gas' : '';
-    for (const [i, w] of this.weapons(c).entries()) { if (w.off) continue; const load = w.props.includes('loading') && c.turn?.load === this.stamp && !c.T.xbow; put('atk:' + i, 'attack', w.name, `${sg(w.hit)} · ${this.words(w)}`, w.ranged ? 'bow' : w.fist ? 'fist' : 'sword', 'attack', { kind: 'foe', n: 1, w }, noAct || (!this.canSwing(c) ? 'No attack left' : !this.ammo(c, w) ? 'No ammunition' : load ? 'Loading' : '')); }
+    for (const [i, w] of this.weapons(c).entries()) { if (w.off) continue; const load = w.props.includes('loading') && c.turn?.load === this.stamp && !c.T.xbow; put('atk:' + i, 'attack', w.label || w.name, `${sg(w.hit)} · ${this.words(w)}`, w.ranged ? 'bow' : w.fist ? 'fist' : 'sword', 'attack', { kind: 'foe', n: 1, w }, noAct || (!this.canSwing(c) ? 'No attack left' : !this.ammo(c, w) ? 'No ammunition' : load ? 'Loading' : '')); }
     const off = this.offhand(c); if (off) put('off', 'attack', `${off.name} (second hand)`, `${sg(off.hit)} · ${this.words(off)}`, 'sword', off.nick ? 'free' : 'bonus', { kind: 'foe', n: 1, w: off }, noAct || (c.attackTurn !== this.stamp || !c.turn?.light ? 'Attack with a light weapon first' : c.turn?.off === this.stamp ? 'Used' : !off.nick && !c.bonus ? 'Bonus action used' : ''));
     for (const [id, f] of Object.entries(FEATURES)) { const n = f.need(this, c); if (!n) continue; const cost = typeof f.cost === 'function' ? f.cost(this, c) : f.cost, no = typeof n === 'string' ? n : cost === 'action' && !c.action ? 'Action used' : cost === 'bonus' && !c.bonus ? 'Bonus action used' : cost === 'attack' && !this.canSwing(c) ? 'No attack left' : cost === 'magic' && !c.action ? 'Action used' : ''; put(id, f.group || 'feature', typeof f.name === 'function' ? f.name(this, c) : f.name, typeof f.w === 'function' ? f.w(this, c) : f.w, f.icon || 'star', cost, typeof f.tgt === 'function' ? f.tgt(this, c) : f.tgt || SELF, noAct || no); } return o;
   }
@@ -166,3 +167,6 @@ const pole = (f, c) => { const w = f.weapons(c).find(w => w.name === c.h?.equip?
 const plain = (c, name, d) => ({ d: { tags: new Set() }, s: { level: 0, school: '' }, name, dc: d ?? c.s?.cast?.dc ?? 8 + c.pb, area: { shape: 'sphere' }, slot: 0 });
 const moveZone = async (f, c, kind, at) => { const z = f.zones.find(z => z.kind === kind && z.by === c.id); if (!z) return; z.at = at; z.squares = f.shape({ shape: kind === 'daggers' ? 'cube' : 'sphere', r: kind === 'daggers' ? 1 : z.r || (kind === 'pack' ? 2 : 1) }, c, at); z.set = new Set(z.squares.map(p => key(p.x, p.y))); await f.show({ k: 'zonemove', z }); for (const t of f.inside(z.squares)) if (!(z.foes && t.side === c.side)) await f.zoneHit(z, t, 'enter'); };
 export { FEATURES, plain, roundsOf, once, any };
+
+// magic potions: one choice for each kind the hero carries
+for (const [n, m] of Object.entries(MAGIC)) if (m.potion && (m.heal || m.eff)) FEATURES['pot:' + n] = { group: 'item', name: n, icon: 'potion', w: (f, c) => `${m.w} (${item(c, n)?.q || 0} left)`, cost: 'bonus', tgt: ally(1), need: (f, c) => hero(c) && !!item(c, n), run: async (f, c, o, t) => { item(c, n).q--; if (m.heal) return drink(f, c, t, sum(rollMany(m.heal[0], m.heal[1])) + m.heal[2], n); if (m.temp) f.addTemp(t, m.temp); if (f.put(t, { ...m.eff, by: t.id })) { if (m.eff.n === 'Fly') t.move += 2; await f.tell({ k: 'cond', c: t, n: m.eff.n, w: `${n}: ${m.w}`, cls: 'good' }); } } };

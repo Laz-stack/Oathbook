@@ -7,9 +7,9 @@ Owner's choices: heroes are drawn from parts (body, hair, outfit, weapon); every
 - [x] **A. Hero creator (levels 1 to 5):** species, class, background; ability scores by slow cinematic 3D dice, fixed set or points; skills, feats, languages, gear, spells; subclass from level 3; looks with the hero shown live; name and backstory; hero sheet; save, open, copy, delete. *Not yet: story-only feats and tools do nothing in fights; Rock Gnome devices and crafting are narrative*
 - [x] **B. Real fights:** own hero; initiative, cover, opportunity attacks, death saves, hiding, light; weapons, armor, class features, conditions; nine places. *Simplified: flying creatures stay within reach, Ready is "strike the first who comes near", Wild Magic has a short table of our own*
 - [x] **C. Spells up to 3rd level:** all 216 looked at one by one; each with its own effect; spell gallery. *Story-only spells (such as Tongues) show their effect; what they do is told by the Dungeon Master*
-- [ ] **D. Monsters for levels 1 to 5:** pixel figures, attacks, special tricks
-- [ ] **E. AI Dungeon Master and story:** story text, choices, checks, 3D picture of the place; quests, treasure, shops, rests, leveling up; story memory, saving in a fight, backups
-- [ ] **F. Teammates:** up to 3, played by the player or the AI
+- [x] **D. Monsters for levels 1 to 5:** 330 monsters with their own figure, attacks and tricks; every one tested in real fights. *Simplified: being swallowed = held fast with damage each turn; Will-o'-Wisps do not finish off the fallen; legendary actions use a shorter list*
+- [x] **E. AI Dungeon Master and story:** story text, choices, rolls, 3D picture of the place with the people in it, time of day and weather; quests, treasure, 128 magic items, shops, rests, leveling up; journal, story memory in chapters, saving in a fight, backups. *Tested with a stand-in for the AI, not yet with the real one. Magic items marked "tale" are told by the Dungeon Master; crafting is narrative*
+- [x] **F. Teammates:** up to 4 heroes together, each played by the player or the app, switchable any time, also in a fight; new ones can join later
 - [ ] **G. Finishing touches:** home screen, menus, more music and sound, weather
 - [ ] **H. Levels 6 to 10**
 - [ ] **I. Levels 11 to 20**

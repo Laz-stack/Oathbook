@@ -1,5 +1,6 @@
 // Enemies with a human shape, drawn with the same parts as the heroes.
 // [species for the body, class for the clothes, weapon, extra]. extra: armor, shield, bow, off, look, art.colours, art.o (see hero.js)
+import { seeded } from '../rng.js';
 import { heroSheet } from './hero.js';
 const L = (body, skin, hair, hairColor, main, beard = 0, face = 0, second = 0) => ({ body, skin, hair, hairColor, main, beard, face, second, eyes: 2 });
 const bone = { colours: { skin: '#ddd2b8', eye: [[190, 40, 30], [255, 120, 60]] }, o: { hair: 7, beard: 0, ears: 'none' } }, dead = c => ({ colours: { skin: c, eye: [[210, 200, 120], [255, 250, 190]] }, o: { ears: 'round' } });
@@ -16,3 +17,9 @@ export const PEOPLE = {
 };
 const fake = n => { const [species, cls, main, x = {}] = PEOPLE[n]; return { species, cls, pick: {}, look: x.look || L('a', 2, 0, 1, 9), equip: { main: main || undefined, off: x.off, armor: x.armor, shield: x.shield ? 'Shield' : undefined, bow: x.bow }, art: x.art }; };
 export const personSheet = n => heroSheet(fake(n));
+// somebody the heroes meet: villagers and other people never look all the same. folk: 'Dwarf woman', 'old man' ...
+const num = s => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
+export async function folkSheet(look, folk = '', name = '') {
+  if (!PEOPLE[look] || !['Human', 'Orc'].includes(PEOPLE[look][0]) || /Bugbear|Hobgoblin|Skeleton|Zombie|Ghoul|Ghast|Wight|Mummy|Vampire|Hag|Armor|Grimlock/.test(look)) return null; const f = fake(look), R = seeded(num(name + look)), k = (d, m) => Math.floor(R() * m), sp = ['Dwarf', 'Elf', 'Halfling', 'Gnome', 'Orc', 'Tiefling', 'Dragonborn', 'Goliath', 'Aasimar'].find(s => new RegExp(s, 'i').test(folk)), old = /old|elder|grand|grey|gray/i.test(folk), woman = /woman|girl|lady|female/i.test(folk), man = /\b(man|boy|male)\b/i.test(folk);
+  f.species = sp || (look === 'Commoner' ? 'Human' : f.species); f.look = { ...f.look, body: woman ? 'b' : man ? 'a' : k(1, 2) ? 'a' : 'b', skin: k(3, 6), hair: k(7, 7), hairColor: old ? 6 : k(11, 6), eyes: k(13, 6), face: 0 }; f.look.beard = f.look.body === 'a' && !['Elf', 'Dragonborn', 'Halfling'].includes(f.species) ? k(17, 4) : 0; if (f.look.body === 'a' && [2, 3, 5, 6].includes(f.look.hair)) f.look.hair = [0, 1, 7][k(5, 3)]; if (old && f.look.body === 'a' && !['Elf', 'Dragonborn', 'Halfling'].includes(f.species)) f.look.beard = 2 + k(5, 2); if (look === 'Commoner' || look === 'Noble') { f.look.main = k(19, 10); f.look.second = k(23, 10); } if (look === 'Commoner') { f.cls = ['Monk', 'Bard', 'Rogue', 'Druid'][k(29, 4)]; f.equip = {}; f.art = { o: { main: null, staff: null, hood: null, hat: null } }; } return heroSheet(f);
+}

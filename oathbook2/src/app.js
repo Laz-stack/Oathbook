@@ -6,23 +6,23 @@ import { creator, MAXLV } from './creator.js';
 import { sheetScreen, face, line } from './sheet.js';
 import { heroSheet } from './art/hero.js';
 import { Backdrop } from './backdrop.js';
-import { film } from './dice3d.js';
+import { film, showRoll } from './dice3d.js';
 import { Sound } from './sound.js';
 import { XP } from './data/core.js';
 import { CLASSES } from './data/classes.js';
 import { seeded } from './rng.js';
 
 export const sound = new Sound(), app = { night: false }; const drop = new Backdrop($('drop'));
-const click = v => v === 'end' ? sound.ready && sound.dice() : sound.ready && sound.knock?.(v); creator.sound = click; sheetScreen.sound = click;
+const click = v => v === 'end' ? sound.ready && sound.dice() : sound.ready && sound.knock?.(v); creator.sound = click; sheetScreen.sound = click; showRoll.sound = click;
 const camp = async () => { const mine = Save.all('hero').slice(0, 4), r = seeded(5), list = mine.length ? mine : [['Fighter', 'Human'], ['Wizard', 'Elf'], ['Cleric', 'Dwarf'], ['Rogue', 'Halfling']].map(([cls, species]) => H.quickHero({ cls, species, rnd: r })); const out = []; for (const h of list) out.push(await heroSheet(h)); drop.set(app.night, [out[0], out[1], out[2], out[3]]); };
 export function setNight(n, keep = true) { app.night = n; document.body.classList.toggle('night', n); sound.night = n; drop.set(n); if (keep) Save.setPref('night', n); }
 const setSound = on => { sound.set(on); Save.setPref('sound', on); };
 
 export function home() {
-  const heroes = Save.all('hero'), tile = (i, t, s, act, cls = '') => el('button.tile', { onclick: act, class: cls }, icon(i), el('span', {}, el('b', {}, t), el('small', {}, s))); const more = home.extra?.() || [];
-  const node = el('section.home', {}, el('div.logo', {}, el('h1', {}, 'Oathbook'), el('p', {}, 'Your own Dungeons & Dragons table')), el('nav.menu', {}, ...more, heroes.length ? tile('people', 'Heroes', `${heroes.length} saved`, heroesScreen) : tile('plus', 'Make a hero', 'Start here', () => make(), 'main'), tile('sword', 'Practice fight', 'Try your heroes in any place', () => practice()), tile('book', 'Spell gallery', 'Watch every spell', gallery), tile('gear', 'Settings', 'Dice, sound, night, backup', settings))); node.leave = () => { drop.stop(); $('drop').hidden = true; }; $('drop').hidden = false; show('home', node); drop.low = node.querySelector('.menu').getBoundingClientRect().top / innerHeight; drop.set(app.night); drop.start(); camp(); return node;
+  const heroes = Save.all('hero'), tile = (i, t, s, act, cls = '') => el('button.tile', { onclick: act, class: cls }, icon(i), el('span', {}, el('b', {}, t), el('small', {}, s))); const tales = Save.all('story');
+  const node = el('section.home', {}, el('div.logo', {}, el('h1', {}, 'Oathbook'), el('p', {}, 'Your own Dungeons & Dragons table')), el('nav.menu', {}, heroes.length ? tile('book', tales.length ? 'Your stories' : 'Begin a story', tales.length ? `Go on with ${tales[0].name}` : 'With your own Dungeon Master', stories, 'main') : null, heroes.length ? tile('people', 'Heroes', `${heroes.length} saved`, heroesScreen) : tile('plus', 'Make a hero', 'Start here', () => make(), 'main'), tile('sword', 'Practice fight', 'Try your heroes in any place', () => practice()), tile('spark', 'Spell gallery', 'Watch every spell', gallery), tile('gear', 'Settings', 'Dice, sound, night, backup', settings))); node.leave = () => { drop.stop(); $('drop').hidden = true; }; $('drop').hidden = false; show('home', node); drop.low = node.querySelector('.menu').getBoundingClientRect().top / innerHeight; drop.set(app.night); drop.start(); camp(); return node;
 }
-const levelUp = h => { const gain = { gain: 0 }, a = H.sheet(h).max, n = { ...structuredClone(h), level: h.level + 1 }; gain.gain = H.sheet(n).max - a; creator(n, { level: gain, onBack: () => open(h), onDone: x => { Save.put('hero', x); open(x); toast(`${x.name} is now level ${x.level}`); } }); }; levelUp.can = h => h.level < MAXLV && h.xp >= XP[h.level + 1]; levelUp.run = levelUp;
+const levelUp = h => { const gain = { gain: 0 }, a = H.sheet(h).max, n = { ...structuredClone(h), level: h.level + 1 }; gain.gain = H.sheet(n).max - a; creator(n, { level: gain, onBack: () => open(h), onDone: x => { Save.put('hero', x); open(x); toast(`${x.name} is now level ${x.level}`); if (sound.ready) sound.fanfare('level'); } }); }; levelUp.can = h => h.level < MAXLV && h.xp >= XP[h.level + 1]; levelUp.run = levelUp;
 function make() { creator(null, { onBack: () => Save.all('hero').length ? heroesScreen() : home(), onDone: h => { Save.put('hero', h); open(h); toast(`${h.name} is ready`); } }); }
 function open(h) { sheetScreen(h, { onBack: heroesScreen, onChange: x => Save.put('hero', x), onLevel: levelUp, onEdit: x => { const c = creator(structuredClone(x), { onBack: () => open(x), onDone: () => {} }); c.go('looks'); edit(c, x); }, onCopy: x => { const n = { ...structuredClone(x), id: H.newId(), name: (x.name + ' copy').slice(0, 40), made: Date.now() }; Save.put('hero', n); open(n); toast('Copied'); }, onDelete: x => { Save.drop('hero', x.id); heroesScreen(); toast(`${x.name} is gone`); } }); }
 function edit(c, old) {   // only looks, name and story can change on a finished hero
@@ -39,6 +39,7 @@ export function settings() {
 function setFilm(v) { film.on = v !== 'off'; film.speed = v === 'quick' ? 2.3 : 1; if (Save.pref('film', 'slow') !== v) Save.setPref('film', v); }
 async function saveFile() { try { const d = await globalThis.claude?.use('downloads'), data = Save.backup(), filename = `oathbook2-backup-${new Date().toISOString().slice(0, 10)}.json`; if (d) await d.save({ filename, data }); else { const a = el('a', { href: URL.createObjectURL(new Blob([data], { type: 'application/json' })), download: filename }); a.click(); } toast('Backup saved'); } catch { toast('The backup was not saved'); } }
 function loadFile() { const f = el('input', { type: 'file', accept: '.json,application/json' }); f.onchange = async () => { try { const text = await f.files[0].text(); if (!await confirm('Open this backup?', 'Heroes and stories in the file are added. Ones you already have are replaced by the version in the file.', 'Open')) return; toast(`${Save.restore(text)} saved things opened`); } catch (e) { toast(e.message?.startsWith('This is') ? e.message : 'This file could not be read'); } }; f.click(); }
+export async function stories() { const m = await import('./story/play.js'); return Save.all('story').length ? m.storiesScreen({ home }) : m.setup({ home }); }
 export async function practice() { const m = await import('./practice.js'); return m.practiceScreen({ home, app, setNight }); }
 export async function gallery() { const m = await import('./gallery.js'); return m.galleryScreen({ home }); }
 const testFight = async (f = {}) => { const m = await import('./practice.js'), { MONSTERS } = await import('./data/monsters.js'); return m.fight({ map: 'forest', ...f, heroes: (f.heroes || [{ cls: 'Wizard', species: 'Elf', level: 5, name: 'Mira', rnd: seeded(5) }]).map(o => o.id ? o : H.quickHero(o)), foes: (f.foes || ['Goblin Warrior', 'Goblin Minion', 'Goblin Boss']).map(n => MONSTERS[n] || n) }, { home, app, setNight }); };
@@ -47,4 +48,4 @@ const testFight = async (f = {}) => { const m = await import('./practice.js'), {
   await Save.start().catch(() => {}); setFilm(Save.pref('film', 'slow')); sound.on = Save.pref('sound', true); setNight(Save.pref('night', false), false); addEventListener('pointerdown', () => { if (!sound.ready) sound.start(); }, { capture: true });
   Save.onSave(s => { document.body.dataset.save = s; if (s === 'problem') toast('Saving did not work. Your data is still open here; try a backup in Settings.', 6); }); home(); $('boot').remove(); document.body.classList.remove('booting');
 })().catch(e => { console.error(e); $('boot').textContent = 'The app could not start: ' + e.message; });
-Object.assign(globalThis, { oathbookApp: { app, home, heroesScreen, settings, open, make, Save, H, sound, practice, gallery, testFight, levelUp, setNight } }); void CLASSES; void ib;
+Object.assign(globalThis, { oathbookApp: { app, home, heroesScreen, stories, settings, open, make, Save, H, sound, practice, gallery, testFight, levelUp, setNight } }); void CLASSES; void ib;

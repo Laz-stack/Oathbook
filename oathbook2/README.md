@@ -15,6 +15,9 @@ The rebuild of Oathbook with the 2024 rules and real 3D. Its own app, its own pa
 | `src/battle.js` | The battle screen: shows what the engine says, asks the player, draws marks and buttons |
 | `src/spellfx.js`, `glyphs.js` | The look of every spell, and the small pixel shapes used in it |
 | `src/practice.js`, `gallery.js` | The practice fight, and the spell gallery |
+| `src/story/` | The story. `tale.js`: everything that is true (people, quests, time, treasure, shops, rests) and the checks on what the Dungeon Master proposes; no screen, no AI. `dm.js`: what the AI is told and how its answer is read. `play.js`: the screens |
+| `src/data/magic.js` | Magic items: what they do, prices, treasure |
+| `src/weather.js` | Light of the hour, rain, storm, fog, snow, wind |
 | `src/maps.js`, `props.js`, `assets.js` | The nine places, the things standing in them, loading |
 | `src/looks.js` | Which picture belongs to which creature |
 | `src/art/people.js` | Enemies with a human shape, made from hero parts |
@@ -43,6 +46,11 @@ bash build.sh                          # makes dist/, the folder that goes live
 node tests/fight.test.mjs              # 384 whole fights without graphics
 node tests/data.test.mjs               # facts and hero maths, two dice seeds
 node tests/hero.test.mjs 412x915 pics 7  # makes a hero by tapping; size, folder for pictures, seed
+node tests/foes.test.mjs                # every monster in real fights
+node tests/magic.test.mjs 7            # every magic item
+node tests/story.test.mjs 7            # story rules with good, odd and broken answers
+node tests/tale.test.mjs 412x915 7     # plays a story by tapping, with a stand-in Dungeon Master; all six sizes
+node tests/figures.test.mjs             # paints every monster in the browser
 node tests/look.test.mjs               # every monster has a figure
 node tests/play.test.mjs 412x915 7     # plays a whole fight by tapping; run for all six sizes, seeds 7 and 12
 ```
@@ -62,6 +70,7 @@ After a change in `art/`: `bash art/pack.sh` (needs the pxl tool, https://github
 - claude.ai's page viewer refused `.glb` files in our check (error 415), so `build.sh` packs each model as text in a `.glb.json` file.
 - One square = 5 feet = 1 unit in 3D. Figures face the viewer (-Y in Blender, +Z in three.js).
 - The engine changes the state first, then tells the battle screen what happened (`on_...` in `battle.js`), which shows it.
+- The Dungeon Master (the `sample` ability of claude.ai) writes the story text, then `@@@`, then one JSON block with wishes. `apply` in `tale.js` checks each wish; anything unknown is dropped. `T.news` holds what the app must tell the DM on the next page; `T.wait` is a roll, harm or fight that waits for the player.
 - Simplified on purpose: flying creatures fly over obstacles but stay close enough to be reached; Wild Magic uses a short table of our own; Ready means "strike the first enemy that comes near"; story-only spells and monster traits (the `story` lists) are left to the Dungeon Master.
 
 ## Credits
