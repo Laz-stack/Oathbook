@@ -66,6 +66,10 @@ Order was: the list, then one test battle, then the whole game.
 - **[x]** Loading screen that says what is being prepared; pictures are kept for the next time
 - **[x]** Switches for camera movement and shaking, for anyone who gets dizzy
 
+## 8. Monsters drawn by hand
+- **[x]** Three samples that move: owlbear, ogre, wolf (switched off, waiting for the owner's yes)
+- **[ ]** The other monsters, in groups
+
 ## Limits, said plainly
 - Everything is drawn by code. It gets much richer, but not equal to a game by a big art team
 - The first opening takes longer, and a phone can get warm on "Beautiful"

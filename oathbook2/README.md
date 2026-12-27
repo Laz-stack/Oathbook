@@ -20,6 +20,7 @@ The rebuild of Oathbook with the 2024 rules and real 3D. Its own app, its own pa
 | `src/weather.js` | Light of the hour, rain, storm, fog, snow, wind |
 | `src/maps.js`, `props.js`, `assets.js` | 37 places of 17 kinds (`maps_b.js`, `props_b.js`: the newer ones), the things standing in them, loading |
 | `src/looks.js` | Which picture belongs to which creature |
+| `art/hand/`, `src/art/hand.js`, `puppet.js` | Samples of monsters drawn by hand in pieces (owlbear, ogre, wolf) that move like paper puppets. Switched off until the owner says yes; `globalThis.handArt = true` shows them. After a change: `bash art/hand/pack.sh` |
 | `src/art/people.js` | Enemies with a human shape, made from hero parts |
 | `src/art/forge.js`, `bodies.js`, `beasts.js`, `beasts2.js`, `beasts3.js` | All other creatures: a small 3D sculptor that paints pixel pictures, the body plans, and the bestiary |
 | `src/world.js` | Light, sky, free camera |

@@ -1,4 +1,5 @@
 // Draws the big picture sheets of the richer look (137 pictures from three sides, and where every pixel looks) and keeps them for next time.
+import { byHand, handSheet } from '../art/hand.js';
 import { CW, CH, FEET, relief, normals, toImage, turned } from '../art/kit.js';
 import { dress, posed, tipOf, magicOf } from '../art/hero.js';
 import { PEOPLE, fake, folkLook } from '../art/people.js';
@@ -37,10 +38,10 @@ const CAST = new Set(['Bard', 'Cleric', 'Druid', 'Paladin', 'Ranger', 'Sorcerer'
 const L = (body, skin, hair, hairColor, main, second = 0, face = 0) => ({ body, skin, hair, hairColor, main, beard: 0, face, second, eyes: 4 }), gob = (skin, o = {}, colours = {}) => ({ colours: { skin, eye: [[200, 150, 30], [255, 226, 90]], ...colours }, o: { ears: 'elf', W: .92, tusks: 1, ...o } });
 const GOBLIN = { 'Goblin Hexer': [{ species: 'Halfling', cls: 'Warlock', pick: {}, look: L('b', 0, 1, 0, 7), equip: {}, art: gob('#7a9a4a', { hood: 'up', main: 'Staff' }, { main: '#4a2c6a', second: '#a8d050' }) }, .98], 'Goblin Warrior': [{ species: 'Halfling', cls: 'Rogue', pick: {}, look: L('a', 0, 7, 0, 9, 7), equip: { main: 'Scimitar', shield: 'Shield', bow: 'Shortbow', armor: 'Leather Armor' }, art: gob('#7f9c3a', { hood: null, cape: null }) }, .98], 'Goblin Minion': [{ species: 'Halfling', cls: 'Barbarian', pick: {}, look: L('a', 0, 4, 7, 6), equip: { main: 'Dagger' }, art: gob('#94a63e', { shoulder: null }) }, .92], 'Goblin Boss': [{ species: 'Dwarf', cls: 'Fighter', pick: {}, look: L('a', 0, 2, 0, 7), equip: { main: 'Scimitar', shield: 'Shield', armor: 'Chain Shirt' }, art: gob('#6d8c34', { cape: 'short', W: 1.05 }) }, 1.04] };
 const SIZE = { Tiny: .62, Small: .82, Medium: 1, Large: 1.7, Huge: 2.5, Gargantuan: 3.3 };
-export const canRich = n => !!(GOBLIN[n] || PEOPLE[n] || hasBeast(n));
+export const canRich = n => !!(byHand(n) || GOBLIN[n] || PEOPLE[n] || hasBeast(n));
 export async function monsterRich(n, tell) {
   if (GOBLIN[n]) { const [h, size] = GOBLIN[n]; return { ...await heroRich(h, tell), size }; } if (PEOPLE[n]) return { ...await heroRich(fake(n), tell), size: n.includes('Bugbear') ? 1.12 : 1 };
-  return keep('m' + n, () => beastSheet(n, false, { frames: beastPoses(), tell }));
+  if (byHand(n)) return keep('d1' + n, () => handSheet(n, { frames: beastPoses(), tell })); return keep('m' + n, () => beastSheet(n, false, { frames: beastPoses(), tell }));
 }
 export async function richLook(c, tell) {
   if (c.kind === 'hero' && !c.beast) return heroRich(c.h, tell); const m = c.beast ? MONSTERS[c.beast.name || c.beast] || c.beast : c.m, n = m.like || m.name; let r = canRich(n) ? await monsterRich(n, tell) : { ...await monsterRich(m.type === 'undead' ? 'Skeleton' : 'Doppelganger', tell), size: SIZE[m.size] || 1 }; if (m.like && MONSTERS[n] && MONSTERS[n].size !== m.size) r = { ...r, size: r.size * SIZE[m.size] / SIZE[MONSTERS[n].size] }; r.faint ??= 0; return r;
