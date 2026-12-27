@@ -61,7 +61,7 @@ node tests/magic.test.mjs 7            # every magic item
 node tests/story.test.mjs 7            # story rules with good, odd and broken answers
 node tests/tale.test.mjs 412x915 7     # plays a story by tapping, with a stand-in Dungeon Master; all six sizes
 node tests/figures.test.mjs             # paints every monster in the browser
-node tests/look.test.mjs               # every monster has a figure
+node tests/look.test.mjs               # every monster has a figure, in every pose (0/3, 1/3, 2/3: only a third)
 node tests/spells.test.mjs 0 50         # casts spells 0 to 50 of the 393 and checks their show
 node tests/play.test.mjs 412x915 7     # plays a whole fight by tapping; run for all six sizes, seeds 7 and 12
 node tests/pace.test.mjs 412x915         # slow devices get a lighter picture; the fps counter
