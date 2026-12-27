@@ -4,6 +4,7 @@
 cd "$(dirname "$0")"; export D=${1:-dist}   # another folder name builds a second copy, for tests
 case "$D" in dist|dist-*) ;; *) echo "folder must be dist or dist-something"; exit 1;; esac
 rm -rf "$D"; mkdir -p "$D/models"; cp page/* "$D/"; cp -r src vendor "$D/"; rm "$D/src/package.json"; cp models/*.json "$D/models/"
+if ls big/*.webp > /dev/null 2>&1; then mkdir -p "$D/big"; cp big/*.webp "$D/big/"; else echo "no pictures of the big monsters: node art/octo/big/pack.mjs all"; fi
 python3 - <<'P'
 import base64, json, os, pathlib
 M = pathlib.Path(os.environ['D']) / 'models'
