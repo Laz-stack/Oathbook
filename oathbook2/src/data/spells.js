@@ -1,5 +1,5 @@
 // Reads the spell lines and gives every spell as an object.
-import A from './spells_a.js';
+import A from './spells_a.js'; import B from './spells_b.js';
 const SCH = { A: 'Abjuration', C: 'Conjuration', D: 'Divination', E: 'Enchantment', V: 'Evocation', I: 'Illusion', N: 'Necromancy', T: 'Transmutation' };
 const CL = { B: 'Bard', C: 'Cleric', D: 'Druid', P: 'Paladin', R: 'Ranger', S: 'Sorcerer', K: 'Warlock', W: 'Wizard' };
 const TIME = { A: 'Action', B: 'Bonus action', R: 'Reaction' }, LONG = { r: 'round', m: 'minute', h: 'hour', d: 'day' };
@@ -20,5 +20,5 @@ export function addSpells(text) {
     SPELLS[name] = { name, level: +lv, school: SCH[sch], classes: [...cl].map(x => CL[x]), time: TIME[t] || span(t), cast: t, ritual: time.includes('*'), range: { S: 'Self', T: 'Touch', U: 'Unlimited', '1mi': '1 mile' }[range] || range + ' ft', feet: range === 'S' ? 0 : range === 'T' ? 5 : range === 'U' ? 1e6 : range === '1mi' ? 5280 : +range, parts, conc: c, lasts: d === '0' ? 'At once' : d === 'd' ? 'Until dispelled' : span(d), dur: d, w, do: app(a), fx: fx.split('+').map(f => { const [kind, color, shape] = f.split(':'); return { kind, color, shape }; }) };
   }
 }
-addSpells(A);
+addSpells(A); addSpells(B);
 export const spellList = (cls, lv) => Object.values(SPELLS).filter(s => s.level === lv && (!cls || s.classes.includes(cls))).sort((a, b) => a.name.localeCompare(b.name));
