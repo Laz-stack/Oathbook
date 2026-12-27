@@ -81,7 +81,7 @@ Order was: the list, then one test battle, then the whole game.
 - **[x]** Group 7 drawn: aberrations (26)
 - **[x]** Group 8 drawn: monstrosities (52)
 - **[x]** Everything checked: every pose by the look test, the main poses and real fights by eye, opening time, all 44 tests. Not on the page yet: waits for a yes
-- **[ ]** The owner saw groups 3 to 8 and said yes; then they go on the page. Until then those monsters keep the older look there
+- **[ ]** The owner saw groups 3 to 8: the big monsters do not look like Octopath (too plain, too smooth). Nothing goes on the page yet. Three samples drawn in a new way (hydra, fire giant, tarrasque; `art/octo/big/`, not in the game) wait for a yes
 
 ## Limits, said plainly
 - Everything is drawn by code. It gets much richer, but not equal to a game by a big art team
