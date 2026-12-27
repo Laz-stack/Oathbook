@@ -40,8 +40,9 @@ const GOBLIN = { 'Goblin Hexer': [{ species: 'Halfling', cls: 'Warlock', pick: {
 const SIZE = { Tiny: .62, Small: .82, Medium: 1, Large: 1.7, Huge: 2.5, Gargantuan: 3.3 };
 export const canRich = n => !!(byHand(n) || GOBLIN[n] || PEOPLE[n] || hasBeast(n));
 export async function monsterRich(n, tell) {
+  if (byHand(n)) return keep('d2' + n, () => handSheet(n, { frames: beastPoses(), tell }));
   if (GOBLIN[n]) { const [h, size] = GOBLIN[n]; return { ...await heroRich(h, tell), size }; } if (PEOPLE[n]) return { ...await heroRich(fake(n), tell), size: n.includes('Bugbear') ? 1.12 : 1 };
-  if (byHand(n)) return keep('d1' + n, () => handSheet(n, { frames: beastPoses(), tell })); return keep('m' + n, () => beastSheet(n, false, { frames: beastPoses(), tell }));
+  return keep('m' + n, () => beastSheet(n, false, { frames: beastPoses(), tell }));
 }
 export async function richLook(c, tell) {
   if (c.kind === 'hero' && !c.beast) return heroRich(c.h, tell); const m = c.beast ? MONSTERS[c.beast.name || c.beast] || c.beast : c.m, n = m.like || m.name; let r = canRich(n) ? await monsterRich(n, tell) : { ...await monsterRich(m.type === 'undead' ? 'Skeleton' : 'Doppelganger', tell), size: SIZE[m.size] || 1 }; if (m.like && MONSTERS[n] && MONSTERS[n].size !== m.size) r = { ...r, size: r.size * SIZE[m.size] / SIZE[MONSTERS[n].size] }; r.faint ??= 0; return r;
