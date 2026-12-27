@@ -1,7 +1,7 @@
 #!/bin/bash
 # Puts the finished page together in dist/. The code is only copied, not bundled.
 # claude.ai pages may refuse .glb files, so each 3D model is packed as text inside a .json file.
-cd "$(dirname "$0")"; rm -rf dist; mkdir -p dist/models; cp page/* dist/; cp -r src vendor dist/; cp models/*.json dist/models/
+cd "$(dirname "$0")"; rm -rf dist; mkdir -p dist/models; cp page/* dist/; cp -r src vendor dist/; rm dist/src/package.json; cp models/*.json dist/models/
 python3 - <<'P'
 import base64, json, pathlib
 sizes = {}

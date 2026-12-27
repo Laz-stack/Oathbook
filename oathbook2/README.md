@@ -16,7 +16,14 @@ The rebuild of Oathbook with the 2024 rules and real 3D. Its own app, its own pa
 | `src/land.js`, `textures.js` | The forest: ground, water, trees, grass, lamps, and the pixel patterns on them |
 | `src/sprites.js` | Stands the drawn figures in the 3D world: front, side or back, shadow, glow, breaking up |
 | `src/figures.js`, `effects.js`, `sound.js` | Figures and movements, spell effects, sound and music |
-| `src/main.js` | Starts everything; taps, buttons, turns |
+| `src/app.js`, `ui.js`, `page/app.css` | Home screen, list of heroes, settings; small helpers for all screens |
+| `src/hero.js` | The hero brain: which choices there are (`needs`), and every number (`sheet`). No graphics |
+| `src/data/` | Facts in our own words: species, backgrounds, feats, gear, classes, spells |
+| `src/creator.js`, `sheet.js` | Making a hero step by step (also leveling up), and the hero sheet |
+| `src/art/` | Heroes drawn from parts, live in the browser: `kit.js` (drawing), `hero.js` (body, hair, clothes, poses), `weapons.js` |
+| `src/dice3d.js`, `rng.js` | The dice film, and the random numbers behind it. The number is always rolled first |
+| `src/save.js` | Saving: private claude.ai storage plus a copy in the browser; backup files |
+| `src/main.js` | The practice fight; taps, buttons, turns |
 | `page/` | `index.html` and `style.css` |
 | `vendor/three/` | three.js 0.187.0 (MIT licence), unchanged |
 | `tests/` | Rules tests, play tests with real taps, pictures |
@@ -26,6 +33,8 @@ The rebuild of Oathbook with the 2024 rules and real 3D. Its own app, its own pa
 ```
 bash build.sh                          # makes dist/, the folder that goes live
 node tests/rules.test.mjs              # the rules
+node tests/data.test.mjs               # facts and hero maths, two dice seeds
+node tests/hero.test.mjs 412x915 pics 7  # makes a hero by tapping; size, folder for pictures, seed
 node tests/play.test.mjs 412x915       # plays the page; run for all six sizes
 node tests/shot.mjs /tmp 412x915 start,do:fireball,w:1,do:cast,w:2,shot:boom
 ```

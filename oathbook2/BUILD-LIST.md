@@ -4,7 +4,7 @@ Approved by the owner on 2026-12-26/27: "do all of that, don't stop." Work from 
 
 Owner's choices: heroes are drawn from parts (body, hair, outfit, weapon); everything goes on the same private page.
 
-- [ ] **A. Hero creator (levels 1 to 5):** species, class, background; ability scores by slow cinematic 3D dice, fixed set or points; skills, feats, languages, gear, spells; subclass from level 3; looks with the hero shown live; name and backstory; hero sheet; save, open, copy, delete
+- [x] **A. Hero creator (levels 1 to 5):** species, class, background; ability scores by slow cinematic 3D dice, fixed set or points; skills, feats, languages, gear, spells; subclass from level 3; looks with the hero shown live; name and backstory; hero sheet; save, open, copy, delete. *Not yet: story-only feats and tools do nothing in fights; Rock Gnome devices and crafting are narrative*
 - [ ] **B. Real fights:** own hero; initiative, cover, opportunity attacks, death saves, hiding, light; weapons, armor, class features, conditions; more maps (cave, dungeon, village, road)
 - [ ] **C. Spells up to 3rd level:** each with its own effect; spell gallery
 - [ ] **D. Monsters for levels 1 to 5:** pixel figures, attacks, special tricks

@@ -26,7 +26,7 @@ Approved by the owner on 2026-12-26.
 3. Levels 6 to 10
 4. Levels 11 to 20, then the remaining monsters
 
-Stop after every step so the owner can try it.
+The owner approved the whole list at once ("do all of that, don't stop"), so work goes on from part to part. See `BUILD-LIST.md`.
 
 ## Art test: not yet
 

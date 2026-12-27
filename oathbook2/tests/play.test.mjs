@@ -1,10 +1,10 @@
 // Plays the built page with real taps: node tests/play.test.mjs <WxH>
 import assert from 'assert'; import { open } from './open.mjs';
-const size = process.argv[2] || '412x915', { p, bad, w, h, close } = await open(size, 1, true), go = s => p.evaluate(s => go(s, .05), s), get = f => p.evaluate(f); let n = 0; const ok = (name, v, more = '') => { n++; if (!v) { console.log('FAIL', size, name, more); process.exitCode = 1; } };
+const size = process.argv[2] || '412x915', { p, bad, w, h, close, fight: openFight } = await open(size, 1, true), go = s => p.evaluate(s => go(s, .05), s), get = f => p.evaluate(f); let n = 0; const ok = (name, v, more = '') => { n++; if (!v) { console.log('FAIL', size, name, more); process.exitCode = 1; } };
 const settle = async (max = 60) => { for (let i = 0; i < max && await get(() => oathbook.busy); i++) await go(2.5); ok("the turn finishes", !await get(() => oathbook.busy)); }, act = async id => { await p.tap(`[data-do="${id}"]`, { timeout: 15000 }); await go(.1); };
 // a place on the screen for a square that is not under a button or panel
 const free = f => p.evaluate(src => { const O = oathbook, pick = eval(src), W = O.world, B = W.board, out = []; for (let y = 0; y < B.d; y++) for (let x = 0; x < B.w; x++) { const q = { x, y }; if (!pick(q, O)) continue; const s = W.screen(W.spot(q)); if (s.x < 5 || s.y < 5 || s.x > innerWidth - 5 || s.y > innerHeight - 5 || document.elementFromPoint(s.x, s.y)?.id !== 'map') continue; const hit = W.pick(s.x, s.y); if (hit && Math.floor(hit.x) === x && Math.floor(hit.y) === y) out.push({ ...q, sx: s.x, sy: s.y }); } return out; }, f.toString());
-await p.tap('#go'); await go(3);
+await openFight(); await go(3);
 // sizes and layout
 for (const b of await p.$$eval('button', a => a.filter(b => b.offsetParent && !b.closest('dialog,#start')).map(b => { const r = b.getBoundingClientRect(); return [b.id || b.dataset.do, r.width, r.height, r.left, r.top, r.right, r.bottom]; }))) { ok('button at least 44 px: ' + b[0], b[1] >= 44 && b[2] >= 44, b.join()); ok('button on the screen: ' + b[0], b[3] >= 0 && b[4] >= 0 && b[5] <= w + .5 && b[6] <= h + .5, b.join()); }
 ok('no sideways scrolling', await get(() => document.documentElement.scrollWidth <= innerWidth)); ok('hero is in the free part of the picture', await get(() => { const s = oathbook.world.screen(oathbook.hero.at); return s.x > 0 && s.x < innerWidth && s.y > 60 && s.y < document.getElementById('panel').getBoundingClientRect().top; }));

@@ -2,20 +2,23 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Oathbook 2 art test</title>
-<meta name="claude:search" content="A small 3D test fight for the tabletop role-playing app Oathbook 2. An elf wizard faces three goblins on a 3D forest map with trees, a stream, ruins and a campfire. The person taps squares to move, casts Fireball, Mage Armor and Web, turns and zooms the map, and switches between day and night. A turn-based tactics game with detailed pixel art heroes in a 3D world with soft light, and a free camera.">
+<title>Oathbook 2</title>
+<meta name="claude:search" content="A private tabletop role-playing app: make heroes step by step, roll 3D dice, and fight on 3D maps. An elf wizard faces three goblins on a 3D forest map with trees, a stream, ruins and a campfire. The person taps squares to move, casts Fireball, Mage Armor and Web, turns and zooms the map, and switches between day and night. A turn-based tactics game with detailed pixel art heroes in a 3D world with soft light, and a free camera.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="app.css">
 <script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/"}}</script>
 </head>
-<body class="loading">
+<body class="booting">
+<canvas id="drop" hidden aria-hidden="true"></canvas>
 <canvas id="map" aria-label="The battle map"></canvas>
 <div id="labels" aria-hidden="true"></div>
 
 <header id="order" aria-label="Turn order"></header>
 <nav id="tools" aria-label="Map buttons">
+  <button id="leave" aria-label="Leave the fight"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
   <button id="view" aria-label="Switch between the fight view and the view from above"><svg viewBox="0 0 24 24"><path d="M4 8V5.500A1.5 1.5 0 0 1 5.500 4H8M16 4h2.500A1.5 1.5 0 0 1 20 5.500V8M20 16v2.500a1.500 1.500 0 0 1-1.500 1.500H16M8 20H5.500A1.500 1.500 0 0 1 4 18.500V16"/><circle cx="12" cy="12" r="2.500"/></svg></button>
   <button id="spin" aria-label="Drag to turn and tilt the camera" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 12c0-2 4-3.500 9-3.500s9 1.500 9 3.500-4 3.500-9 3.500M15 12.800l-3 2.700 3 2.700M12 4v2"/></svg></button>
   <button id="time" aria-label="Switch day and night"></button>
@@ -33,10 +36,12 @@
 </section>
 
 <div id="start"><div>
-  <h1>Oathbook 2</h1>
-  <p id="intro">Art test: an elf wizard, three goblins and an old forest.</p>
-  <button id="go" disabled><span id="goText">Loading the forest…</span><i id="goBar"></i></button>
+  <p id="intro">An elf wizard, three goblins and an old forest.</p>
+  <div id="go"><span id="goText">Loading…</span><i id="goBar"></i></div>
 </div></div>
+<main id="screens"></main>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="boot">Opening the book…</div>
 
 <dialog id="about">
   <h2>About this test</h2>
@@ -47,6 +52,6 @@
   <p id="speed"></p>
   <form method="dialog"><button class="main">Close</button></form>
 </dialog>
-<script type="module" src="src/main.js"></script>
+<script type="module" src="src/app.js"></script>
 </body>
 </html>

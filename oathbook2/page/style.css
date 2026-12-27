@@ -63,7 +63,7 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 #start div{width:min(100%,420px)}
 h1{font-size:clamp(40px,12vw,60px);line-height:1;margin:0 0 10px;font-weight:600;letter-spacing:-.02em}
 #start p{margin:0 0 22px;font-size:18px;color:#d5cff2}
-#go{position:relative;overflow:hidden;width:100%;min-height:58px;border-radius:24px;background:#ffbd66;color:#2a1a05;font-weight:600;font-size:18px}
+#go{display:grid;place-items:center;position:relative;overflow:hidden;width:100%;min-height:58px;border-radius:24px;background:#ffbd66;color:#2a1a05;font-weight:600;font-size:18px}
 #go:disabled{background:#3a3470;color:#e6e1ff}#go span{position:relative;z-index:1}#go i{position:absolute;inset:0 auto 0 0;width:0;background:rgba(255,189,102,.34);transition:width .3s}#go:not(:disabled) i{display:none}
 .loading #panel,.loading #order,.loading #tools,.loading #news,.loading #labels{visibility:hidden}
 dialog{border:0;border-radius:28px;padding:22px;width:min(460px,calc(100% - 32px));max-height:calc(100% - 32px);overflow:auto;background:var(--card);color:var(--text);box-shadow:var(--shadow)}

@@ -151,17 +151,17 @@ function resize() { const w = innerWidth, h = innerHeight, p = $('panel').getBou
 // ---- every picture
 let last = 0, rate = 60, slow = 0;
 function frame(now) {
-  requestAnimationFrame(frame); const dt = Math.min((now - last) / 1000 || .016, .1); last = now; rate += (1 / Math.max(dt, .004) - rate) * .04; if (hero) world.clear([hero.at, ...foes.filter(f => f.c.hp > 0).map(f => f.at)]); world.frame(dt);
+  if (!running) return; requestAnimationFrame(frame); const dt = Math.min((now - last) / 1000 || .016, .1); last = now; rate += (1 / Math.max(dt, .004) - rate) * .04; if (hero) world.clear([hero.at, ...foes.filter(f => f.c.hp > 0).map(f => f.at)]); world.frame(dt);
   for (const f of foes) if (f.tag && f.c.hp > 0) { const s = world.screen(f.at.clone().setY(f.at.y - .12)); s.y += 12; f.tag.style.transform = `translate(${s.x}px,${s.y}px)`; }
   if (clock.t > 6 && !document.hidden && !globalThis.oathbookTest) { slow = rate < 33 ? slow + dt : 0; if (slow > 2.5) { slow = 0; if (world.scale > 1) { world.scale = Math.max(1, world.scale - .4); resize(); } else world.plain = true; } }   // softer picture if the device is slow
 }
-(async () => {
-  $('time').innerHTML = icon('moon'); $('sound').innerHTML = icon('on'); sound = new Sound();
-  try { await load(); } catch (e) { return fail(e); }
-  try {
-    fx = new Effects(world, sound); world.setTime(false); faces.hero = portrait(files.mira, '#7a6aa8'); GOBLINS.forEach((g, i) => { faces[i] = portrait(files[g], ['#a8563f', '#4a6a8a', '#6a4a8a'][i]); }); $('face').src = faces.hero;
-    setup(); controls(); world.view.yaw = -.45; world.view.pitch = .26; world.view.dist = 22; addEventListener('resize', () => { resize(); }); new ResizeObserver(resize).observe($('panel')); document.addEventListener('webglcontextlost', () => fail('The 3D picture stopped. Please reload the page.'), true); requestAnimationFrame(frame);
-    $('go').disabled = false; $('goText').textContent = 'Start'; $('go').onclick = () => { sound.start(); sound.night = night; $('start').classList.add('off'); body.classList.remove('loading'); resize(); frameAll(); refresh(); news('Your turn', { note: 'Tap a green square to move, or tap a spell.', hold: 4 }); };
-  } catch (e) { fail(e); }
-})();
+let running = false, leave = null;
+export async function openFight({ onLeave } = {}) {
+  leave = onLeave; const { app, sound: S, setNight: both } = await import('./app.js'); $('screens').textContent = ''; body.classList.add('fight', 'loading'); $('start').classList.remove('off'); body.dataset.screen = 'fight'; $('goText').textContent = 'Loading the forest…';
+  if (!world) {
+    sound = S; $('time').innerHTML = icon('moon'); $('sound').innerHTML = icon(sound.on ? 'on' : 'off'); try { await load(); } catch (e) { return fail(e); }
+    try { fx = new Effects(world, sound); world.setTime(false); faces.hero = portrait(files.mira, '#7a6aa8'); GOBLINS.forEach((g, i) => { faces[i] = portrait(files[g], ['#a8563f', '#4a6a8a', '#6a4a8a'][i]); }); $('face').src = faces.hero; controls(); $('time').onclick = () => { both(!night); setNight(!night); }; $('leave').onclick = () => { if (busy && !fight.over) return; running = false; leave?.(); }; world.view.yaw = -.45; world.view.pitch = .26; world.view.dist = 22; addEventListener('resize', () => { if (running) resize(); }); new ResizeObserver(() => { if (running) resize(); }).observe($('panel')); document.addEventListener('webglcontextlost', e => { if (e.target === $('map')) fail('The 3D picture stopped. Please reload the page.'); }, true); } catch (e) { return fail(e); }
+  }
+  setup(); setNight(app.night); $('start').classList.add('off'); body.classList.remove('loading'); resize(); frameAll(); refresh(); running = true; last = 0; requestAnimationFrame(frame); news('Your turn', { note: 'Tap a green square to move, or tap a spell.', hold: 4 });
+}
 Object.assign(globalThis, { oathbook: { get fight() { return fight; }, get world() { return world; }, get busy() { return busy; }, get hero() { return hero; }, get foes() { return foes; }, DO, aimAt, tap, setNight, clock } });
