@@ -28,6 +28,7 @@ export class RichFigure extends Figure {
   }
   // hurt from the front or from behind
   hurt(from) { if (from) { const a = Math.atan2(from.x - this.at.x, from.z - this.at.z) - this.root.rotation.y; if (Math.cos(a) < -.2) return this.play('hurtB'); } return this.play('hurt'); }
+  veil(v) { this.base = v; this.u.veil.value = Math.max(v, this.away || 0); }
   puff(k = 1) { this.world.nature?.kick(this.at, k * this.size, this.root.rotation.y); }
   async walk(steps, onStep) {
     if (steps.length < 2) return; const w = this.world, P = steps.map(q => this.where(q)), L = [0]; for (let i = 1; i < P.length; i++) L.push(L[i - 1] + Math.hypot(P[i].x - P[i - 1].x, P[i].z - P[i - 1].z) + (Math.abs(P[i].y - P[i - 1].y) > .5 ? .7 : 0));

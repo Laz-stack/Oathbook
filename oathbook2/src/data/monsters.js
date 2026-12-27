@@ -2,7 +2,8 @@
 import { BESTIARY as FIRST } from './bestiary.js';
 import { MORE } from './bestiary_b.js';
 
-export const BESTIARY = [...FIRST, ...MORE];
+// The 169 newer monsters wait until they have their own figures. The tests can use them: MORE=1 node tests/foes.test.mjs
+export const BESTIARY = [...FIRST, ...(globalThis.process?.env?.MORE ? MORE : [])];
 
 export const MONSTERS = {}; for (const m of BESTIARY) MONSTERS[m.name] = m;
 // special actions whose numbers the list above does not hold. (Will-o'-Wisps do not finish off the fallen, and swallowing is told as being held fast: simplified)
