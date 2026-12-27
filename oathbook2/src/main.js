@@ -13,6 +13,7 @@ import { lookOf } from './looks.js';
 import { personSheet, folkSheet } from './art/people.js';
 import { wrapSheet } from './sprites.js';
 import { MONSTERS } from './data/monsters.js';
+import { rich } from './rich/rich.js';
 
 const body = document.body; let world, field, fx, spells, sound, battle, files, night = false, turning = false, wired = false, running = false, opts = {}, stageKey = '', cast = [], loop = 0, look0 = .45;
 addIcons({ frame: '<path d="M4 8V5.500A1.500 1.500 0 0 1 5.500 4H8M16 4h2.500A1.500 1.500 0 0 1 20 5.500V8M20 16v2.500a1.500 1.500 0 0 1-1.500 1.500H16M8 20H5.500A1.500 1.500 0 0 1 4 18.500V16"/><circle cx="12" cy="12" r="2.500"/>', spin: '<path d="M3 12c0-2 4-3.500 9-3.500s9 1.500 9 3.500-4 3.500-9 3.500M15 12.800l-3 2.700 3 2.700M12 4v2"/>', menu: '<path d="M5 7h14M5 12h14M5 17h14"/>',
@@ -21,7 +22,7 @@ addIcons({ frame: '<path d="M4 8V5.500A1.500 1.500 0 0 1 5.500 4H8M16 4h2.500A1.
 function fail(e) { console.error(e); $('intro').textContent = 'The 3D map could not start on this device. Please tell Claude the message below.'; $('goText').textContent = String(e?.message || e).slice(0, 90); }
 // builds the place, or keeps it when it is the same one
 async function stage(id, flip, seen) {
-  const key = id + (flip ? '*' : ''); if (world && stageKey === key) return; const a = await assets(k => { $('goBar').style.width = k * 100 + '%'; }); files = a.cast; seen?.(); const data = mapData(mapOf(id), a.forest, flip); await new Promise(r => setTimeout(r, 0)); world?.dispose(); field = new Field(data); world = new World($('map'), field, data); if (globalThis.oathbookTest) world.quiet = true; resize(); world.build(a.pieces); fx = new Effects(world, sound); spells = new SpellFx(world, fx, sound); stageKey = key; world.view.yaw = world.view.yawTo = flip ? .45 : -.45; world.view.pitch = .26; world.view.dist = 22;
+  const key = id + (flip ? '*' : '') + (rich.on ? '+' + rich.level : ''); if (world && stageKey === key) return; const a = await assets(k => { $('goBar').style.width = k * 100 + '%'; }); files = a.cast; seen?.(); const data = mapData(mapOf(id), a.forest, flip); await new Promise(r => setTimeout(r, 0)); world?.dispose(); field = new Field(data); world = new World($('map'), field, data); if (globalThis.oathbookTest) world.quiet = true; resize(); world.build(a.pieces); fx = new Effects(world, sound); spells = new SpellFx(world, fx, sound); stageKey = key; world.view.yaw = world.view.yawTo = flip ? .45 : -.45; world.view.pitch = .26; world.view.dist = 22;
 }
 
 // ---- taps, drags and keys

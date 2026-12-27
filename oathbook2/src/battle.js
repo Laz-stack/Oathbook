@@ -2,6 +2,8 @@
 import { $, el, icon, popup, toast } from './ui.js';
 import { wait, every } from './world.js';
 import { Figure } from './figures.js';
+import { rich } from './rich/rich.js';
+import { RichFigure } from './rich/figure.js';
 import { Tricks } from './fight/tricks.js';
 import { COND, key } from './fight/core.js';
 import { SPELLS } from './data/spells.js';
@@ -44,7 +46,7 @@ export class Battle {
   // ---- figures
   fig(c) { return this.figs.get(c?.id); }
   async add(c) {
-    const look = await lookOf(c, this.files), wide = c.sz || 1, f = new Figure(this.world, look.sheet, { size: look.size, wide, ring: c.side === 'party' ? '#7fe0b0' : '#ff7a5a', offset: (this.figs.size * .37) % 1 }); f.base = look.size; f.faint = look.faint || 0; f.c = c; f.face1 = faceOf(look, c.side === 'party' ? COLOR[[...this.figs.values()].filter(x => x.c.side === 'party').length % 4] : ['#a8563f', '#6a4a8a', '#4a6a8a'][this.figs.size % 3]);
+    const look = await lookOf(c, this.files, this.tell), wide = c.sz || 1, f = new (rich.on ? RichFigure : Figure)(this.world, look.sheet, { size: look.size, wide, ring: c.side === 'party' ? '#7fe0b0' : '#ff7a5a', offset: (this.figs.size * .37) % 1 }); f.base = look.size; f.faint = look.faint || 0; f.c = c; f.face1 = faceOf(look, c.side === 'party' ? COLOR[[...this.figs.values()].filter(x => x.c.side === 'party').length % 4] : ['#a8563f', '#6a4a8a', '#4a6a8a'][this.figs.size % 3]);
     f.tag = el('div.tag', {}, el('i'), el('span.marks')); $('labels').append(f.tag); f.place(c.pos); f.gone = false; this.figs.set(c.id, f); return f;
   }
   turnTo(f) { const foe = this.engine.cs.filter(x => x.side !== f.c.side && this.engine.onMap(x)).map(x => this.fig(x)).filter(Boolean).sort((a, b) => a.at.distanceTo(f.at) - b.at.distanceTo(f.at))[0]; if (foe) f.root.rotation.y = Math.atan2(foe.at.x - f.at.x, foe.at.z - f.at.z); }

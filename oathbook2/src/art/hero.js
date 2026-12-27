@@ -27,7 +27,7 @@ export function dress(h) {   // hero -> everything the drawing needs
 
 const HAIR = '12345', SKN = 'abcd', M = 'ABCDE', S = 'FGHIJ', IR = 'mnop', LE = '6789', WD = 'qrst';
 const CLOTHES = { cloth: M, coat: M, leather: LE, gi: S, bare: SKN, plate: IR, mail: IR };
-const legsOf = P => P.leg == null ? [0, 0] : [Math.sin(P.leg), -Math.sin(P.leg)], liftOf = P => P.leg == null ? [0, 0] : [Math.max(0, Math.cos(P.leg)), Math.max(0, -Math.cos(P.leg))];
+const legsOf = P => P.leg == null ? [0, 0] : [Math.sin(P.leg) * (P.stride || 1), -Math.sin(P.leg) * (P.stride || 1)], liftOf = P => P.leg == null || P.plant ? [0, 0] : [Math.max(0, Math.cos(P.leg)), Math.max(0, -Math.cos(P.leg))];
 const mailDot = (x, y, r) => (x + (y >> 1)) % 2 === 0 && y % 2 === 0 ? r : null;
 function torsoTone(o, X, u, x, y, back) {   // colour of the chest
   const q = (x + .5 - X) / (7 * o.W), v = .64 - q * .26 - (y - 50 - u) * .012;
@@ -175,9 +175,10 @@ POSE.push({ up: 2, lean: -2, hand: [-15, -30], side: [4, -30], free: [14, -30], 
 POSE.push({ up: 0, hand: [-13, -34], side: [13, -36], free: [4, -34], shoot: -.35, pull: 0 }, { up: 0, lean: -1, hand: [-15, -37], side: [16, -38], free: [-2, -37], shoot: -.35, pull: 1 }, { up: 0, lean: 1, hand: [-15, -37], side: [16, -38], free: [9, -40], shoot: -.35, pull: 0, open: 1 });
 const VIEW = [frontView, sideView, backView];
 export const heroCell = (o, row, i) => VIEW[row](o, { ...REST, ...POSE[i] });
+export const posed = (o, row, P) => VIEW[row](o, { ...REST, ...P });
 export const heroImage = (o, row, i) => toImage(heroCell(o, row, i), o.pal);
 const TIP = [[0, 0], [0, 0], [0, 0]];
-function tipOf(o, r, i) { const P = { ...REST, ...(POSE[i] || POSE[16]) }, h = r === 1 ? [(P.side || P.hand)[0] - 1, P.hand[1]] : r ? [-P.hand[0], P.hand[1]] : P.hand, staff = o.main === 'Staff', y = r === 1 ? (P.side || P.hand)[1] : P.hand[1]; void TIP; if (!staff && i >= 10 && i < 13) return [h[0], -y - P.up + 3]; if (i > 19) return [h[0] + (r === 1 ? 8 : 0), -y]; const t = r === 1 ? P.swingS ?? P.tiltS ?? P.tilt : (r ? -1 : 1) * (P.swing ?? P.tilt), L = staff ? 35 : 18; return [h[0] + Math.sin(t) * L, -y - P.up + Math.cos(t) * L]; }
+export function tipOf(o, r, i, P0) { const P = { ...REST, ...(P0 || POSE[i] || POSE[16]) }, h = r === 1 ? [(P.side || P.hand)[0] - 1, P.hand[1]] : r ? [-P.hand[0], P.hand[1]] : P.hand, staff = o.main === 'Staff', y = r === 1 ? (P.side || P.hand)[1] : P.hand[1]; void TIP; if (!staff && i >= 10 && i < 13) return [h[0], -y - P.up + 3]; if (i > 19) return [h[0] + (r === 1 ? 8 : 0), -y]; const t = r === 1 ? P.swingS ?? P.tiltS ?? P.tilt : (r ? -1 : 1) * (P.swing ?? P.tilt), L = staff ? 35 : 18; return [h[0] + Math.sin(t) * L, -y - P.up + Math.cos(t) * L]; }
 const cache = new Map();
 export async function heroSheet(h) {   // the finished sheet; kept as long as nothing about the looks changes
   const id = JSON.stringify([h.look, h.species, h.cls, h.equip, h.pick?.line, h.pick?.size, h.art]); if (cache.has(id)) return cache.get(id); const o = dress(h), up = (o.short || 0), p = sheetOf((r, i) => heroCell(o, r, i), o.pal, [31, 23 + up], (r, i) => tipOf(o, r, i)); cache.set(id, p); if (cache.size > 26) cache.delete(cache.keys().next().value); return p;
