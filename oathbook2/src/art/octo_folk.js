@@ -9,7 +9,7 @@ man('Stone Giant', 'bald', 'stoneman', D('#94929a', '#5a5660', '#6a6470', '#ffd8
 man('Frost Giant', 'beard', 'fur', D('#8ab4d8', '#dce8f4', '#3a5a88', '#e8fbff', { pink: '#d8dce4' }), { k: 1.75, weapon: 'wp_gaxe', wk: 1.8, plus: ['gh_horns'], kind: 't' });
 man('Fire Giant', 'beard', 'steel', D('#7a4a44', '#ff7a24', '#5a2c2c', '#ffe14a'), { k: 1.75, weapon: 'wp_great', wk: 1.8, plus: ['gh_helm'], kind: 't' });
 man('Cloud Giant', 'elder', 'toga', D('#c0cce4', '#f4f6ff', '#6a7ac8', '#5a8aff'), { k: 1.85, weapon: 'wp_star', wk: 1.7, plus: ['gh_band'] });
-man('Storm Giant', 'elder', 'toga', D('#8a86b8', '#e4e8f8', '#2f5a8a', '#7ae8ff'), { k: 1.92, weapon: 'wp_great', wk: 1.7, plus: ['gh_crown'], kind: 't' });
+man('Storm Giant', 'elder', 'toga', D('#8a86b8', '#e4e8f8', '#2f5a8a', '#7ae8ff'), { k: 1.86, weapon: 'wp_great', wk: 1.7, plus: ['gh_crown'], kind: 't' });
 man('Cyclops Sentry', 'cyclops', 'fur', D('#b88a68', '#4a3028', '#7a4a34', '#ffd23c', { pink: '#9a7450' }), { k: 1.65, weapon: 'club' }); man('Cyclops Oracle', 'cyclops', 'toga', D('#a88a9c', '#d8d0dc', '#5a3a7a', '#c08aff'), { k: 1.7, weapon: 'st_crystal', wk: 1.6, plus: ['gh_band'] });
 man('Fomorian', 'fomor', 'twist', D('#a88a8c', '#5a4a48', '#7a4a34', '#8affc0'), { k: 1.75, weapon: 'club' });
 G1('Ettin', 'ogre', 'ogre', { coat: '#b08a70', five: 1, back: '#5a3428', eye: '#ffd23c' }, { weapon: 'wp_axe', wk: 1.6, k: 1.2, neck: [15, -22], head2: ['gh_ogre', -14, -7] });

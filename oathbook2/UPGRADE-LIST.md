@@ -73,11 +73,11 @@ Order was: the list, then one test battle, then the whole game.
 - **[x]** Group 1: all heroes, story people and human-shaped monsters; goblins, kobolds, gnolls and similar; wolves, bears, cats, rats, horses, boars, spiders, bats, slimes, ogres, trolls, a minotaur, the owlbear and all coloured dragons
 - **[x]** The owner's yes to group 1; it is on the page
 - **[x]** Group 2 drawn: 93 demons, devils, elementals and undead (all of these kinds)
-- **[ ]** Group 2 is on the page (the owner said yes)
-- **[ ]** Group 3: beasts (63)
-- **[ ]** Group 4: giants, fey and celestials (38)
-- **[ ]** Group 5: dragon-kin and oozes (11)
-- **[ ]** Group 6: constructs and plants (36)
+- **[x]** Group 2 is on the page (the owner said yes)
+- **[x]** Group 3 drawn: beasts (63)
+- **[x]** Group 4 drawn: giants, fey and celestials (38)
+- **[x]** Group 5 drawn: dragon-kin and oozes (11)
+- **[x]** Group 6 drawn: constructs and plants (36)
 - **[ ]** Group 7: aberrations (26)
 - **[ ]** Group 8: monstrosities (52)
 - **[ ]** Everything checked: every pose, fight pictures, speed, all tests

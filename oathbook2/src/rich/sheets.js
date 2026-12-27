@@ -2,7 +2,7 @@
 import { heroSheet } from '../art/octo_hero.js';
 import { dress, magicOf } from '../art/hero.js';
 import { hasOcto, octoSheet } from '../art/octo_beast.js';
-import '../art/octo_folk.js';
+import '../art/octo_things.js';
 import { PEOPLE, fake, folkLook } from '../art/people.js';
 import { hasBeast, beastSheet } from '../art/beasts2.js';
 import '../art/beasts3.js';
