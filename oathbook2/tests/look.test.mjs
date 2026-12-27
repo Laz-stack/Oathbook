@@ -4,7 +4,7 @@ import { MONSTERS } from '../src/data/monsters.js';
 import { hasBeast, beastSheet } from '../src/art/beasts2.js';
 import '../src/art/beasts3.js';
 import { BEASTS, drawBeast, hasOcto, movesOf, rigOf } from '../src/art/octo_beast.js';
-import '../src/art/octo_things.js';
+import '../src/art/octo_strange.js';
 import { heroRig, listOf, draw, W, FOOT } from '../src/art/octo_hero.js';
 import { piece, Pic } from '../src/art/octo.js';
 import { PEOPLE, fake } from '../src/art/people.js';

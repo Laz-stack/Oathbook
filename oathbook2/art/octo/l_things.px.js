@@ -1,5 +1,5 @@
 // ---- made things, plants, slimes: golems, clockwork people, walking trees, mushrooms, a cube of slime
-const HW = (n, f) => sprite(n, { w: 60, h: 48 }, c => f(new Proxy(c, { get: (o, k) => k === 'px' ? (x, y, l) => o.px(x + 12, y + 12, l) : o[k] }))), px = (c, l) => l.forEach(([x, y, k, w = 1]) => { for (let i = 0; i < w; i++) c.px(x + i, y, k); });
+const HW = (n, f) => sprite(n, { w: 60, h: 48 }, c => f(new Proxy(c, { get: (o, k) => k === 'px' ? (x, y, l) => o.px(x + 3, y, l) : o[k] }))), px = (c, l) => l.forEach(([x, y, k, w = 1]) => { for (let i = 0; i < w; i++) c.px(x + i, y, k); });
 const GH = (n, f) => { for (const o of [0, 1]) sprite('gh_' + n + (o ? '_o' : ''), { w: 72, h: 56 }, c => f(c, o)); }, GT = (n, f) => sprite('gt_' + n, { w: 96, h: 90 }, f);
 const P8 = ['0', '1', '2', '3', 'hit', 'up', 'flat', 'end'], OC = (n, f) => { for (const p of P8) sprite('oc_' + n + '_' + p, { w: 170, h: 110 }, c => f(c, p, p === 'hit' || p === 'up' ? 1 : 0, { 0: 0, 1: 1, 2: 2, 3: 3 }[p] ?? 0)); };
 const X = x => 60 + x, tb = (c, P, col, d, how) => tube(c, smooth(P.map(([x, y, r]) => [60 + x, 60 + y, r])), col, d, how), lb = (c, a, b, r, s, col, d, how) => limb(c, [60 + a[0], 60 + a[1]], [60 + b[0], 60 + b[1]], r, s, col, d, how), pt = (c, l) => l.forEach(([x, y, k, w = 1]) => { for (let i = 0; i < w; i++) c.px(60 + Math.round(x) + i, 60 + Math.round(y), k); });

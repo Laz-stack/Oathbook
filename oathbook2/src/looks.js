@@ -1,7 +1,7 @@
 // Which picture belongs to which creature on the map.
 import { PEOPLE } from './art/people.js';
 import { hasOcto } from './art/octo_beast.js';
-import './art/octo_things.js';
+import './art/octo_strange.js';
 import { wrapSheet, portrait } from './sprites.js';
 import { MONSTERS } from './data/monsters.js';
 import { hasBeast, beastSheet } from './art/beasts2.js';

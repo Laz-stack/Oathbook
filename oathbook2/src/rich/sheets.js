@@ -2,7 +2,7 @@
 import { heroSheet } from '../art/octo_hero.js';
 import { dress, magicOf } from '../art/hero.js';
 import { hasOcto, octoSheet } from '../art/octo_beast.js';
-import '../art/octo_things.js';
+import '../art/octo_strange.js';
 import { PEOPLE, fake, folkLook } from '../art/people.js';
 import { hasBeast, beastSheet } from '../art/beasts2.js';
 import '../art/beasts3.js';
@@ -10,7 +10,7 @@ import { MONSTERS } from '../data/monsters.js';
 import { beastPoses, AT, DOWN } from './poses.js';
 
 export const busy = { n: 0 };   // how many figures are being drawn right now
-const VERSION = 7, made = new Map(), canvasOf = (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h });
+const VERSION = 8, made = new Map(), canvasOf = (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h });
 // ---- pictures kept in this browser. If the browser does not allow it, they are simply drawn again
 let store; const box = () => store ??= new Promise(ok => { try { const q = indexedDB.open('oathbook2-pictures', 1); q.onupgradeneeded = () => q.result.createObjectStore('s'); q.onsuccess = () => ok(q.result); q.onerror = q.onblocked = () => ok(null); setTimeout(() => ok(null), 1500); } catch { ok(null); } });
 const ask = (mode, f) => box().then(d => d && new Promise(ok => { try { const q = f(d.transaction('s', mode).objectStore('s')); q.onsuccess = () => ok(q.result); q.onerror = () => ok(null); } catch { ok(null); } }));

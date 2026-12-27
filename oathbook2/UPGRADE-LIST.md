@@ -78,8 +78,8 @@ Order was: the list, then one test battle, then the whole game.
 - **[x]** Group 4 drawn: giants, fey and celestials (38)
 - **[x]** Group 5 drawn: dragon-kin and oozes (11)
 - **[x]** Group 6 drawn: constructs and plants (36)
-- **[ ]** Group 7: aberrations (26)
-- **[ ]** Group 8: monstrosities (52)
+- **[x]** Group 7 drawn: aberrations (26)
+- **[x]** Group 8 drawn: monstrosities (52)
 - **[ ]** Everything checked: every pose, fight pictures, speed, all tests
 - **[ ]** The owner saw groups 3 to 8 and said yes; then they go on the page. Until then those monsters keep the older look there
 
