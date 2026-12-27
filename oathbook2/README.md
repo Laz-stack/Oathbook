@@ -15,6 +15,7 @@ The rebuild of Oathbook with the 2024 rules and real 3D. Its own app, its own pa
 | `src/battle.js` | The battle screen: shows what the engine says, asks the player, draws marks and buttons |
 | `src/spellfx.js`, `glyphs.js` | The look of every spell, and the small pixel shapes used in it |
 | `src/practice.js`, `gallery.js` | The practice fight, and the spell gallery |
+| `src/samples.js`, `src/art/samples/` | "New figures" on the home screen: new drawings in a battle of their own, nothing is saved. The rest of the game keeps the old pictures. Made by `python3 art/octo/types/pack.py` |
 | `src/story/` | The story. `tale.js`: everything that is true (people, quests, time, treasure, shops, rests) and the checks on what the Dungeon Master proposes; no screen, no AI. `dm.js`: what the AI is told and how its answer is read. `play.js`: the screens |
 | `src/data/magic.js` | Magic items: what they do, prices, treasure |
 | `src/weather.js` | Light of the hour, rain, storm, fog, snow, wind |
@@ -65,6 +66,7 @@ node tests/figures.test.mjs             # paints every monster in the browser
 node tests/look.test.mjs               # every monster has a figure, in every pose (0/3, 1/3, 2/3: only a third)
 node tests/spells.test.mjs 0 50         # casts spells 0 to 50 of the 393 and checks their show
 node tests/play.test.mjs 412x915 7     # plays a whole fight by tapping; run for all six sizes, seeds 7 and 12
+node tests/samples.test.mjs 412x915 7      # the section New figures
 node tests/pace.test.mjs 412x915         # slow devices get a lighter picture; the fps counter
 node tests/rich.test.mjs 412x915 7       # the rich look: picture quality, camera, story pictures in every place
 ```

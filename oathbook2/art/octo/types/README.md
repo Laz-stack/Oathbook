@@ -1,6 +1,6 @@
 # Sample figures
 
-Not in the game yet. The bandit's look is approved by the owner; the goblin and the wolf wait for review.
+In the game only in the section "New figures" (`python3 pack.py` puts them there). The bandit's look is approved by the owner; the goblin was put back to its earlier drawing (blade behind him) at the owner's wish; the wolf waits for review.
 
 Rules so far:
 - Take only the LOOK from the Octopath reference: how the pixels are shaded and coloured. Never its poses, characters or pixels. Every figure gets its own pose that fits who it is.

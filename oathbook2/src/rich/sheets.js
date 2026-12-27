@@ -4,6 +4,7 @@ import { dress, magicOf } from '../art/hero.js';
 import { hasOcto, octoSheet } from '../art/octo_beast.js';
 import '../art/octo_strange.js';
 import { hasBig, bigSheet } from '../art/big.js';
+import { SAMPLES } from '../art/samples/list.js';
 import { PEOPLE, fake, folkLook } from '../art/people.js';
 import { hasBeast, beastSheet } from '../art/beasts2.js';
 import '../art/beasts3.js';
@@ -42,7 +43,10 @@ export async function monsterRich(n, tell) {
   if (hasOcto(n)) return keep('n' + n, () => octoSheet(n));
   return keep('m' + n, () => beastSheet(n, false, { frames: beastPoses(), tell }));
 }
+// a new figure that is shown in its own section only (src/samples.js): a hero or a monster with `sample`
+export const sampleOf = c => !c.beast && SAMPLES[(c.h || c.m)?.sample] ? (c.h || c.m).sample : '';
 export async function richLook(c, tell) {
+  const s = sampleOf(c); if (s) return once('s' + s, () => bigSheet(s, SAMPLES[s], `src/art/samples/${s}.webp`, 1.5));
   if (c.kind === 'hero' && !c.beast) return heroRich(c.h, tell); const m = c.beast ? MONSTERS[c.beast.name || c.beast] || c.beast : c.m, n = m.like || m.name; let r = canRich(n) ? await monsterRich(n, tell) : { ...await monsterRich(m.type === 'undead' ? 'Skeleton' : 'Doppelganger', tell), size: SIZE[m.size] || 1 }; if (m.like && MONSTERS[n] && MONSTERS[n].size !== m.size) r = { ...r, size: r.size * SIZE[m.size] / SIZE[MONSTERS[n].size] }; r.faint ??= 0; return r;
 }
 // somebody the heroes meet in a story
