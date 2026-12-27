@@ -21,6 +21,7 @@ const noise = (x, y) => { const i = Math.floor(x), j = Math.floor(y), u = sm(0, 
 // ---- shared shader pieces
 export const DAP = `uniform float uT,dapple;uniform vec2 sunT;float dap(vec3 w){vec2 p=w.xz-w.y*sunT;float n=vn(p*.42+uT*.02)*.62+vn(p*1.25-uT*.04)*.38;float r0=length(p-vec2(-.4,.6));n+=.15*smoothstep(7.,1.5,r0)-.13*smoothstep(5.,10.,r0);return mix(1.,smoothstep(.44,.60,n)*1.30+.03,dapple);}`;
 const DITHER = 'float bay(vec2 p){p=mod(floor(p),4.);float a=mod(p.x+p.y*2.,4.),b=mod(p.x*3.+p.y,4.);return (a*4.+b+.5)/16.;}';   // trees in the way dissolve pixel by pixel
+const LAYER = 'void layer(sampler2D t,vec2 u,vec2 x,vec2 y,float m,float w,inout vec4 T,inout float hx,inout float hy){const float e=1./128.;T+=w*textureGrad(t,u,x,y);hx+=w*(textureLod(t,u+vec2(e,0.),m).a-textureLod(t,u-vec2(e,0.),m).a);hy+=w*(textureLod(t,u+vec2(0.,e),m).a-textureLod(t,u-vec2(0.,e),m).a);}';
 const spots = s => { s.uniforms.uT = uT; s.uniforms.dapple = dapple; s.uniforms.sunT = sunT; s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_begin>', THREE.ShaderChunk.lights_fragment_begin.replace('getDirectionalLightInfo( directionalLight, directLight );', 'getDirectionalLightInfo( directionalLight, directLight ); directLight.color*=dap(vWP);')); };
 
 // a surface with pixel textures, laid on from the side the surface looks at
@@ -28,15 +29,17 @@ const spots = s => { s.uniforms.uT = uT; s.uniforms.dapple = dapple; s.uniforms.
 // how wet the ground is: 0 dry, 1 after a long rain. Puddles stand in the low, flat places and mirror the sky
 export const uWet = { value: 0 };
 export function pix(kind, { ppu = 44, rough = .88, bump = 1, tint = '#fff', parts = [], pick = '', own = 0, more = '', glow = '', rough2 = '', uniforms = {}, fade, vertexColors = false } = {}) {
-  const m = new THREE.MeshStandardMaterial({ color: tint, roughness: rough, vertexColors }), names = ['tA', 'tB', 'tC', 'tD'], T = [kind, ...parts], mixAll = c => T.slice(1).reduce((s, _, i) => `mix(${s},texture2D(${names[i + 1]},${c}),k${i + 1})`, `texture2D(tA,${c})`);
+  const m = new THREE.MeshStandardMaterial({ color: tint, roughness: rough, vertexColors }), names = ['tA', 'tB', 'tC', 'tD'], T = [kind, ...parts], one = n => `texture2D(${n},uvp);float hx=texture2D(${n},uvp+vec2(e,0.)).a-texture2D(${n},uvp-vec2(e,0.)).a,hy=texture2D(${n},uvp+vec2(0.,e)).a-texture2D(${n},uvp-vec2(0.,e)).a;`,
+    // several grounds in one: every dot reads only the pictures that it really shows
+    read = T.length < 2 ? 'vec4 T=' + one('tA') : `vec4 T=vec4(0.);float hx=0.,hy=0.;vec2 gx=dFdx(uvp),gy=dFdy(uvp);float mip=max(0.,.5*log2(max(1e-6,min(dot(gx,gx),dot(gy,gy))*16384.)));${T.map((_, i) => `{float w=${i ? 'k' + i : '1.'}${T.slice(i + 1).map((_, j) => `*(1.-k${i + j + 1})`).join('')};if(w>.004)layer(${names[i]},uvp,gx,gy,mip,w,T,hx,hy);}`).join('')}`;
   m.onBeforeCompile = s => {
     T.forEach((k, i) => { s.uniforms[names[i]] = { value: tex(k) }; }); Object.assign(s.uniforms, { ppu: { value: ppu / 128 }, bump: { value: bump }, uFade: fade || { value: 1 } }, uniforms); spots(s);
     s.vertexShader = 'varying vec3 vWP;\n' + (m.defines?.TREE ? 'attribute float aT;uniform sampler2D fadeT;varying float vF;\n' : '') + s.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>\n vec4 wq=vec4(transformed,1.);\n#ifdef USE_INSTANCING\n wq=instanceMatrix*wq;\n#endif\n vWP=(modelMatrix*wq).xyz;${m.defines?.TREE ? ' vF=texture2D(fadeT,vec2((aT+.5)/128.,.5)).r;' : ''}`);
-    s.fragmentShader = `varying vec3 vWP;uniform sampler2D ${T.map((_, i) => names[i]).join()};uniform float ppu,bump,uFade;${m.defines?.TREE ? 'varying float vF;' : ''}${PIXNOISE}${DAP}${DITHER}\n${m.userData.head || ''}\n` + s.fragmentShader.replace('#include <color_fragment>', `
+    s.fragmentShader = `varying vec3 vWP;uniform sampler2D ${T.map((_, i) => names[i]).join()};uniform float ppu,bump,uFade;${m.defines?.TREE ? 'varying float vF;' : ''}${PIXNOISE}${DAP}${DITHER}${T.length > 1 ? LAYER : ''}\n${m.userData.head || ''}\n` + s.fragmentShader.replace('#include <color_fragment>', `
       ${m.defines?.TREE ? 'if(bay(gl_FragCoord.xy*.5)>vF)discard;' : ''} if(bay(gl_FragCoord.xy*.5)>uFade)discard;
       vec3 gn=normalize(cross(dFdx(vWP),dFdy(vWP)));vec3 ab=abs(gn);vec2 uvp;vec3 tx,ty;if(ab.y>.62){uvp=vec2(vWP.x,-vWP.z);tx=vec3(1,0,0);ty=vec3(0,0,-1);}else if(ab.z>ab.x){uvp=vWP.xy;tx=vec3(1,0,0);ty=vec3(0,1,0);}else{uvp=vWP.zy;tx=vec3(0,0,1);ty=vec3(0,1,0);}
       uvp*=ppu;float e=1./128.,k1=0.,k2=0.,k3=0.;${pick}
-      vec4 T=${mixAll('uvp')};float hx=(${mixAll('uvp+vec2(e,0.)')}).a-(${mixAll('uvp-vec2(e,0.)')}).a,hy=(${mixAll('uvp+vec2(0.,e)')}).a-(${mixAll('uvp-vec2(0.,e)')}).a;vec3 pn=-(tx*hx+ty*hy)*bump*1.15;
+      ${read}vec3 pn=-(tx*hx+ty*hy)*bump*1.15;
       vec3 base=T.rgb;${vertexColors ? `base=mix(base,vColor.rgb*(.55+.9*dot(T.rgb,vec3(.33))/.18*.5),${own.toFixed(2)});` : ''}
       diffuseColor.rgb*=base*mix(.72,1.04,T.a)*(.80+.40*vn(floor(vWP.xz*10.)/10.*.55+vWP.y));${more}`)
       .replace('#include <normal_fragment_maps>', 'normal=normalize(normal+(viewMatrix*vec4(pn,0.)).xyz);').replace('#include <roughnessmap_fragment>', 'float roughnessFactor=roughness*mix(1.15,.85,T.a);' + rough2).replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + glow);

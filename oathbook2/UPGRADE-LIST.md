@@ -60,6 +60,9 @@ Order was: the list, then one test battle, then the whole game.
 
 ## 7. So it still runs well
 - **[x]** Picture quality setting: Beautiful, Balanced, Fast. The app picks one at first start; it can be changed
+- **[x]** The app watches the speed and lowers the sharpness a little when the device cannot keep up; it remembers this for the next fight
+- **[x]** Lighter fights with the same look: soft focus at half size, ground reads only what it shows, fewer shadow pictures, spells are prepared once
+- **[x]** Fps counter, with a switch in Settings and in the fight menu
 - **[x]** Loading screen that says what is being prepared; pictures are kept for the next time
 - **[x]** Switches for camera movement and shaking, for anyone who gets dizzy
 

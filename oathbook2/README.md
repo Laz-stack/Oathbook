@@ -22,7 +22,10 @@ The rebuild of Oathbook with the 2024 rules and real 3D. Its own app, its own pa
 | `src/looks.js` | Which picture belongs to which creature |
 | `src/art/people.js` | Enemies with a human shape, made from hero parts |
 | `src/art/forge.js`, `bodies.js`, `beasts.js`, `beasts2.js`, `beasts3.js` | All other creatures: a small 3D sculptor that paints pixel pictures, the body plans, and the bestiary |
-| `src/world.js` | Light, sky, free camera, and the photo look (blur, glow, colours) |
+| `src/world.js` | Light, sky, free camera |
+| `src/soft.js` | The photo look: soft near and far (at half size), glow, colours |
+| `src/pace.js` | Keeps it smooth: about 60 pictures a second, six steps of sharpness, remembers what this device can do (`pace` in the settings) |
+| `src/fps.js` | The small counter of pictures per second |
 | `src/air.js` | The air: dark corners, mist, sunbeams that follow the real shadows, glow around lamps, fire and spells |
 | `src/land.js`, `textures.js` | The forest: ground, water, trees, grass, lamps, and the pixel patterns on them |
 | `src/sprites.js` | Stands the drawn figures in the 3D world: front, side or back, shadow, glow, breaking up |
@@ -60,6 +63,7 @@ node tests/figures.test.mjs             # paints every monster in the browser
 node tests/look.test.mjs               # every monster has a figure
 node tests/spells.test.mjs 0 50         # casts spells 0 to 50 of the 393 and checks their show
 node tests/play.test.mjs 412x915 7     # plays a whole fight by tapping; run for all six sizes, seeds 7 and 12
+node tests/pace.test.mjs 412x915         # slow devices get a lighter picture; the fps counter
 node tests/rich.test.mjs 412x915 7       # the rich look: picture quality, camera, story pictures in every place
 ```
 

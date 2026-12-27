@@ -92,3 +92,4 @@ details.card summary{list-style:none;cursor:pointer;min-height:30px;display:flex
 /* the test battle: choose the look, the light, and what to watch */
 .cine #labels .tag{opacity:0}#labels .tag{transition:opacity .25s}
 #drop{transition:opacity .8s}#drop.gone{opacity:0}
+.fps{position:fixed;left:calc(6px + var(--safe-l,0px));top:var(--safe-t);z-index:70;pointer-events:none;font:700 11px/13px ui-monospace,monospace;color:#d9ffe6;background:#000a;border-radius:0 0 6px 6px;padding:0 6px}.fps:empty{display:none}.fps.low{color:#ffd0a0}
