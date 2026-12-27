@@ -5,7 +5,7 @@ import { CLASSES, MANEUVERS, METAMAGIC, INVOCATIONS, pactSlots, cantrips, metaCo
 import { SPELLS, spellList } from './data/spells.js';
 
 import { power, bestOf, spec, inUse, scrollsOf, title } from './data/magic.js';
-export const ABILS = Object.keys(ABIL), LOOK0 = { body: 'a', skin: 2, hair: 0, hairColor: 2, face: 0, eyes: 0, beard: 0, main: 0, second: 0 };
+export const ABILS = Object.keys(ABIL), LOOK0 = { body: 'a', skin: 2, hair: 0, hairColor: 2, face: 0, eyes: 0, beard: 0, main: 0, second: 0, cape: 0 };
 export const FIXED = [15, 14, 13, 12, 10, 8], POINTS = 27, COST = { 8: 0, 9: 1, 10: 2, 11: 3, 12: 4, 13: 5, 14: 7, 15: 9 };
 const ALLFEATS = { ...FEATS, ...BOONS }, up = (a, n) => a.slice(0, n), uniq = a => [...new Set(a)];
 export const newId = () => Date.now().toString(36) + crypto.getRandomValues(new Uint32Array(1))[0].toString(36);
@@ -201,6 +201,6 @@ function resources(h, m, pb, lv, sub, t) {
 // a complete hero in one go, for "surprise me", for teammates and for tests
 export function quickHero({ cls, species, bg, level = 1, name, rnd = Math.random } = {}) {
   const any = a => a[Math.floor(rnd() * a.length)], h = newHero(); h.cls = cls || any(Object.keys(CLASSES)); h.species = species || any(Object.keys(SPECIES)); const key = CLASSES[h.cls].key[0]; h.bg = bg || any(Object.keys(BACKGROUNDS).filter(b => BACKGROUNDS[b].ab.includes(key))); h.level = level; autofill(h, rnd); tidy(h); autofill(h, rnd); startGear(h); h.hp = sheet(h).max; h.name = name || 'Hero'; h.xp = 0;
-  const n = k => Math.floor(rnd() * k); h.look = { body: any(['a', 'b']), skin: n(8), hair: n(8), hairColor: n(10), face: n(4), eyes: n(6), beard: n(4), main: n(10), second: n(10) }; return h;
+  const n = k => Math.floor(rnd() * k); h.look = { body: any(['a', 'b', 'a', 'b', 'c', 'd']), skin: n(8), hair: n(12), hairColor: n(10), face: n(8), eyes: n(6), beard: n(4), main: n(10), second: n(10) }; return h;
 }
 export { TOOLS };

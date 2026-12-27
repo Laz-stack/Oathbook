@@ -1,6 +1,6 @@
 // Draws the big picture sheets of the richer look (137 pictures from three sides, and where every pixel looks) and keeps them for next time.
 import { CW, CH, FEET, relief, normals, toImage, turned } from '../art/kit.js';
-import { dress, posed, tipOf } from '../art/hero.js';
+import { dress, posed, tipOf, magicOf } from '../art/hero.js';
 import { PEOPLE, fake, folkLook } from '../art/people.js';
 import { hasBeast, beastSheet } from '../art/beasts2.js';
 import '../art/beasts3.js';
@@ -25,11 +25,11 @@ const pause = async t0 => { if (performance.now() - t0 > 14) { await new Promise
 // few: only the pictures that somebody in a story needs (stands, talks, lies down)
 const FEW = [...Array(12).keys()].map(i => AT.idle + i).concat([...Array(9).keys()].map(i => AT.aim + i), DOWN);
 export async function heroRich(h, tell, few = false) {
-  const id = (few ? 'f' : 'h') + JSON.stringify([h.look, h.species, h.cls, h.equip, h.pick?.line, h.pick?.size, h.art]); return keep(id, async () => {
+  const id = (few ? 'f' : 'h') + JSON.stringify([h.look, h.species, h.cls, h.equip, h.pick?.line, h.pick?.size, h.art, magicOf(h)]); return keep(id, async () => {
     const o = dress(h), up = o.short || 0, list = heroPoses(o), magic = o.main === 'Staff' || CAST.has(h.cls), skip = new Set(magic ? [] : ['raise', 'pray', 'slam'].flatMap(k => Array.from({ length: PARTS.find(q => q[0] === k)[1] }, (_, i) => AT[k] + i))), N = few ? FEW.length : COUNT, cols = few ? N : 42, rows = Math.ceil(N / cols), c = canvasOf(CW * cols, CH * rows * 3), g = c.getContext('2d'), rel = canvasOf(c.width, c.height), g2 = rel.getContext('2d'), tip = [[], [], []]; let t0 = performance.now(), face;
     for (let r = 0; r < 3; r++) { let hurt; for (let j = 0; j < N; j++) { const i = few ? FEW[j] : j, P = list[i]; if (skip.has(i)) { tip[r][i] = [0, 34]; continue; } relief.on = true; let f; if (P.fall != null) { hurt ??= posed(o, r, list[AT.hurtF + 1]); const [a, dx, dy] = FALL[P.fall]; f = turned(hurt, r === 1 ? -a : a, r === 1 ? -dx : dx, dy); } else f = posed(o, r, P); relief.on = false; const x = (j % cols) * CW, y = (r * rows + Math.floor(j / cols)) * CH; g.putImageData(toImage(f, o.pal), x, y); g2.putImageData(normals(f), x, y); tip[r][i] = P.fall != null ? [0, 20] : tipOf(o, r, i, P);
       if (!r && !i) { face = canvasOf(34, 34); face.getContext('2d').putImageData(toImage(f, o.pal, 34, 34, 31, 23 + up), 0, 0); } const t1 = await pause(t0); if (t1 !== t0) { t0 = t1; tell?.((r * N + j) / N / 3); } } }
-    return { sheet: { canvas: c, rel, face, tip, cols, rows, cell: CW, feet: CH - FEET, rich: 1, plain: !magic, ...(few ? { at: Object.fromEntries(FEW.map((i, j) => [i, j])) } : {}) }, size: 1 };
+    return { sheet: { canvas: c, rel, face, tip, cols, rows, cell: CW, feet: CH - FEET, rich: 1, plain: !magic, power: o.power || '', ...(few ? { at: Object.fromEntries(FEW.map((i, j) => [i, j])) } : {}) }, size: 1 };
   });
 }
 const CAST = new Set(['Bard', 'Cleric', 'Druid', 'Paladin', 'Ranger', 'Sorcerer', 'Warlock', 'Wizard', 'Monk']);

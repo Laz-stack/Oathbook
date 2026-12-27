@@ -25,7 +25,9 @@ const spots = s => { s.uniforms.uT = uT; s.uniforms.dapple = dapple; s.uniforms.
 
 // a surface with pixel textures, laid on from the side the surface looks at
 //   parts: other textures that may cover the first one; pick: shader code that sets k1, k2, k3 (0 or 1); own: how much of the model's own colour stays
-export function pix(kind, { ppu = 44, rough = .88, bump = 1, tint = '#fff', parts = [], pick = '', own = 0, more = '', glow = '', uniforms = {}, fade, vertexColors = false } = {}) {
+// how wet the ground is: 0 dry, 1 after a long rain. Puddles stand in the low, flat places and mirror the sky
+export const uWet = { value: 0 };
+export function pix(kind, { ppu = 44, rough = .88, bump = 1, tint = '#fff', parts = [], pick = '', own = 0, more = '', glow = '', rough2 = '', uniforms = {}, fade, vertexColors = false } = {}) {
   const m = new THREE.MeshStandardMaterial({ color: tint, roughness: rough, vertexColors }), names = ['tA', 'tB', 'tC', 'tD'], T = [kind, ...parts], mixAll = c => T.slice(1).reduce((s, _, i) => `mix(${s},texture2D(${names[i + 1]},${c}),k${i + 1})`, `texture2D(tA,${c})`);
   m.onBeforeCompile = s => {
     T.forEach((k, i) => { s.uniforms[names[i]] = { value: tex(k) }; }); Object.assign(s.uniforms, { ppu: { value: ppu / 128 }, bump: { value: bump }, uFade: fade || { value: 1 } }, uniforms); spots(s);
@@ -37,9 +39,9 @@ export function pix(kind, { ppu = 44, rough = .88, bump = 1, tint = '#fff', part
       vec4 T=${mixAll('uvp')};float hx=(${mixAll('uvp+vec2(e,0.)')}).a-(${mixAll('uvp-vec2(e,0.)')}).a,hy=(${mixAll('uvp+vec2(0.,e)')}).a-(${mixAll('uvp-vec2(0.,e)')}).a;vec3 pn=-(tx*hx+ty*hy)*bump*1.15;
       vec3 base=T.rgb;${vertexColors ? `base=mix(base,vColor.rgb*(.55+.9*dot(T.rgb,vec3(.33))/.18*.5),${own.toFixed(2)});` : ''}
       diffuseColor.rgb*=base*mix(.72,1.04,T.a)*(.80+.40*vn(floor(vWP.xz*10.)/10.*.55+vWP.y));${more}`)
-      .replace('#include <normal_fragment_maps>', 'normal=normalize(normal+(viewMatrix*vec4(pn,0.)).xyz);').replace('#include <roughnessmap_fragment>', 'float roughnessFactor=roughness*mix(1.15,.85,T.a);').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + glow);
+      .replace('#include <normal_fragment_maps>', 'normal=normalize(normal+(viewMatrix*vec4(pn,0.)).xyz);').replace('#include <roughnessmap_fragment>', 'float roughnessFactor=roughness*mix(1.15,.85,T.a);' + rough2).replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + glow);
   };
-  m.customProgramCacheKey = () => ['pix', kind, parts, pick.length, own, more.length, glow.length, !!m.defines?.TREE].join(); return m;
+  m.customProgramCacheKey = () => ['pix', kind, parts, pick.length, own, more.length, glow.length, rough2.length, !!m.defines?.TREE].join(); return m;
 }
 
 // what every kind of place is made of: ground, paths, paving, cliffs; what grows there; what lies around the board
@@ -89,13 +91,13 @@ export class Land {
     for (const y of Y) for (const x of X) { pos.push(...this.pos(x, y)); const a = this.h(x - e, y) - this.h(x + e, y), b = this.h(x, y - e) - this.h(x, y + e), l = Math.hypot(a, 2 * e, b); nor.push(a / l, 2 * e / l, b / l); }
     for (let j = 0; j < Y.length - 1; j++) for (let i = 0; i < X.length - 1; i++) { const a = j * X.length + i, b = a + 1, c = a + X.length, q = c + 1; if (Math.abs(pos[a * 3 + 1] - pos[q * 3 + 1]) < Math.abs(pos[b * 3 + 1] - pos[c * 3 + 1])) idx.push(a, c, q, a, q, b); else idx.push(a, c, b, b, c, q); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setIndex(idx);
-    const m = pix(this.T.tex[0], { ppu: this.theme === 'crypt' ? 30 : 40, parts: this.T.tex.slice(1), uniforms: { ...U, dim: { value: this.T.in ? 1 : 0 }, kindT: { value: this.kindT }, area: { value: new THREE.Vector4(w / 2 + OUT, d / 2 + OUT, w + 2 * OUT, d + 2 * OUT) } },
+    const m = pix(this.T.tex[0], { ppu: this.theme === 'crypt' ? 30 : 40, parts: this.T.tex.slice(1), rough2: this.T.in ? '' : 'roughnessFactor=mix(roughnessFactor,.10,pud);roughnessFactor*=1.-.35*uWet*(1.-k3);', uniforms: { ...U, uWet, dim: { value: this.T.in ? 1 : 0 }, kindT: { value: this.kindT }, area: { value: new THREE.Vector4(w / 2 + OUT, d / 2 + OUT, w + 2 * OUT, d + 2 * OUT) } },
       pick: 'vec2 sp=floor(vWP.xz*20.)/20.;vec2 kk=texture2D(kindT,(sp+area.xy)/area.zw).rg;float rn=(vn(sp*2.1)-.5)*.34+(vn(sp*8.)-.5)*.26;k1=step(.5,kk.r+rn);k2=step(.52,kk.g+rn*1.2);k3=step(ab.y,.74);if(k3>.5||k2>.5)uvp*=1.35;',
-      more: `vec2 g=vWP.xz+size*.5;if(dim>0.){vec2 o=max(-g,g-size);diffuseColor.rgb*=1.-smoothstep(.2,2.6,max(o.x,o.y))*.97;}float burn=0.,ember=0.;for(int i=0;i<4;i++){float a=scorch[i].w;if(a<90.){float dd=length(sp-scorch[i].xy)/scorch[i].z;float n=vn(sp*1.6+float(i)*7.)*.35+vn(sp*4.)*.2;float mm=smoothstep(1.02,.66,dd+n-.25);burn=max(burn,mm*smoothstep(0.,.25,a));ember=max(ember,mm*step(.66,vn(floor(vWP.xz*32.)/32.*5.+uT*.1))*step(.5,vn(sp*1.8+uT*.2)+.1)*smoothstep(9.,0.,a));}}diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.028,.022,.022),burn*.86);${rich.on ? MARKS : ''}`,
-      glow: `totalEmissiveRadiance+=vec3(1.5,.30,.03)*ember;${rich.on ? 'totalEmissiveRadiance+=mGlow;' : ''}
+      more: `vec2 g=vWP.xz+size*.5;if(dim>0.){vec2 o=max(-g,g-size);diffuseColor.rgb*=1.-smoothstep(.2,2.6,max(o.x,o.y))*.97;}float burn=0.,ember=0.;for(int i=0;i<4;i++){float a=scorch[i].w;if(a<90.){float dd=length(sp-scorch[i].xy)/scorch[i].z;float n=vn(sp*1.6+float(i)*7.)*.35+vn(sp*4.)*.2;float mm=smoothstep(1.02,.66,dd+n-.25);burn=max(burn,mm*smoothstep(0.,.25,a));ember=max(ember,mm*step(.66,vn(floor(vWP.xz*32.)/32.*5.+uT*.1))*step(.5,vn(sp*1.8+uT*.2)+.1)*smoothstep(9.,0.,a));}}diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.028,.022,.022),burn*.86);float pud=0.;if(uWet>.01&&dim<.5){float pn4=vn(sp*.42+4.)*.62+vn(sp*1.3)*.26+vn(sp*3.1)*.12;pud=smoothstep(.60-.10*uWet,.66-.10*uWet,pn4)*step(k3,.5)*smoothstep(.1,.6,uWet);diffuseColor.rgb*=1.-.30*uWet*(1.-k3*.6)-.34*pud;}${rich.on ? MARKS : ''}`,
+      glow: `if(pud>.01){vec3 vv=normalize(vViewPosition);float fr=pow(1.-abs(dot(normal,vv)),2.2);float rip=.82+.18*step(.62,vn(floor(vWP.xz*22.)/22.*3.+vec2(uT*.7,-uT*.4)));totalEmissiveRadiance+=fogColor*pud*(.20+.8*fr)*rip;}totalEmissiveRadiance+=vec3(1.5,.30,.03)*ember;${rich.on ? 'totalEmissiveRadiance+=mGlow;' : ''}
         if(g.x>0.&&g.y>0.&&g.x<size.x&&g.y<size.y){vec4 c=texture2D(cells,(floor(g)+.5)/size);vec2 q=floor(fract(g)*32.);vec2 ed=min(q,31.-q);float mn=min(ed.x,ed.y),mx=max(ed.x,ed.y);float ln=step(1.,mn)*step(mn,1.5);float co=ln*step(mx,8.);float a=c.a*(step(1.,mn)*.10+ln*.07+co*.42)*(1.-k3);diffuseColor.rgb=mix(diffuseColor.rgb,c.rgb,a*.7);totalEmissiveRadiance+=c.rgb*a*cellGlow;}
         if(aim.z>0.){vec2 px=floor(vWP.xz*32.)/32.;float dd=length(px-aim.xy);float r=abs(dd-aim.z);float da=step(.36,abs(fract(atan(px.y-aim.y,px.x-aim.x)*7.64+uT*.4)-.5));totalEmissiveRadiance+=aimCol*step(r,.040)*(1.5-da);}` });
-    m.userData.head = (rich.on ? MARKHEAD : '') + 'uniform sampler2D kindT,cells;uniform float dim;uniform vec4 area;uniform vec2 size;uniform vec4 aim;uniform vec3 aimCol;uniform vec4 scorch[4];uniform float cellGlow;'; const mesh = new THREE.Mesh(g, m); mesh.receiveShadow = mesh.castShadow = true; this.group.add(mesh);
+    m.userData.head = (rich.on ? MARKHEAD : '') + 'uniform float uWet;uniform sampler2D kindT,cells;uniform float dim;uniform vec4 area;uniform vec2 size;uniform vec4 aim;uniform vec3 aimCol;uniform vec4 scorch[4];uniform float cellGlow;'; const mesh = new THREE.Mesh(g, m); mesh.receiveShadow = mesh.castShadow = true; this.group.add(mesh);
   }
   // light that comes up from the lava
   hot() { const P = this.data.plan, S = [], { w, d } = this.board; P.forEach((r, y) => [...r].forEach((c, x) => { if (c === 'l' && !S.some(q => Math.hypot(q[0] - x, q[1] - y) < 4.2)) S.push([x, y]); })); for (const [x, y] of S.slice(0, 5)) this.lamp(x + .5 - w / 2, .45, y + .5 - d / 2, '#ff5a1a', .55, 2.6, .35); }

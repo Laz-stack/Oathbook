@@ -1,5 +1,8 @@
 // Everything a figure can hold. p = place of the hand, tilt = direction (0 = up, turning to the right).
-import { put, shape, limb, stroke, draw, step, ball } from './kit.js';
+import { put, shape, limb, stroke, draw as lay, step, ball } from './kit.js';
+// a magic weapon shines: everything of metal on it gets the colours of its magic
+let shine4 = false; const METAL4 = new Uint8Array(128); [...'mnopwx'].forEach((k, i) => { METAL4[k.charCodeAt(0)] = 'STUVUV'.charCodeAt(i); }); const draw = (f, fn, ...r) => lay(f, shine4 ? b => { fn(b); for (let i = 0; i < b.length; i++) if (METAL4[b[i]]) b[i] = METAL4[b[i]]; } : fn, ...r);
+export const shining = (on, fn) => { shine4 = on; try { return fn(); } finally { shine4 = false; } };
 const KIND = { Club: ['club', 12], Dagger: ['blade', 11, 1.3], Greatclub: ['club', 26, 3.2], Handaxe: ['axe', 14, .8], Javelin: ['spear', 30, .7], 'Light Hammer': ['hammer', 13, .7], Mace: ['mace', 17], Quarterstaff: ['pole', 31], Sickle: ['sickle', 12], Spear: ['spear', 34, 1], Dart: ['blade', 7, .9], 'Light Crossbow': ['crossbow', 14], 'Hand Crossbow': ['crossbow', 9], 'Heavy Crossbow': ['crossbow', 18], Shortbow: ['bow', 15], Longbow: ['bow', 21], Sling: ['club', 8], Battleaxe: ['axe', 20, 1.15], Flail: ['flail', 14], Glaive: ['glaive', 34], Greataxe: ['axe2', 26, 1.35], Greatsword: ['blade', 32, 2.5], Halberd: ['halberd', 34], Lance: ['spear', 38, 1.4], Longsword: ['blade', 25, 1.9], Maul: ['hammer', 26, 1.5], Morningstar: ['mace', 19, 1], Pike: ['spear', 40, .9], Rapier: ['blade', 24, .9], Scimitar: ['sabre', 21], Shortsword: ['blade', 17, 1.6], Trident: ['trident', 33], Warhammer: ['hammer', 19, 1], 'War Pick': ['pick', 18], Whip: ['whip', 20], Blowgun: ['pole', 14], Musket: ['gun', 24], Pistol: ['gun', 10], Staff: ['staff', 31], 'Psychic Blade': ['psy', 17] };
 export const poleLike = w => ['pole', 'staff', 'spear', 'glaive', 'halberd', 'trident'].includes(KIND[w]?.[0]);
 export const kindOf = w => KIND[w]?.[0];

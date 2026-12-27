@@ -11,6 +11,7 @@ import { lookOf } from './looks.js';
 import { wrapSheet } from './sprites.js';
 import { MONSTERS } from './data/monsters.js';
 import { rich, LEVELS, guess } from './rich/rich.js';
+import { sweep } from './shows.js';
 import { RichBattle } from './rich/moments.js';
 import { RichFigure } from './rich/figure.js';
 import { folkRich } from './rich/sheets.js';
@@ -21,7 +22,8 @@ addIcons({ frame: '<path d="M4 8V5.500A1.500 1.500 0 0 1 5.500 4H8M16 4h2.500A1.
 
 function fail(e) { console.error(e); $('intro').textContent = 'The 3D map could not start on this device. Please tell Claude the message below.'; $('goText').textContent = String(e?.message || e).slice(0, 90); }
 // builds the place, or keeps it when it is the same one
-async function stage(id, flip, seen) {
+let line4 = Promise.resolve(); const stage = (...a) => line4 = line4.catch(() => {}).then(() => stage0(...a));   // one place is built at a time
+async function stage0(id, flip, seen) {
   const key = id + (flip ? '*' : '') + '+' + rich.level; if (world && stageKey === key) { field.mend(); world.land.mend(); return; } const a = await assets(k => { $('goBar').style.width = k * 100 + '%'; }); files = a.cast; seen?.(); const data = mapData(mapOf(id), a.forest, flip); await new Promise(r => setTimeout(r, 0)); world?.dispose(); field = new Field(data); world = new World($('map'), field, data); if (globalThis.oathbookTest) world.quiet = true; resize(); world.build(a.pieces); fx = new Effects(world, sound); spells = new RichSpells(world, fx, sound); stageKey = key; world.view.yaw = world.view.yawTo = flip ? .45 : -.45; world.view.pitch = .26; world.view.dist = 22;
 }
 
@@ -40,7 +42,7 @@ function controls() {
 }
 const tap = (x, y) => { if (body.classList.contains('scene')) { const near = cast.map(f => { const s = world.screen(f.at.clone().setY(f.at.y + .7)); return { f, d: Math.hypot(s.x - x, s.y - y) }; }).sort((a, b) => a.d - b.d)[0]; if (near && near.d < 60) opts.onTap?.(near.f.who); return; } if (!body.classList.contains('loading')) battle?.tap(x, y); };
 async function leave() { if (opts.demo) { stop(); return opts.onLeave?.(); } const done = battle?.done, r = done || await popup('Leave the fight?', opts.saved === false ? 'This fight is not saved.' : 'It is saved. You can go on later from the same moment.', [['Stay', 0], ['Leave', 1, 'main']]); if (r) stop(), opts.onLeave?.(battle?.done); }
-export function stop() { running = false; sound?.weather('clear'); sound?.tuneFor('calm'); loop++; battle?.close(); battle = null; empty(); body.classList.remove('fight', 'loading', 'scene'); if (world) world.battleFig = null; }
+export function stop() { running = false; if (sound) sound.here = ''; sound?.weather('clear'); sound?.tuneFor('calm'); loop++; battle?.close(); battle = null; empty(); body.classList.remove('fight', 'loading', 'scene'); if (world) world.battleFig = null; }
 // a new picture quality: the same moment of the fight is opened again
 function again4() { const o = opts; if (!battle || battle.busy && !o.demo) return toast('It changes with the next fight'); const saved = o.demo || battle.done ? undefined : JSON.parse(JSON.stringify(battle.engine)); if (battle.done) return; stop(); openBattle({ ...o, saved, swift: true }); }
 async function menu() {
@@ -61,11 +63,11 @@ function frame(now) {
 }
 // o: { heroes, foes: [monster], map, flip, saved, night, freeTime, onSave(json), onEnd(over, engine), onLeave() }
 export async function openBattle(o) {
-  opts = o; rich.level = Save.pref('quality', '') || guess(); const { app, sound: S } = await import('./app.js'); sound = S; battle?.close(); battle = null; empty(); running = false; body.classList.remove('scene'); const m = mapOf(o.map); body.classList.add('fight', 'loading'); body.classList.toggle('demo', !!o.demo); $('screens').textContent = ''; body.dataset.screen = 'fight'; $('start').classList.remove('off'); $('intro').textContent = m.name; $('goText').textContent = 'Loading…'; $('goBar').style.width = '0';
+  const lift4 = o.demo || o.swift ? null : await sweep(); opts = o; rich.level = Save.pref('quality', '') || guess(); const { app, sound: S } = await import('./app.js'); sound = S; battle?.close(); battle = null; empty(); running = false; body.classList.remove('scene'); const m = mapOf(o.map); body.classList.add('fight', 'loading'); body.classList.toggle('demo', !!o.demo); $('screens').textContent = ''; body.dataset.screen = 'fight'; $('start').classList.remove('off'); $('intro').textContent = m.name; $('goText').textContent = 'Loading…'; $('goBar').style.width = '0';
   await new Promise(r => setTimeout(r, 0)); try {
     await stage(o.map, !!o.flip, () => { $('goText').textContent = 'Building the place…'; }); wire(); setNight(o.night ?? app.night, o.night == null); world.view.own = false; world.uGround.scorch.value.forEach(v => { v.w = 99; }); world.shake = 0; world.mood(0); battle = new RichBattle({ tell: k => { $('goBar').style.width = Math.round(k * 100) + '%'; }, world, fx, spells, sound, files, field, map: mapData(m, (await assets()).forest, !!o.flip), pref: Save.pref }, { ...o, light: lightNow(), place: m.place }); battle.told = (n, i, all) => { $('goText').textContent = `Drawing ${n} (${i} of ${all})`; $('goBar').style.width = '0'; }; await battle.start();
-  } catch (e) { return fail(e); }
-  $('start').classList.add('off'); body.classList.remove('loading'); running = true; world.plain = false; world.scale = Math.min(devicePixelRatio || 1, LEVELS[rich.level].scale); resize(); battle.frameAll(); roll4(); if (!o.demo) sound.tuneFor('battle'); o.onOpen?.(battle); battle.run();
+  } catch (e) { lift4?.(); return fail(e); }
+  lift4?.(); sound.here = `${world.land.theme} ${o.map}`; $('start').classList.add('off'); body.classList.remove('loading'); running = true; world.plain = false; world.scale = Math.min(devicePixelRatio || 1, LEVELS[rich.level].scale); resize(); battle.frameAll(); roll4(); if (!o.demo) sound.tuneFor('battle'); o.onOpen?.(battle); battle.run();
 }
 function wire() { if (wired) return; wired = true; controls(); addEventListener('resize', () => { if (running) resize(); }); new ResizeObserver(() => { if (running && !body.classList.contains('scene')) resize(); }).observe($('panel')); document.addEventListener('webglcontextlost', e => { if (e.target === $('map')) fail('The 3D picture stopped. Please reload the page.'); }, true); }
 
@@ -77,14 +79,19 @@ function names4() { for (const f of cast) { if (!f.tagEl) continue; const s = wo
 // o: { map, flip, night, heroes, people: [{ name, look, folk }], pads(), onTap(who) }. gives false when 3D does not work here
 let turn4 = 0; export async function scene(o) { rich.level = Save.pref('quality', '') || guess();
   const me = ++turn4, { sound: S } = await import('./app.js'); sound = S; try {
-    const same = body.classList.contains('scene') && stageKey === o.map + (o.flip ? '*' : ''); if (!same) { running = false; loop++; battle?.close(); battle = null; empty(); } opts = o; body.classList.remove('fight', 'loading'); body.classList.add('scene'); await stage(o.map, !!o.flip); if (me !== turn4 || !body.classList.contains('scene')) return true; wire(); setNight(!!o.night, false); sound.tuneFor(o.music || 'calm');
+    const same = body.classList.contains('scene') && stageKey === o.map + (o.flip ? '*' : ''); if (!same) { running = false; loop++; battle?.close(); battle = null; empty(); } opts = o; body.classList.remove('fight', 'loading'); body.classList.add('scene'); await stage(o.map, !!o.flip); if (me !== turn4 || !body.classList.contains('scene')) return true; wire(); setNight(!!o.night, false); sound.here = `${world.land.theme} ${o.map}`; sound.tuneFor(o.music || 'calm');
     const want = [...o.heroes.map(h => ({ id: h.id, h, down: h.hp <= 0 || h.dead })), ...(o.people || []).map(p => ({ id: 'p:' + p.name, p }))], keep = new Map(cast.map(f => [f.key, f])); const data = mapData(mapOf(o.map), (await assets()).forest, !!o.flip), H0 = data.heroes, F0 = data.foes, dx = Math.sign(F0[0] - H0[0]), dy = Math.sign(F0[1] - H0[1]), used = [], free = (x, y) => x >= 0 && y >= 0 && x < field.w && y < field.d && field.free(x, y) && !used.some(q => Math.max(Math.abs(q.x - x), Math.abs(q.y - y)) < 1), spot = (x, y) => { let best = null; for (let r = 0; r < 6 && !best; r++) for (let a = -r; a <= r; a++) for (let b = -r; b <= r; b++) if (Math.max(Math.abs(a), Math.abs(b)) === r && free(x + a, y + b) && Math.abs(field.height(x + a + .5, y + b + .5) - field.height(H0[0] + .5, H0[1] + .5)) < 1.1 && (!best || Math.hypot(a, b) < best.d)) best = { x: x + a, y: y + b, d: Math.hypot(a, b) }; best ||= { x: H0[0], y: H0[1] }; used.push(best); return best; };
     // the place is there at once; whoever still has to be drawn walks into the picture a moment later
     look0 = o.flip ? .45 : -.45; if (!same) { world.scale = Math.min(devicePixelRatio || 1, LEVELS[rich.level].scale); world.plain = false; world.preset(true); world.view.own = false; world.view.yaw = world.view.yawTo = look0; world.view.pitch = world.view.pitchTo; world.uGround.scorch.value.forEach(v => { v.w = 99; }); world.mood(0); resize(); world.lookAt([0, 4].map(k => world.point(H0[0] + dx * k + .5, H0[1] + dy * k + .5)), 1.2); world.view.at.copy(world.view.to); world.view.dist = world.view.distTo * 1.25; roll4(); }
     const next = []; let i = 0, j = 0; const row = n => [0, 1, -1, 2, -2][n % 5]; for (const w of want) { const at = w.h ? spot(H0[0] + dx - dy * row(i), H0[1] + dy + dx * row(i++)) : spot(H0[0] + dx * 4 - dy * row(j), H0[1] + dy * 4 + dx * row(j++)); const key4 = w.id + JSON.stringify(w.h ? [w.h.look, w.h.equip, w.h.species, w.h.cls] : [w.p.look, w.p.folk]); let f = keep.get(key4); if (!f) { let l; if (w.h) l = await lookOf({ kind: 'hero', h: w.h }, files); else { const sh = await folkRich(w.p); if (sh) wrapSheet(sh.sheet); l = sh || await lookOf({ kind: 'monster', m: MONSTERS[w.p.look] || MONSTERS.Commoner }, files); } if (me !== turn4) return true; f = new RichFigure(world, l.sheet, { size: l.size, wide: 1, ring: w.h ? '#7fe0b0' : '#ffd982', offset: next.length * .37 % 1 }); f.key = key4; f.faint = l.faint || 0; f.ring.visible = false; f.who = w.h ? w.h.id : w.p.name; if (w.p) { f.tagEl = el('div.name4', {}, w.p.name); f.tagEl.style.transform = 'translate(-999px,0)'; $('labels').append(f.tagEl); } f.root.rotation.y = Math.atan2(w.h ? dx : -dx, w.h ? dy : -dy); cast.push(f); } keep.delete(key4); f.place(at); if (w.down) f.play('down'); else if (f.now?.loop && f.isDown) f.play('idle'); f.isDown = w.down; f.side4 = !!w.h; next.push(f); }
     for (const f of keep.values()) { f.tagEl?.remove(); f.remove(); } cast = next; const mid = s => { const L = cast.filter(f => f.side4 === s); if (!L.length) return null; const v = L[0].at.clone().multiplyScalar(0); L.forEach(f => v.add(f.at)); return v.divideScalar(L.length); }, A = mid(true), B = mid(false) || A.clone().add({ x: dx * 4, y: 0, z: dy * 4 }); for (const f of cast) { const to = f.side4 ? B : A; f.root.rotation.y = Math.atan2(to.x - f.at.x, to.z - f.at.z); }
+    if (o.camp) camp4();
     resize(); if (!running) roll4(); return true;
   } catch (e) { console.error(e); body.classList.remove('scene'); return false; }
 }
+// the home screen: the heroes stand around the campfire, behind it as seen from the camera
+function camp4() {
+  const t = field.data.things.find(t => t[0] === 'campfire'), F = world.point(t[1], t[2]), n = cast.length, B = world.board, yaw = look0; cast.forEach((f, i) => { const a = yaw + Math.PI + (n > 1 ? (i / (n - 1) - .5) * 2.5 : .5), r = 1.35 + (i % 2) * .12, x = F.x + Math.sin(a) * r, z = F.z + Math.cos(a) * r; f.at.set(x, B.height(x + B.w / 2, z + B.d / 2), z); f.root.rotation.y = Math.atan2(F.x - x, F.z - z); f.step?.(0); });
+  const v = world.view; v.pitch = v.pitchTo = .30; world.lookAt(cast.map(f => f.at.clone()).concat(F), .9); v.dist = v.distTo * 1.18; }
 export const nod = name => { const f = cast.find(f => f.who === name); if (f && f.now?.loop) f.play('throw'); };
 Object.assign(globalThis, { oathbook: { get battle() { return battle; }, get engine() { return battle?.engine; }, get world() { return world; }, get busy() { return battle?.busy; }, get spells() { return spells; }, get fx() { return fx; }, tap, setNight, clock, menu } });

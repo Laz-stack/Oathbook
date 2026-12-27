@@ -24,7 +24,7 @@ export class Sound {
   dice() { const t = this.t; for (let i = 0; i < 5; i++) this.noise(t + i * .05 + Math.random() * .02, .03, { type: 'bandpass', from: 2600 + Math.random() * 1500, to: 1800, q: 5, vol: .3 }); }
   background() {
     const c = this.ctx, s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = this.noiseBuf; s.loop = true; f.type = 'bandpass'; f.frequency.value = 480; f.Q.value = .4; g.gain.value = .018; s.connect(f).connect(g).connect(this.out); s.start();
-    this.timer = setInterval(() => { if (!this.on || document.hidden || c.state !== 'running') return; const t = this.t; if (Math.random() < .55) this.noise(t + Math.random() * .4, .04, { type: 'bandpass', from: 1500 + Math.random() * 2500, to: 900, q: 2, vol: .05 });
+    this.timer = setInterval(() => { if (!this.on || document.hidden || c.state !== 'running') return; const t = this.t; if (Math.random() < .55) this.noise(t + Math.random() * .4, .04, { type: 'bandpass', from: 1500 + Math.random() * 2500, to: 900, q: 2, vol: this.quiet?.() ? .012 : .05 }); if (this.place4?.(t)) return;
       if (this.night) { if (Math.random() < .3) for (let i = 0; i < 3; i++) this.tone(t + i * .07, 4300 + Math.random() * 60, .05, { vol: .010 }); if (Math.random() < .012) { this.tone(t, 392, .5, { to: 370, vol: .035, attack: .08, echo: true }); this.tone(t + .7, 392, .9, { to: 350, vol: .035, attack: .08, echo: true }); } } else if (Math.random() < .10) { const f0 = 2200 + Math.random() * 1500; for (let i = 0; i < 3; i++) this.tone(t + i * .13, f0 * (1 + .12 * (i % 2)), .10, { to: f0 * 1.25, vol: .018, echo: true }); } }, 420);
   }
   // the music follows the story: calm, town, danger, battle. Slow changes, a new variation every time
