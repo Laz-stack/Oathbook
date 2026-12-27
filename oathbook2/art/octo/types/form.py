@@ -73,12 +73,16 @@ class Form:
     def grid(s, x, y, key, t):  # final pixels by hand: key = letter -> (material, shade); '.' keeps, '_' clears
         for j, l in enumerate(t.strip('\n').split('\n')):
             for i, c in enumerate(l):
+                if c != '.' and key.get(c, 0) is None: continue   # None = leave it to the dark line
                 if c != '.': s.px.append((x + i, y + j, *(('_', 0) if c == '_' else key[c])))
-    def image(s, gain=1., gamma=1.7, crisp=.6):  # gamma: most of the figure stays dark, light is rare. crisp: every pixel differs a little more from its neighbours
+    def image(s, gain=1., gamma=1.7, crisp=.6, line=None):  # gamma: most of the figure stays dark, light is rare. crisp: every pixel differs a little more from its neighbours
         R = lambda a: a.reshape(s.h, S, s.w, S).transpose(0, 2, 1, 3).reshape(s.h, s.w, S * S); M, V = R(s.m), R(s.v); n = len(s.names); o = Image.new('RGBA', (s.w, s.h))
         cnt = np.stack([(M == i).sum(2) for i in range(n + 1)], 2); on = cnt[:, :, 0] < S * S * .5; best = cnt[:, :, 1:].argmax(2) + 1; hit = M == best[:, :, None]
         v = np.where(on, (V * hit).sum(2) / np.maximum(hit.sum(2), 1), 0); f = np.pad(on.astype(float), 1); p = np.pad(v, 1) * f; N = sum(np.roll(p, d, (0, 1)) for d in ((0, 1), (0, -1), (1, 0), (-1, 0))); C = sum(np.roll(f, d, (0, 1)) for d in ((0, 1), (0, -1), (1, 0), (-1, 0)))
         v = v + crisp * (v - np.where(C > 0, N / np.maximum(C, 1), p)[1:-1, 1:-1]); v = np.clip(v * gain, 0, 1) ** gamma
         for y, x in zip(*np.nonzero(on)): r = s.r[s.names[best[y, x] - 1]]; o.putpixel((int(x), int(y)), r[int(min(v[y, x] * len(r), len(r) - 1))] + (255,))
         for x, y, m, i in s.px: o.putpixel((x, y), (0, 0, 0, 0) if m == '_' else s.r[m][i] + (255,))
+        if line:   # one dark line all around, one pixel, the same for every figure
+            a = np.pad(np.array(o)[:, :, 3] > 0, 1); e = (np.roll(a, 1, 0) | np.roll(a, -1, 0) | np.roll(a, 1, 1) | np.roll(a, -1, 1)) & ~a
+            for y, x in zip(*np.nonzero(e[1:-1, 1:-1])): o.putpixel((int(x), int(y)), tuple(int(line[i:i + 2], 16) for i in (0, 2, 4)) + (255,))
         return o

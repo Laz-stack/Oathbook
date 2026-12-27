@@ -1,8 +1,9 @@
 # A sample for the ground rules of each type of figure. Our own drawing: no pixel is taken from another game. draw() gives the picture.
 # Stalking, about to leap: high shoulders, low head, deep chest, tucked belly; strong thigh, then a thin lower leg with a clear heel joint.
 from form import Form
-def draw(raw=False):
-    A = Form(76, 54, dict(dk='0d0d0f 161618 202023 2c2c30 3b3b3f 4f4d4d', lt='171618 2a2828 423e3c 625b53 877c6e b0a48f d8cdb6', mouth='1a080c 3c1119 6d2029 a8423f', nose='08080a 2a2a2e 5b5b60', eye='7a4310 f0b02e', tooth='b9ae94 f8f3e4'), 8, 6)
+from family import BOX, LINE
+def draw():
+    A = Form(66, 48, dict(BOX, mouth='1f0c0f 3d1418 621f20 8a2f28', nose='101013 25252a 625e5e', eye='7f5c28 e0c27a', tooth='b5a88f efe6d0'), 6, 5, .8)
     # far legs: nearly black, one drives forward, one stands under the belly
     A.tone(.5, .06)
     A.limb('20,22,5.4 26,28,4.2 25,31.6,2.9 22,35.8,2.1 23.6,40.6,1.7 25.4,43.4,1.8 28,44.4,1.3', 'dk')
@@ -37,18 +38,18 @@ def draw(raw=False):
     A.limb('54.4,27,2.4 58,29.6,1.8 61.6,31.6,1.2', 'lt', .2); A.zig('57,24 65,25.8 62.4,31 58,29', 'mouth', 1, .1)
     A.limb('57,21.4,3.4 61,23.2,2.7 65,25,1.9', 'lt', .5); A.zig('54.6,18.6 52.6,11.6 58,16.6', 'dk', 1.2, .3)
     A.tint('dk', '48,13 58,14.6 63,19.6 67.4,23.4 62,22.2 57.6,20.4 53.4,20.4 50.4,23 47,21'); A.tufts('52.8,24,150,5,2.6 53.4,26,140,5,2.4 54.6,28.4,150,4.6,2', 'lt', .02)
-    if not raw: head(A)
-    return A.image(.92)
+    head(A)
+    return A.image(.88, line=LINE)
 def head(A):  # by hand, pixel by pixel
     K = dict(zip('kKdDe', [('dk', i) for i in range(5)])); K.update(zip('abcfghi', [('lt', i) for i in range(7)])); K.update(zip('mrRP', [('mouth', i) for i in range(4)])); K.update(n=('nose', 0), N=('nose', 2), y=('eye', 1), o=('eye', 0), t=('tooth', 0), T=('tooth', 1))
-    A.grid(58, 22, K, '''
+    A.grid(45, 15, K, '''
 ........kk........
 ........kd........
 ........dDk.......
 ..KKdDDDekk_______
 .KKddkkkDDekkk____
-.KdcfkykkcDDekkkk_
-Kdbcfhgkcgcdddeekk
+.KdcfkyykcDDekkkk_
+Kdbcfgkkcgcdddeekk
 KcdfghgcgghgfddkNn
 .dcfghfcfkghhhgfnn
 .bfcghgfkfkfgggfk_
