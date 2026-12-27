@@ -13,7 +13,7 @@ Owner's choices: heroes are drawn from parts (body, hair, outfit, weapon); every
 - [x] **G. Finishing touches:** story button on the home screen, music that follows the story (calm, town, danger, battle, victory), rain, storm, fog, snow, wind, light of the hour. *Weather is for the eyes and the story; it does not change fight rules yet*
 - [x] **H. Levels 6 to 10:** class powers with buttons and automatic ones, spells of level 4 and 5, stronger enemies per place, level up by tapping
 - [x] **I. Levels 11 to 20:** spells of level 6 to 9, Mystic Arcanum, epic boons, the level 20 powers, costly healing and raising the dead in the story, the Dungeon Master is told how big the story should be. *Simplified or not yet: see README, "What is simplified"; each such power says so on its card*
-- [ ] **J. Remaining monsters** (about 500 in total)
+- [x] **J. Remaining monsters:** 169 more, 499 in all, each with its own figure and tested in real fights
 
 ## Notes for whoever continues
 

@@ -18,7 +18,7 @@ The rebuild of Oathbook with the 2024 rules and real 3D. Its own app, its own pa
 | `src/story/` | The story. `tale.js`: everything that is true (people, quests, time, treasure, shops, rests) and the checks on what the Dungeon Master proposes; no screen, no AI. `dm.js`: what the AI is told and how its answer is read. `play.js`: the screens |
 | `src/data/magic.js` | Magic items: what they do, prices, treasure |
 | `src/weather.js` | Light of the hour, rain, storm, fog, snow, wind |
-| `src/maps.js`, `props.js`, `assets.js` | The nine places, the things standing in them, loading |
+| `src/maps.js`, `props.js`, `assets.js` | 37 places of 17 kinds (`maps_b.js`, `props_b.js`: the newer ones), the things standing in them, loading |
 | `src/looks.js` | Which picture belongs to which creature |
 | `src/art/people.js` | Enemies with a human shape, made from hero parts |
 | `src/art/forge.js`, `bodies.js`, `beasts.js`, `beasts2.js`, `beasts3.js` | All other creatures: a small 3D sculptor that paints pixel pictures, the body plans, and the bestiary |
@@ -27,7 +27,10 @@ The rebuild of Oathbook with the 2024 rules and real 3D. Its own app, its own pa
 | `src/land.js`, `textures.js` | The forest: ground, water, trees, grass, lamps, and the pixel patterns on them |
 | `src/sprites.js` | Stands the drawn figures in the 3D world: front, side or back, shadow, glow, breaking up |
 | `src/figures.js`, `effects.js`, `sound.js` | Figures and movements, spell effects, sound and music |
-| `src/rich/` | The rich look of every fight and story picture: `battle.js` (camera, slow motion, blows), `show.js` (hits and spells), `figure.js`, `poses.js`, `sheets.js` (115 pictures for each figure from three sides, kept in the browser), `nature.js` (animals, leaves, smoke), `wind.js`, `water.js`, `scenery.js`, `places.js` (extra things around each place), `kin.js` and `spells.js` (the show of every spell), `bits.js` (particles), `sounds.js`, `rich.js` (picture quality) |
+| `src/rich/` | The rich look of every fight and story picture: `battle.js` (camera, slow motion, blows), `show.js` (hits and spells), `figure.js`, `poses.js`, `sheets.js` (137 pictures for each figure from three sides, kept in the browser), `nature.js` (animals, leaves, smoke), `wind.js`, `water.js`, `scenery.js`, `places.js` (extra things around each place), `kin.js` and `spells.js` (the show of every spell), `bits.js` (particles), `sounds.js`, `rich.js` (picture quality) |
+| `src/rich/moments.js` | Boss entrance and fury at half health, how each kind of monster ends, things that burst, wounded and frightened bodies, motes on magic weapons |
+| `src/rich/lava.js`, `water.js`, `wind.js`, `scenery.js` | Lava, water, wind, and what is seen around the board |
+| `src/shows.js` | Level up, treasure, and the bars that sweep from story to fight |
 | `src/app.js`, `ui.js`, `page/app.css` | Home screen, list of heroes, settings; small helpers for all screens |
 | `src/hero.js` | The hero brain: which choices there are (`needs`), and every number (`sheet`). No graphics |
 | `src/data/` | Facts in our own words: species, backgrounds, feats, gear, classes, spells |
@@ -86,6 +89,8 @@ Class powers of level 6 to 20 are in `src/fight/powers.js`, big spells in `src/d
 - Narrative (told by the Dungeon Master): Illusory Reality, the disguises of Infiltration Expertise.
 - Simplified: Aspect of the Wilds is chosen once; Cosmic Omen's Woe lowers hits, not saves; Improved Duplicity does not heal at its end; the Beast Master's companion chooses its own moves; Wild Magic has ten surges of our own.
 - Not on a card: most powers that come back once per rest cannot be brought back early by paying a spell slot; Revivify outside a fight has no one-minute limit.
+- Nobody can be pushed into lava or over the edge of a sky island or ship: those squares count as walls
+- Barrels, crates, tables, carts, hay and the like burst when a blast of fire, force, thunder, lightning, acid or heavy blows covers their square; the square is free afterwards. They have no hit points of their own and cannot be attacked one by one
 
 ## Credits
 
