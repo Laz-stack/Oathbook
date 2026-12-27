@@ -15,7 +15,7 @@ const colours = o => { const a = rgb(o.a), out = {}; row('A', o.a, out); row('B'
 function kit(o) {
   const want = {}, base = colours(o), K = { want, base, F: [], B: [], rest: {}, put(L, pic, x, y, j, q = {}) { const n = [pic, q.f ? 1 : 0, q.dim ? 1 : 0, q.as ? JSON.stringify(q.as) : ''].join('|'); if (!want[n]) { let col = q.as ? colours({ ...o, ...q.as }) : base; if (q.dim) col = Object.fromEntries(Object.entries(col).map(([k, c]) => [k, mix(c, [34, 26, 58], .36)])); want[n] = { pic, flip: q.f, col }; } L.push([n, x, y, j, q.hold ?? '', q.pin, q.s || 1, q.no]); }, both(...a) { K.put(K.F, ...a); K.put(K.B, ...a); } }; return K;
 }
-const done = (K, o, r) => ({ want: K.want, rig: { front: K.F, back: K.B, ...r, tall: TALL[o.name], move: P => { const M = r.move(P), X = extra(P, o), all = { ...X, ...M }; for (const [j, d] of Object.entries(K.rest)) all[j] = { ...all[j], r: (all[j]?.r || 0) + d }; return all; } } });
+const done = (K, o, r) => ({ want: K.want, rig: { front: K.F, back: K.B, ...r, tall: TALL[o.name], move: P => { const M = r.move(P), X = extra(P, o), all = { ...X, ...M }; for (const [j, d] of Object.entries(K.rest)) all[j] = { ...all[j], r: (all[j]?.r || 0) + d }; if (all.tool) all.tool = { ...all.tool, r: (all.tool.r || 0) + P.fall * 106 + (o.wp ? Math.max(0, P.cast) * 72 : 0) }; return all; } } });
 // joints that every kind of body can have: lower arms, wings, tentacles, small ones of a swarm
 const wave = (P, i) => (P.walk == null ? P.breath * Math.cos(i * 1.7) + 2 * (P.look || 0) * Math.sin(i * 1.7) : 1.5 * Math.sin(P.walk * Math.PI * 2 + i * 1.7));
 const extra = (P, o) => { const hit = Math.max(0, P.reach), back = Math.max(0, -P.reach), up = P.cast, B = biped(o)(P), f = o.flap ?? 15, out = {
