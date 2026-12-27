@@ -1,0 +1,94 @@
+// Heroes and the people of a story in the small-figure look: which pieces a hero wears (dress() in hero.js), in the colours the player chose, in every pose of octo_moves.js.
+import { Pic, paint, tones, turned, turn, piece, has, rgb, mix, hexOf } from './octo.js';
+import { P as POSES, LEGS } from './octo_moves.js';
+import { dress, magicOf } from './hero.js';
+import { AT, PARTS } from '../rich/poses.js';
+const ARMS = { Club: 'club', Dagger: 'dagger', Greatclub: 'club', Handaxe: 'hatchet', Javelin: 'spear', 'Light Hammer': 'mallet', Mace: 'mace', Quarterstaff: 'pole', Sickle: 'sickle', Spear: 'spear', Dart: 'dagger', 'Light Crossbow': 'xbow', Shortbow: 'bow', Sling: 'sling', Battleaxe: 'axe', Flail: 'flail', Glaive: 'glaive', Greataxe: 'gaxe', Greatsword: 'great', Halberd: 'halberd', Lance: 'lance', Longsword: 'sword', Maul: 'maul', Morningstar: 'star', Pike: 'pike', Rapier: 'rapier', Scimitar: 'scimitar', Shortsword: 'short', Trident: 'trident', Warhammer: 'hammer', 'War Pick': 'pick', Whip: 'whip', Blowgun: 'gun', 'Hand Crossbow': 'pistol', 'Heavy Crossbow': 'xbow', Longbow: 'longbow', Musket: 'gun', Pistol: 'pistol' };
+const TWO = new Set(['gaxe', 'great', 'maul']), LONG = new Set(['glaive', 'halberd', 'pike', 'pole', 'lance']), POINT = new Set(['dagger', 'rapier', 'spear', 'lance', 'pike', 'trident', 'short']), BOWS = new Set(['bow', 'longbow']), GUNS = new Set(['xbow', 'gun', 'pistol']), TIP = { dagger: 11, short: 19, sickle: 13, hatchet: 13, axe: 19, mace: 20, star: 20, mallet: 13, club: 13, hammer: 20, pick: 20, flail: 14, whip: 16, scimitar: 23, bow: 0, great: 38, sword: 29 };
+const armOf = (o, n) => !n ? null : n === 'Staff' ? 'st_' + (o.staffTop || 'crystal') : 'wp_' + (ARMS[n] || 'sword');
+// hair: [behind the head and back, ..., |, over the head]
+const HAIR = [[[], 'h_short'], [['hb_long'], 'h_long'], [['hb_tail'], 'h_tied'], [['hb_bun'], 'h_tied'], [[], 'h_mohawk'], [[], 'h_curls'], [['hb_braids'], 'h_braids'], [[], 'h_bald'], [['hb_twin', 'hb_twin2'], 'h_twin'], [[], 'h_swept'], [['hb_topknot'], 'h_tied'], [[], 'h_side']], FACE = [null, 'stern', 'scar', 'paint', 'freckles', 'patch', 'tattoo', 'smile'];
+// cloaks take the partner colour of the clothes, so that a hero is easy to see
+const PARTNER = ['#c23040', '#c23040', '#d0772c', '#9a5a2a', '#7a3a5a', '#7a2c3c', '#2f5f8a', '#3a4a78', '#4a3f86', '#a8303c'];
+const TALL = { Dwarf: 4, Halfling: 6, Gnome: 7, Goliath: -4, Orc: -2, Dragonborn: -2, Elf: -1 }, WIDE = { Dwarf: 2, Goliath: 2, Orc: 1, Dragonborn: 1 };
+export function heroRig(h) {
+  const o = dress(h), c = o.raw, X = h.art?.o || {}, cloth = c.main, folk = h.folk ? { a: 'b', b: 'a' }[o.body] || o.body : o.body, strong = folk === 'b' || folk === 'd'; let short = (TALL[h.species] || 0) + (h.pick?.size?.[0] === 'Small' && !['Halfling', 'Gnome'].includes(h.species) ? 5 : 0) + (X.short || 0), wide = Math.max(-1, Math.min(4, (WIDE[h.species] || 0) + ({ c: -1, a: 0, b: 1, d: 2 }[folk] || 0) + (X.W ? Math.round((X.W - 1) * 14) : 0)));
+  const plate = o.top === 'plate', mail = o.top === 'mail', robe = o.robe, steel = Array.isArray(c.metal) ? c.metal.length > 4 ? [0, 2, 4, 5].map(i => c.metal[i]) : c.metal : null, cape = X.capeColor || (o.cape === 'leaf' ? hexOf(mix(rgb(cloth), rgb('#3f8a3a'), .55)) : h.cls === 'Rogue' || o.hood === 'up' ? hexOf(mix(rgb(cloth), rgb('#2a2038'), .25)) : h.look?.second ? c.second : PARTNER[(h.look?.main || 0) % 10]);
+  const skin = tones(c.skin, { soft: 1, light: .62 }), glow = o.power || (c.gem ? hexOf(c.gem[1]) : '#4fd0f4'), g = rgb(glow), eye = c.eye, main = tones(cloth), second = tones(c.second, { soft: 1 }), leather = tones(c.extra || '#9a6034');
+  const base = { abcd: skin, D: [mix(skin[3], [255, 255, 235], .5)], 1234: tones(o.hair === 7 ? '#4a3428' : c.hair, { light: .42 }), 5678: main, sSuU: second, '9rRo': tones(cape), pqtT: leather, xyzW: steel || ['#2f3553', '#65749c', '#a9bdd8', '#f3faff'], jJlL: tones(hexOf(mix(rgb(c.second), rgb('#6a4c50'), .62)), { light: .3 }), Ee: [mix(eye[0], [20, 18, 44], .75), mix(eye[1], [255, 255, 255], .05)], vVi: [g.map(v => v * .45), g, mix(g, [255, 255, 255], .75)] };
+  const col = paint(base), as = q => paint({ ...base, ...q }), lit = p => p ? as({ xyzW: [mix(rgb(p), [30, 20, 60], .7), mix(rgb(p), [90, 100, 150], .45), mix(rgb(p), [200, 215, 240], .4), mix(rgb(p), [255, 255, 255], .8)] }) : as({ xyzW: ['#2f3553', '#65749c', '#a9bdd8', '#f3faff'], pqtT: ['#371d1e', '#6e3b25', '#ab6a3a', '#e2aa6b'] });
+  const mainW = armOf(o, o.main), offW = armOf(o, o.off), bow = armOf(o, o.bow), kindW = mainW?.slice(3), two = !o.shield && !offW && TWO.has(kindW), long = LONG.has(kindW) || mainW?.startsWith('st_');
+  const chest = robe === 'long' ? 'robe' : robe === 'torn' ? 'torn' : robe === 'open' ? 'robeopen' : X.bones && bare(o) ? 'ribs' : ({ cloth: 'cloth', leather: 'leather', mail: 'mail', plate: 'plate', coat: 'coat', gi: 'gi', bare: 'bare' }[o.top] || 'cloth');
+  const sleeve = X.bones ? 'bone' : plate ? 'plate' : mail ? 'mail' : robe === 'torn' ? 'torn' : robe ? 'robe' : o.top === 'coat' ? 'coat' : o.top === 'gi' ? 'gi' : bare(o) ? X.thin ? 'skin' : 'bare' : o.shoulder === 'plate' ? 'armor' : 'cloth';
+  const legs = X.bones ? 'bone' : X.barefoot ? 'skin' : plate || h.cls === 'Fighter' || h.cls === 'Paladin' ? 'metal' : o.legs === 'kilt' ? 'fur' : o.legs === 'wide' ? 'wide' : 'boot';
+  const hand = X.bones ? 'ha_bone' : X.claws ? 'ha_claw' : plate || sleeve === 'armor' ? 'ha_metal' : 'ha_skin', skirt = robe === 'long' ? 'sk_' : robe === 'torn' ? 'sr_' : robe === 'open' ? 'sk_' : null;
+  return { headC: as({ vVi: [eye[0], eye[1], [255, 255, 255]] }), h, o, X, short, wide, col, as, plate, mail, chest, sleeve, legs, hand, skirt, strong, mainW, offW, bow, two, long, mainC: lit(o.lit?.[o.main]), offC: lit(o.lit?.[o.off]), bowC: lit(o.lit?.[o.bow]), kind: !mainW ? 'f' : POINT.has(kindW) ? 'q' : two || LONG.has(kindW) && !o.shield ? 't' : 'x', kindW };
+}
+const bare = o => o.top === 'bare';
+const SKIRT = { sr_: { 0: 'sr_0', 1: 'sr_0', w0: 'sr_w', w1: 'sr_0', l: 'sr_l', k: 'sr_0' }, sk_: { 0: 'sk_0', 1: 'sk_1', w0: 'sk_w0', w1: 'sk_w1', l: 'sk_l', k: 'sk_k' } };
+// one pose of one hero. 0,0 is the ground between the feet
+export const W = 150, FOOT = 10;
+export function draw(R, name) {
+  if (name === 'y1' || name === 'y2') { const end = name === 'y2', f = turn(draw(R, end ? 'yl' : 'y0', true).piece(), end ? 270 : 315), G = new Pic(W, W, W >> 1, W - FOOT); f.x = -(f.w >> 1) - 4; f.y = -f.h + (end ? 1 : 0); G.put(f, 0, 0, {}); if (end && R.mainW) G.put(turned(R.mainW, 87), -2, -1, R.mainC, { edge: .5, below: 2 }); G.outline(); return G; }
+  const { o, col, short, wide } = R, p = { ...POSES[name] }, bowed = p.bow && R.bow, G = new Pic(W, W, (W >> 1) - 21, W - FOOT - 49), rest = 'iwe'.includes(name[0]) || name[0] === 'r';
+  if (rest || name === 'd0' || name === 'c0') { if (R.two) Object.assign(p, { M: POSES.J0.M, w: POSES.J0.w, N: POSES.J0.N, t: 1 }); else if (!R.mainW) p.M = POSES.J1.M; else if (R.long && name[0] !== 'e') p.w = name[0] === 'r' ? 40 : 8; }
+  const kneel = p.l === 'kn', low = kneel ? 0 : Math.min(short, 7), y = (p.y || 0) + low - (kneel && short > 0 ? 0 : 0), x = p.x || 0, n = (p.n || 0) + (R.X.hunch || 0), wd = wide, w2 = Math.floor(wd / 2), lean = n ? [n, 23, 38] : null, sl = Math.round(n * .7), W1 = wd ? [wd, 21] : null, bx = x - w2;
+  const NS = [15 + bx + sl, 28 + y], FS = [28 + bx + sl + wd, 28 + y], head = [11 + bx + w2 + n + (p.h?.[0] || 0), 4 + y + (p.h?.[1] || 0) + Math.round((R.X.hunch || 0) * .6)], M = [FS[0] + p.M[0], FS[1] + p.M[1]], N = [NS[0] + p.N[0], NS[1] + p.N[1]], id = (k, v, b) => 'ar_' + R.sleeve + '_' + k + v.join('_') + (b ? 'b' : ''), body = (q, e = {}) => G.put(q, bx, y, col, { lean, wide: W1, ...e });
+  const weapon = bowed || name === 'yl' ? null : R.mainW, off = bowed || name === 'yl' ? null : R.offW, armM = () => G.put(id('M', p.M, p.b?.[0]), ...FS, col, { edge: .35 }), handM = () => G.put(R.hand, ...M, col, { edge: 0 }), slide = R.two || R.kindW && ['glaive', 'halberd', 'pole', 'pike'].includes(R.kindW) && 'tq'.includes(name[0]) ? 6 : R.long && rest ? -low : 0;
+  const swing = () => { if (!weapon) return; const a = p.w, r = a * Math.PI / 180; G.put(turned(weapon, a), Math.round(M[0] - Math.sin(r) * slide), Math.round(M[1] + Math.cos(r) * slide), R.mainC, { edge: .3, below: 50 - Math.round(M[1] + Math.cos(r) * slide) }); };
+  const bowIt = () => { if (!bowed) return; const k = R.bow.slice(3); if (GUNS.has(k)) { G.put(turned(R.bow, 90), M[0] - 2, M[1] - 1, R.bowC, { edge: .3 }); return; } if (k === 'sling') { G.put(turned(R.bow, p.pull ? 300 : 80), ...M, R.bowC); return; } const len = k === 'bow' ? 9 : 12, c = R.bowC.U, back = p.pull === 2 ? N : [M[0] - 5, M[1]]; G.line(M[0] - 5, M[1] - len, ...back, c); G.line(M[0] - 5, M[1] + len, ...back, c); G.put(R.bow, M[0], M[1], R.bowC, { edge: .3 }); if (p.pull) G.put(turned('wp_arrow', 90), p.pull === 2 ? N[0] + 5 : M[0] - 4, M[1] - 1, R.bowC); };
+  // ---- from the back to the front
+  const cp = o.cape, under = o.hood === 'up', hc = o.snout || R.X.head ? null : HAIR[under ? [0, 11, 11, 0, 0, 5, 11, 7, 11, 0, 0, 11][o.hair] : o.hair] || HAIR[7], sway = p.c === 'l' || p.c === 'r' ? -2 : p.c === 'w' || p.c === '1' ? -1 : 0;
+  if (cp) { const s = cp === 'short' || cp === 'leaf', q = { 0: s ? 'ca_s0' : 'ca_0', 1: s ? 'ca_s1' : 'ca_1', w: s ? 'ca_s1' : 'ca_w', r: 'ca_r', l: 'ca_l', u: 'ca_u' }[p.c]; G.put(q, bx + sl, y, col, { cut: !s && '01w'.includes(p.c) ? [Math.max(0, short + (kneel ? 7 : p.y > 2 ? 2 : 0)), 30] : null }); if (cp === 'leaf' && '01w'.includes(p.c)) G.put('ca_leafhem', bx + sl, y + 1, R.as({ 5678: '#5aa040' })); }
+  if (o.tail) tail(G, R, bx, y, p); if (R.bow && !bowed && !cp && !R.X.skull && !o.robe) G.put('be_quiver', bx + sl, y, col);
+  if (p.z) { armM(); swing(); handM(); }
+  if (hc) for (const q of hc[0]) if (q !== 'hb_topknot') G.put(q, head[0] + (q.includes('twin2') ? 0 : sway), head[1] + (sway ? -1 : 0), col, { edge: .3 }); if (o.halo) G.put('ho_halo', ...head, col);
+  if (o.wings) wings(G, R, bx + sl, y, p);
+  if (!p.z && p.M[0] >= 4) { armM(); swing(); bowIt(); handM(); }
+  if (R.plate || o.shoulder === 'plate') G.put('pa_plate2', bx + sl + wd, y, col); else if (o.shoulder === 'fur') G.put('pa_fur2', bx + sl + wd, y, col);
+  { const gap = (p.y || 0) + low - (LEGS[p.l]?.[4] || 0); if (low < 0 || gap < -1) G.put('le_' + R.legs + '_' + p.l, x - w2, Math.min(low, gap), col, { wide: W1, below: 43 }); }
+  G.put('le_' + R.legs + '_' + p.l, x - w2 + (kneel ? 0 : 0), 0, col, { wide: W1, below: null });
+  if (R.skirt) G.put(SKIRT[R.skirt][p.k], bx, y, col, { wide: W1, cut: [Math.max(0, low + (kneel ? 2 : Math.max(0, p.y || 0) > 2 ? (p.y || 0) - 1 : 0)), 26], edge: .3 }); body('to_' + R.chest, { edge: .25 });
+  if (o.tabard) body('to_tabard', { edge: .2 }); if (o.collar && !cp) body('ca_collar'); if (o.top === 'gi') body('be_sash');
+  if (cp && !under) body(o.hood === 'down' ? 'ca_hood' : 'ca_neck', { edge: .25 }); else if (o.hood === 'down') body('ca_hood', { edge: .25 });
+  if (!p.z && p.M[0] < 4) { armM(); swing(); bowIt(); handM(); }
+  const near = () => { G.put(id('N', p.N, p.b?.[1]), ...NS, col, { edge: .4 }); if (off && !p.t) G.put(turned(off, p.v ?? 60), ...N, R.offC, { edge: .3 }); if (o.shield && !p.t && !bowed && name[0] !== 'y') G.put('sh_' + o.shield, N[0] - 1, N[1] - 2, col, { edge: .45 }); else G.put(R.hand, ...N, col); pad(); }, pad = () => { if (R.plate || o.shoulder === 'plate') G.put('pa_plate', bx + sl, y, col, { edge: .35 }); else if (o.shoulder === 'fur') G.put('pa_fur', bx + sl, y, col, { edge: .35 }); }, high = p.N[1] < -3 && p.N[0] > -4 && !p.pull;
+  if (high) near(); face(G, R, head, p.f, hc, under); if (!high) near();
+  if (!raw(arguments[2])) G.outline(); return G;
+}
+const raw = v => v === true;
+// where the eye of a monster's head is
+const EYE = { gob: [13, 10], kob: [8, 11], gnoll: [9, 10], lizard: [9, 9], brute: [8, 10], wolfman: [8, 10], bird: [10, 10], bull: [7, 9], frog: [8, 6], fish: [7, 11] };
+function face(G, R, [x, y], f, hc, under) {
+  const { o, col, X } = R, put = (q, e) => G.put(q, x, y, col, e), F = FACE[o.face];
+  if (X.skull) { put('hd_skull', { edge: .4 }); put('ey_skull'); if (under) hood(); return; }
+  if (X.head) { const g = 'hd_' + X.head; if (X.frill) put('ho_frill'); G.put(g, x, y, R.headC, { edge: .4 }); if (f === 'shut' || f === 'ow') { const [a, b] = EYE[X.head] || [12, 9]; for (let i = 0; i < 4; i++) for (let j = -1; j < 2; j++) G.dot(x + a + i, y + b + j, j ? col.c : col.a); } if (under) hood(); if (o.band) put('ht_band'); if (X.hat) put(X.hat); return; }
+  if (o.snout) { put('hd_drake', { edge: .4 }); put(f === 'shut' ? 'ey_drakeshut' : f === 'ow' ? 'ey_drakeow' : 'ey_drake'); if (under) hood(); return; }
+  if (o.ears === 'elf') put('ea_elf2'); if (o.horns === 'curl') put('ho_curl2'); put('hd_man', { edge: .4 });
+  put(f === 'shut' ? 'ey_shut' : f === 'ow' ? 'ey_ow' : X.glow ? 'ey_glow' : F === 'stern' || R.strong && f === 'yell' ? 'ey_stern' : R.strong ? 'ey_open' : 'ey_soft'); if (o.tusks) put('mo_tusk'); else put(f === 'yell' ? 'mo_yell' : f === 'open' || f === 'ow' ? 'mo_open' : f === 'smile' || F === 'smile' ? 'mo_smile' : 'mo_calm');
+  if (F && !['stern', 'smile'].includes(F)) put('fc_' + F); if (o.marks) put('fc_marks'); if (o.beard) put(['', 'bd_stubble', 'bd_full', 'bd_long'][o.beard]);
+  if (o.ears === 'round' && o.hair !== 5) put('ea_round'); if (hc) { if (hc[0].includes('hb_topknot')) put('hb_topknot'); put(hc[1]); } if (o.ears === 'point') put('ea_point', { edge: .3 }); if (!under && o.ears === 'elf') put('ea_elf', { edge: .3 });
+  if (o.horns === 'curl') put('ho_curl', { edge: .35 }); if (o.band && !under) { put('hb_band', { under: 1 }); put('ht_band'); } if (o.hat === 'feather') put('ht_feather', { edge: .35 });
+  if (under || o.hood === 'antler') hood(); if (o.hood === 'antler') put('ht_antler');
+  function hood() { put('ht_hood', { edge: .3 }); }
+}
+function tail(G, R, x, y, p) { const s = p.c === 'l' || p.c === 'r' ? -3 : p.c === '1' || p.c === 'w' ? -1 : 0, c = R.col, q = R.o.snout ? [[13, 37, 3], [9, 40, 3], [4, 42 + s, 2.6], [0, 42 + s, 2.1], [-4, 40 + s * 2, 1.6], [-7, 37 + s * 2, 1.1]] : [[14, 37, 1.4], [9, 40, 1.3], [4, 41 + s, 1.2], [0, 38 + s, 1.1], [-2, 33 + s * 2, 1], [-1, 29 + s * 2, .9]]; for (let i = 0; i < q.length - 1; i++) { const [a, b, r] = q[i], [d, e, t] = q[i + 1]; for (let k = 0; k <= 6; k++) { const u = k / 6, X = a + (d - a) * u, Y = b + (e - b) * u, r1 = r + (t - r) * u; for (let j = -4; j <= 4; j++) for (let m = -4; m <= 4; m++) if (j * j + m * m <= r1 * r1 + .3) { const l = (-j - m) / (r1 + .5); G.dot(Math.round(X + x) + j, Math.round(Y + y) + m, l > .7 ? c.d : l > -.4 ? c.c : l > -1 ? c.b : c.a); } } } if (!R.o.snout) { const [a, b] = q[5]; for (const [i, j] of [[0, 0], [0, -1], [0, -2], [-1, -1], [1, -1], [0, -3], [-1, 0], [1, 0]]) G.dot(a + x + i, b + y + j, j < -1 ? c.d : c.b); } }
+function wings() {}
+// where the tip of the weapon is: [forward, above the ground]
+export function tipOf(R, name) { const p = POSES[name]; if (!p) return [0, 6]; const y = (p.y || 0) + (p.l === 'kn' ? 0 : Math.min(R.short, 7)), x = 28 + (p.x || 0) + Math.round((p.n || 0) * .7) + p.M[0] - 21, h = 49 - (28 + y + p.M[1]), rest = 'iw'.includes(name[0]), a = (rest ? R.two ? 40 : R.long ? 8 : p.w : p.w) * Math.PI / 180, l = !R.mainW || p.bow ? 2 : R.mainW.startsWith('st_') ? 32 : TIP[R.kindW] ?? 28; return [x + Math.sin(a) * l, h + Math.cos(a) * l]; }
+// ---- the sheet for the fights: every pose once, and a list that says which pose belongs to which moment
+const seq = R => { const K = R.kind, a = K === 'f' ? 'f0 f0 f1 f1 f1 f2 f2 f3 f3 f0 i1' : K === 'q' ? 'q0 q0 q1 q1 q1 q2 q2 q3 q3 x4 i1' : `${K}0 ${K}0 ${K}1 ${K}1 ${K}1 ${K}2 ${K}2 ${K}3 ${K}3 ${K}4 i1`; return { idle: 'i0 i0 i0 i1 i1 i1 i2 i2 ib i3 i3 i3', walk: 'w0 w0 w1 w1 w2 w2 w3 w3 w4 w4 w5 w5', run: 'r0 r1 r1 r2 r3 r4 r4 r5', start: 'd0 w0', stop: 'k0 d0 i1', aim: 'a0 a0 a1 a1 a1 a2 a2 a3 a3', raise: 'u0 u0 u1 u1 u2 u2 u1 i1', pray: 'p0 p0 p1 p1 p1 p2 p2 i1', slam: 'u0 s0 s0 s0 s1 s1 s2 i1', strike: a, shoot: R.bow ? 'b0 b0 b1 b2 b2 b2 b3 b3 i1' : 'x0 x0 x1 x1 x1 a2 a2 a3 i1', hurtF: 'h0 h0 h1 h1', hurtB: 'h2 h2 h1 h1', dodge: 'd0 d1 d1 d0 i1', block: 'k0 k1 k1 k0', fall: 'h0 y0 y0 y1 y1 y2 y2 y2', weak: 'e0 e0 e0 e0 e1 e1 e1 e1', fear: 'o0 o1 o0 o1 o0 o1', cheer: 'c0 c0 c1 c1 c2 c2 c3 c3' }; };
+export const listOf = R => { const q = seq(R); return PARTS.flatMap(([k]) => q[k].split(' ')); };
+const canvasOf = (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h }), imageOf = G => new ImageData(new Uint8ClampedArray(G.d.buffer), G.w, G.h);
+// few: only these moments
+export async function heroSheet(h, { few } = {}) {
+  const R = heroRig(h), L = listOf(R), want = few ? few.map(i => L[i]) : L, names = [...new Set(want)], cols = Math.min(10, names.length), rows = Math.ceil(names.length / cols), c = canvasOf(W * cols, W * rows), g = c.getContext('2d'), at = {}, tip = [[]]; let t0 = performance.now(), i = 0;
+  for (const n of names) { g.putImageData(imageOf(draw(R, n)), i % cols * W, Math.floor(i / cols) * W); i++; if (performance.now() - t0 > 12) { await new Promise(r => setTimeout(r)); t0 = performance.now(); } } L.forEach((n, j) => { const k = names.indexOf(n); at[j] = k < 0 ? 0 : k; tip[0][j] = tipOf(R, n); }); tip[1] = tip[2] = tip[0];
+  return { sheet: { canvas: c, face: heroFace(h, 34), tip, cols, rows, views: 1, cell: W, feet: FOOT, at, rich: 1, power: R.o.power || '' }, size: 1.25 };
+}
+// one picture at once: for the hero list, the creator, the home screen and the level show. k: how many times bigger, x, y: where the feet stand
+const kept = new Map(), rigOf = h => { const id = JSON.stringify([h.look, h.species, h.cls, h.equip, h.pick?.line, h.pick?.size, h.art, magicOf(h)]); let d = kept.get(id); if (!d) { d = { R: heroRig(h), pic: {} }; d.list = listOf(d.R); kept.set(id, d); if (kept.size > 12) kept.delete(kept.keys().next().value); } return d; };
+const pic = (d, n) => d.pic[n] ??= (() => { const c = canvasOf(W, W); c.getContext('2d').putImageData(imageOf(draw(d.R, n)), 0, 0); return c; })();
+export function heroPic(h, pose, { k = 1, w, h: H, x = w / 2, y = H } = {}) { const d = rigOf(h), [n, i = 0] = pose.split('+'), c = canvasOf(w, H), g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(pic(d, d.list[AT[n] + +i]), x - W / 2 * k, y - (W - FOOT) * k, W * k, W * k); return c; }
+export function heroFace(h, size) { const d = rigOf(h), { R } = d, k = size / 34, c = canvasOf(size, size), g = c.getContext('2d'), top = W - FOOT - 49 + 4 + Math.min(R.short, 7); g.imageSmoothingEnabled = false; g.drawImage(pic(d, 'i0'), (17 - (W / 2 + (R.o.snout ? 1 : 0))) * k, (8 - top) * k, W * k, W * k); return c; }
+void has; void piece; void LEGS;

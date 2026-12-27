@@ -1,15 +1,14 @@
-// Draws the big picture sheets of the richer look (137 pictures from the front and from behind, and where every pixel looks) and keeps them for next time.
-import { byHand, handSheet } from '../art/hand.js';
-import { heroSheet } from '../art/hand_hero.js';
+// Draws the big picture sheets of the richer look (one picture for every pose; for animals also where every pixel looks) and keeps them for next time.
+import { heroSheet } from '../art/octo_hero.js';
 import { dress, magicOf } from '../art/hero.js';
-import { folkLook } from '../art/people.js';
+import { PEOPLE, fake, folkLook } from '../art/people.js';
 import { hasBeast, beastSheet } from '../art/beasts2.js';
 import '../art/beasts3.js';
 import { MONSTERS } from '../data/monsters.js';
 import { beastPoses, AT, DOWN } from './poses.js';
 
 export const busy = { n: 0 };   // how many figures are being drawn right now
-const VERSION = 4, made = new Map(), canvasOf = (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h });
+const VERSION = 5, made = new Map(), canvasOf = (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h });
 // ---- pictures kept in this browser. If the browser does not allow it, they are simply drawn again
 let store; const box = () => store ??= new Promise(ok => { try { const q = indexedDB.open('oathbook2-pictures', 1); q.onupgradeneeded = () => q.result.createObjectStore('s'); q.onsuccess = () => ok(q.result); q.onerror = q.onblocked = () => ok(null); setTimeout(() => ok(null), 1500); } catch { ok(null); } });
 const ask = (mode, f) => box().then(d => d && new Promise(ok => { try { const q = f(d.transaction('s', mode).objectStore('s')); q.onsuccess = () => ok(q.result); q.onerror = () => ok(null); } catch { ok(null); } }));
@@ -17,21 +16,21 @@ const blob = c => new Promise(ok => c.toBlob(ok, 'image/png')), read = async b =
 async function keep(id, make) {
   if (made.has(id)) { const j = made.get(id); made.delete(id); made.set(id, j); return j; } while (made.size > 17) { const [k, j] = made.entries().next().value; made.delete(k); j.then(r => { r.sheet.map?.dispose(); r.sheet.relMap?.dispose(); }).catch(() => {}); }   // only the last ones stay in memory
   const job = (async () => {
-    const old = await ask('readonly', s => s.get(id)); if (old?.v === VERSION) try { const [canvas, rel, face] = await Promise.all([read(old.canvas), read(old.rel), read(old.face)]); return { ...old.more, sheet: { ...old.sheet, canvas, rel, face } }; } catch { /* draw it again */ }
-    const r = await make(), { canvas, rel, face, ...sheet } = r.sheet, { sheet: _, ...more } = r; void _; Promise.all([blob(canvas), blob(rel), blob(face)]).then(([a, b, c]) => ask('readwrite', s => s.put({ v: VERSION, canvas: a, rel: b, face: c, sheet, more }, id))).catch(() => {}); return r;
+    const old = await ask('readonly', s => s.get(id)); if (old?.v === VERSION) try { const [canvas, rel, face] = await Promise.all([read(old.canvas), old.rel && read(old.rel), read(old.face)]); return { ...old.more, sheet: { ...old.sheet, canvas, rel, face } }; } catch { /* draw it again */ }
+    const r = await make(), { canvas, rel, face, ...sheet } = r.sheet, { sheet: _, ...more } = r; void _; Promise.all([blob(canvas), rel && blob(rel), blob(face)]).then(([a, b, c]) => ask('readwrite', s => s.put({ v: VERSION, canvas: a, rel: b, face: c, sheet, more }, id))).catch(() => {}); return r;
   })(); made.set(id, job); busy.n++; job.catch(() => made.delete(id)).finally(() => busy.n--); return job;
 }
 
 // few: only the pictures that somebody in a story needs (stands, talks, lies down)
 const FEW = [...Array(12).keys()].map(i => AT.idle + i).concat([...Array(9).keys()].map(i => AT.aim + i), DOWN);
 export async function heroRich(h, tell, few = false) {
-  const id = (few ? 'g' : 'e') + JSON.stringify([h.look, h.species, h.cls, h.equip, h.pick?.line, h.pick?.size, h.art, magicOf(h)]); return keep(id, async () => { const r = await heroSheet(h, { few: few ? FEW : undefined, tell }); r.sheet.plain = dress(h).main !== 'Staff' && !CAST.has(h.cls); return r; });
+  const id = (few ? 'q' : 'o') + JSON.stringify([h.look, h.species, h.cls, h.equip, h.pick?.line, h.pick?.size, h.art, magicOf(h)]); return keep(id, async () => { const r = await heroSheet(h, { few: few ? FEW : undefined, tell }); r.sheet.plain = dress(h).main !== 'Staff' && !CAST.has(h.cls); return r; });
 }
 const CAST = new Set(['Bard', 'Cleric', 'Druid', 'Paladin', 'Ranger', 'Sorcerer', 'Warlock', 'Wizard', 'Monk']);
 const SIZE = { Tiny: .62, Small: .82, Medium: 1, Large: 1.7, Huge: 2.5, Gargantuan: 3.3 };
-export const canRich = n => !!(byHand(n) || hasBeast(n));
+export const canRich = n => !!(PEOPLE[n] || hasBeast(n));
 export async function monsterRich(n, tell) {
-  if (byHand(n)) return keep('d2' + n, () => handSheet(n, { frames: beastPoses(), tell }));
+  if (PEOPLE[n]) return heroRich(fake(n), tell);
   return keep('m' + n, () => beastSheet(n, false, { frames: beastPoses(), tell }));
 }
 export async function richLook(c, tell) {

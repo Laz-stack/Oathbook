@@ -5,7 +5,7 @@ import { ABIL, WEAPONS, ARMOR, GOODS, PACKS, MASTERY, DAMAGE, XP, sign } from '.
 import { CLASSES } from './data/classes.js';
 import { SPELLS } from './data/spells.js';
 import { live } from './creator.js';
-import { heroFace } from './art/hand_hero.js';
+import { heroFace } from './art/octo_hero.js';
 import { showRoll } from './dice3d.js';
 import { roll, rollMany } from './rng.js';
 import { MAGIC, COLORS, spec, title, wearable, whyNot, bonds, bondsMax } from './data/magic.js';
