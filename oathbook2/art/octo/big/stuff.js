@@ -17,7 +17,7 @@ export const SKIN = {
   bone: (sd = 0) => wrap((x, y) => (noise(x / 9, y / 2, sd) - .5) * .24 + (hash(floor(x / 3), floor(y / 2), sd) > .93 ? -.18 : 0)),
   smooth: () => wrap(() => 0),
 };
-export const scaly = (S, belly, m2, s = 5, sd = 1) => { const f = hideOf(S, belly, m2, s, sd), b = hideOf(S, 9, 0, s, sd); f.ball = (u, v, w, x, y) => b(x + 90, .01, 200) + (noise(x / 4, y / 4, 1) - .5) * .2; f.ball = (u, v) => b(v * 20 + 60, u * .7 + .1, 20); return f; };
+export const scaly = (S, belly, m2, s = 5, sd = 1) => { const f = hideOf(S, belly, m2, s, sd), b = hideOf(S, 1e9, 0, s, sd); f.ball = (u, v, w, x, y) => b(x + 90, .01, 200) + (noise(x / 4, y / 4, 1) - .5) * .2; f.ball = (u, v) => b(v * 20 + 60, u * .7 + .1, 20); return f; };
 export const bands = (n, k = .14) => u => floor(u / n) & 1 ? k * .5 : -k, wrapT = (n = 4) => (u, v) => (u + v * 2.4) % n < n * .3 ? -.22 : .04;
 export const rim = (m, e = .8, k = 3) => (u, v) => { const d = hypot(u, v); return d > e ? [.12, m] : d > e - .1 ? -.3 : hash(floor(u * 9), floor(v * 3), k) > .86 ? .14 : hash(floor(u * 5), floor(v * 9), k + 2) > .9 ? -.16 : 0; };
 export const horn = (u, v) => (u % 5 < 1.3 ? -.2 : .05) + (hash(floor(v * 5), floor(u / 7)) > .75 ? -.1 : 0);
