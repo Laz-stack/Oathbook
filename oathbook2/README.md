@@ -10,7 +10,15 @@ The rebuild of Oathbook with the 2024 rules and real 3D. Its own app, its own pa
 | `art/` | The figures, drawn as pixel art in code (`mira.px.js`, `goblin.px.js`, shared `kit.js`). `pack.sh` puts them into `models/cast.json` |
 | `blender/` | Python scripts that build the 3D pieces of the forest in Blender (and the older 3D figures). `build.sh` builds all |
 | `models/` | The figures (`cast.json`), the 3D pieces (`.glb`) and the forest map (`forest.json`) |
-| `src/rules.js` | Dice and rules. No graphics, tested on its own |
+| `src/rules.js` | The board: squares, heights, straight lines |
+| `src/fight/` | The fight engine, no graphics: `core.js` (turns, hits, damage, conditions, cover, light), `acts.js` (what heroes can do), `spells.js` (what spells do), `foes.js` (what monsters do), `ai.js` (how computer-played creatures think), `board.js` (the map for the rules) |
+| `src/battle.js` | The battle screen: shows what the engine says, asks the player, draws marks and buttons |
+| `src/spellfx.js`, `glyphs.js` | The look of every spell, and the small pixel shapes used in it |
+| `src/practice.js`, `gallery.js` | The practice fight, and the spell gallery |
+| `src/maps.js`, `props.js`, `assets.js` | The nine places, the things standing in them, loading |
+| `src/looks.js` | Which picture belongs to which creature |
+| `src/art/people.js` | Enemies with a human shape, made from hero parts |
+| `src/art/forge.js`, `bodies.js`, `beasts.js`, `beasts2.js` | All other creatures: a small 3D sculptor that paints pixel pictures, the body plans, and the bestiary |
 | `src/world.js` | Light, sky, free camera, and the photo look (blur, glow, colours) |
 | `src/air.js` | The air: dark corners, mist, sunbeams that follow the real shadows, glow around lamps, fire and spells |
 | `src/land.js`, `textures.js` | The forest: ground, water, trees, grass, lamps, and the pixel patterns on them |
@@ -23,7 +31,7 @@ The rebuild of Oathbook with the 2024 rules and real 3D. Its own app, its own pa
 | `src/art/` | Heroes drawn from parts, live in the browser: `kit.js` (drawing), `hero.js` (body, hair, clothes, poses), `weapons.js` |
 | `src/dice3d.js`, `rng.js` | The dice film, and the random numbers behind it. The number is always rolled first |
 | `src/save.js` | Saving: private claude.ai storage plus a copy in the browser; backup files |
-| `src/main.js` | The practice fight; taps, buttons, turns |
+| `src/main.js` | The stage: opens a map and a fight, camera, taps, fight menu |
 | `page/` | `index.html` and `style.css` |
 | `vendor/three/` | three.js 0.187.0 (MIT licence), unchanged |
 | `tests/` | Rules tests, play tests with real taps, pictures |
@@ -32,11 +40,11 @@ The rebuild of Oathbook with the 2024 rules and real 3D. Its own app, its own pa
 
 ```
 bash build.sh                          # makes dist/, the folder that goes live
-node tests/rules.test.mjs              # the rules
+node tests/fight.test.mjs              # 384 whole fights without graphics
 node tests/data.test.mjs               # facts and hero maths, two dice seeds
 node tests/hero.test.mjs 412x915 pics 7  # makes a hero by tapping; size, folder for pictures, seed
-node tests/play.test.mjs 412x915       # plays the page; run for all six sizes
-node tests/shot.mjs /tmp 412x915 start,do:fireball,w:1,do:cast,w:2,shot:boom
+node tests/look.test.mjs               # every monster has a figure
+node tests/play.test.mjs 412x915 7     # plays a whole fight by tapping; run for all six sizes, seeds 7 and 12
 ```
 
 Models only need a rebuild after a change in `blender/`: `BPY=<python with bpy, numpy, scikit-image> GT=<gltf-transform> bash blender/build.sh`
@@ -45,7 +53,7 @@ After a change in `art/`: `bash art/pack.sh` (needs the pxl tool, https://github
 
 ## Good to know
 
-- One figure = one sheet of 20 x 3 pictures, 96 x 96 pixels each. Rows: front, side (facing right, mirrored for left), back. Columns: 0-3 standing, 4-9 walking, 10-12 casting, 13-15 striking, 16 hit, 17-19 falling. Timing is in `MOVES` in `figures.js`.
+- One figure = one sheet of 23 x 3 pictures (the first drawn ones have 20), 96 x 96 pixels each for people, up to 248 for big creatures. Rows: front, side (facing right, mirrored for left), back. Columns: 0-3 standing, 4-9 walking, 10-12 casting, 13-15 striking, 16 hit, 17-19 falling, 20-22 shooting. Timing is in `MOVES` in `figures.js`.
 - All colours and strengths of the light for day and night are in the `LOOK` table in `world.js`. The sun is warm, shadows and mist are cool; keep that contrast.
 - `world.mood()` darkens the world and lights the ground for a spell; `world.punch()` is the short freeze and shake of a hit; `fx.impact()` is the star, ring and sparks.
 - The bridge, the lake and the far firs are only scenery outside the board. Trees in the first row in front of the bridge are drawn as low bushes; for the rules they still block their square.
@@ -53,4 +61,9 @@ After a change in `art/`: `bash art/pack.sh` (needs the pxl tool, https://github
 - `mockups/pixel-look/` is the first test of the pixel look. The app does not use it. The unfinished smooth models in `blender/` (`sculpt.py`, `elf_wizard.py`) and the 3D figures `elf_wizard.glb` and `goblin.glb` are not used by the app either (the mock-up still uses the two figures).
 - claude.ai's page viewer refused `.glb` files in our check (error 415), so `build.sh` packs each model as text in a `.glb.json` file.
 - One square = 5 feet = 1 unit in 3D. Figures face the viewer (-Y in Blender, +Z in three.js).
-- `rules.js` changes the state first and returns what happened; `main.js` then shows it.
+- The engine changes the state first, then tells the battle screen what happened (`on_...` in `battle.js`), which shows it.
+- Simplified on purpose: flying creatures fly over obstacles but stay close enough to be reached; Wild Magic uses a short table of our own; Ready means "strike the first enemy that comes near"; story-only spells and monster traits (the `story` lists) are left to the Dungeon Master.
+
+## Credits
+
+This work includes material from the System Reference Document 5.2.1 ("SRD 5.2.1") by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode. Facts were shortened and reworded. three.js is MIT licensed. All figures, places, sounds and effects are our own.
