@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 
 export const CELL = 96, PPU = 42, COLS = 20;      // one picture is 96 x 96 pixels; 42 pixels = one square
-const FEET = 6, W = CELL / PPU;                    // the feet stand 6 pixels above the lower edge
+const FEET = 6;                                    // the feet stand 6 pixels above the lower edge
 const bytes = t => { const s = atob(t), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return b; };
 const image = t => createImageBitmap(new Blob([bytes(t)], { type: 'image/png' }));
 
@@ -13,32 +13,36 @@ export async function loadCast(data) {
     const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace; map.magFilter = map.minFilter = THREE.LinearFilter; map.generateMipmaps = false; out[name] = { map, face: await image(d.face), tip: d.tip };
   })); return out;
 }
+// a sheet drawn by the app itself (heroes, monsters): {canvas, face, tip, cols, cell, feet}
+export function wrapSheet(s) { if (!s.map) { const map = s.map = new THREE.CanvasTexture(s.canvas); map.colorSpace = THREE.SRGBColorSpace; map.magFilter = map.minFilter = THREE.LinearFilter; map.generateMipmaps = false; s.cols ??= 23; s.cell ??= CELL; s.feet ??= FEET; } return s; }
 // the small round picture for the turn order
 export function portrait(sheet, bg) { const c = Object.assign(document.createElement('canvas'), { width: 102, height: 102 }), g = c.getContext('2d'), G = g.createLinearGradient(0, 0, 0, 102); G.addColorStop(0, bg); G.addColorStop(1, '#1d1a2a'); g.fillStyle = G; g.fillRect(0, 0, 102, 102); g.imageSmoothingEnabled = false; g.drawImage(sheet.face, 0, 0, 102, 102); return c.toDataURL('image/png'); }
 
-const UV = `uniform vec3 cell;vec2 sheetUv(vec2 u){if(cell.z<0.)u.x=1.-u.x;return vec2((cell.x+u.x)/${COLS}.,1.-(cell.y+1.-u.y)/3.);}\n`;
+const UV = `uniform vec3 cell;uniform vec4 dims;vec2 sheetUv(vec2 u){if(cell.z<0.)u.x=1.-u.x;return vec2((cell.x+u.x)/dims.x,1.-(cell.y+1.-u.y)/3.);}\n`;
 export class Sprites {
   constructor(world) { this.w = world; this.list = []; }
   add(f, sheet, size) {
-    const u = f.u = { at: { value: f.root.position }, cr: { value: new THREE.Vector3() }, cu: { value: new THREE.Vector3() }, cf: { value: new THREE.Vector3() }, pit: { value: new THREE.Vector2() }, seeN: { value: new THREE.Vector3() }, cell: { value: new THREE.Vector3(0, 0, 1) }, sheet: { value: sheet.map }, sunD: { value: this.w.sunDir }, sunC: { value: this.w.sun.color }, lit: { value: new THREE.Vector2() }, self: this.w.uSelf, uT: this.w.uClock, hot: { value: new THREE.Vector4(1, .3, .1, 0) }, burn: { value: 0 }, gone: { value: 0 }, ward: { value: 0 }, sweep: { value: -9 }, side: { value: new THREE.Vector3() }, tall: { value: size } };
-    const geo = new THREE.PlaneGeometry(W * size, W * size, 1, 24).translate(0, (W / 2 - FEET / PPU) * size, 0), mat = new THREE.MeshStandardMaterial({ roughness: 1, alphaTest: .5, map: sheet.map });
+    const C = sheet.cell || CELL, ft = sheet.feet ?? FEET, W = C / PPU, dims = { value: new THREE.Vector4(sheet.cols || COLS, C, ft, 0) };
+    const u = f.u = { at: { value: f.root.position }, cr: { value: new THREE.Vector3() }, cu: { value: new THREE.Vector3() }, cf: { value: new THREE.Vector3() }, pit: { value: new THREE.Vector2() }, seeN: { value: new THREE.Vector3() }, cell: { value: new THREE.Vector3(0, 0, 1) }, sheet: { value: sheet.map }, sunD: { value: this.w.sunDir }, sunC: { value: this.w.sun.color }, lit: { value: new THREE.Vector2() }, self: this.w.uSelf, uT: this.w.uClock, hot: { value: new THREE.Vector4(1, .3, .1, 0) }, burn: { value: 0 }, gone: { value: 0 }, ward: { value: 0 }, sweep: { value: -9 }, side: { value: new THREE.Vector3() }, tall: { value: size }, dims, veil: { value: 0 }, grow: { value: 1 } };
+    const geo = new THREE.PlaneGeometry(W * size, W * size, 1, 24).translate(0, (W / 2 - ft / PPU) * size, 0), mat = new THREE.MeshStandardMaterial({ roughness: 1, alphaTest: .5, map: sheet.map });
     mat.onBeforeCompile = s => {
-      Object.assign(s.uniforms, u); s.vertexShader = 'uniform vec3 at,cr,cu,cf,sunD,seeN;uniform vec2 pit;uniform float tall;varying vec2 vS;\n' + UV + s.vertexShader.replace('#include <defaultnormal_vertex>', '#include <defaultnormal_vertex>\n transformedNormal=normalize((viewMatrix*vec4(seeN,0.)).xyz);').replace('#include <begin_vertex>', 'vS=sheetUv(uv); vec3 transformed=at+cr*position.x+cu*position.y;')
+      Object.assign(s.uniforms, u); s.vertexShader = 'uniform vec3 at,cr,cu,cf,sunD,seeN;uniform vec2 pit;uniform float tall,grow;varying vec2 vS;\n' + UV + s.vertexShader.replace('#include <defaultnormal_vertex>', '#include <defaultnormal_vertex>\n transformedNormal=normalize((viewMatrix*vec4(seeN,0.)).xyz);').replace('#include <begin_vertex>', 'vS=sheetUv(uv); vec3 transformed=at+(cr*position.x+cu*position.y)*grow;')
         // the card leans with the camera, but its depth is that of a figure standing upright on the ground
-        .replace('#include <project_vertex>', '#include <project_vertex>\n float sl=min(-position.y*pit.x/pit.y,position.y*pit.y/max(pit.x,.05));sl=clamp(sl,-2.,2.)-.24; vec4 dq=projectionMatrix*viewMatrix*vec4(transformed+cf*sl,1.); gl_Position.z=dq.z/dq.w*gl_Position.w;')
+        .replace('#include <project_vertex>', '#include <project_vertex>\n float sl=min(-position.y*pit.x/pit.y,position.y*pit.y/max(pit.x,.05))*grow;sl=clamp(sl,-2.,2.)-.24; vec4 dq=projectionMatrix*viewMatrix*vec4(transformed+cf*sl,1.); gl_Position.z=dq.z/dq.w*gl_Position.w;')
         .replace('#include <shadowmap_vertex>', 'worldPosition=vec4(at+vec3(0.,.75,0.)+sunD*.8,1.);\n#include <shadowmap_vertex>');
-      s.fragmentShader = `uniform sampler2D sheet;uniform float self,burn,gone,ward,sweep,uT;uniform vec4 hot;uniform vec3 sunC;uniform vec2 lit;varying vec2 vS;const vec2 RS=vec2(${COLS * CELL}.,${3 * CELL}.);
+      s.fragmentShader = `uniform sampler2D sheet;uniform float self,burn,gone,ward,sweep,uT;uniform vec4 hot;uniform vec3 sunC;uniform vec2 lit;uniform vec4 dims;varying vec2 vS;uniform float veil;
+        #define RS vec2(dims.x*dims.y,3.*dims.y)
         vec4 px(vec2 i){return texture2D(sheet,(i+.5)/RS);} float hsh(vec2 p){return fract(sin(dot(p,vec2(12.98,78.23)))*43758.5);}\n` + s.fragmentShader.replace('#include <map_fragment>', `
           vec2 tp=vS*RS,fw=max(fwidth(tp),vec2(1e-4)),ip=floor(tp+.5);vec4 T=texture2D(sheet,(ip+clamp((tp-ip)/fw,-.5,.5))/RS);   // every drawn pixel stays sharp at any size
-          vec2 ii=floor(tp);vec2 sd=vec2(sign(lit.x),0.);float open=1.-.5*(px(ii+sd).a+px(ii+sd*2.+vec2(0.,1.)).a),shut=1.-.5*(px(ii-sd*2.).a+px(ii-sd*4.).a),topp=1.-px(ii+vec2(0.,1.)).a;float hgt=(mod(ii.y,${CELL}.)-${FEET}.)/${CELL - FEET}.;vec3 add=vec3(0.);
+          vec2 ii=floor(tp);vec2 sd=vec2(sign(lit.x),0.);float open=1.-.5*(px(ii+sd).a+px(ii+sd*2.+vec2(0.,1.)).a),shut=1.-.5*(px(ii-sd*2.).a+px(ii-sd*4.).a),topp=1.-px(ii+vec2(0.,1.)).a;float hgt=(mod(ii.y,dims.y)-dims.z)/(dims.y-dims.z);vec3 add=vec3(0.);
           if(ward>0.||sweep>-1.){float band=exp(-pow((hgt-sweep)*9.,2.));if(T.a<.5){float n=max(max(px(ii+vec2(1,0)).a,px(ii-vec2(1,0)).a),max(px(ii+vec2(0,1)).a,px(ii-vec2(0,1)).a)),n2=max(max(px(ii+vec2(2,0)).a,px(ii-vec2(2,0)).a),max(px(ii+vec2(0,2)).a,px(ii-vec2(0,2)).a));float e=n>.5?1.:n2>.5?.35:0.;float p=.62+.38*sin(hgt*16.-uT*3.);if(e*(ward+band)>.2){T=vec4(.10,.25,.45,1.);add=mix(vec3(.12,.42,1.),vec3(.55,.9,1.),e*p)*e*(ward*p*1.5+band*2.);}}else add=vec3(.25,.6,1.)*(band*.8+ward*.10*step(.93,sin(hgt*9.-uT*1.6)));}
-          if(gone>0.){float d=hsh(ii)*.6+(1.-hgt)*.0+hgt*.4;if(d<gone)discard;if(d<gone+.10)add+=vec3(2.2,.7,.12);}
+          if(veil>0.&&hsh(ii+3.)<veil)discard;if(gone>0.){float d=hsh(ii)*.6+(1.-hgt)*.0+hgt*.4;if(d<gone)discard;if(d<gone+.10)add+=vec3(2.2,.7,.12);}
           T.rgb=mix(T.rgb,T.rgb*vec3(.20,.15,.16),burn);diffuseColor=vec4(T.rgb,T.a);`)
         .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
         { vec3 L=reflectedLight.directDiffuse/max(T.rgb,vec3(.02)); float m=dot(L,vec3(.33)); L=mix(L,vec3(m),.18)*(1.12/(1.+m*.60))*mix(.66,1.06,smoothstep(-.05,.75,hgt))*(1.-.42*shut)*(1.+(open*abs(lit.x)*1.5+topp*.5)*vec3(1.1,1.,.8)); reflectedLight.directDiffuse=L*T.rgb; }   // lamps never bleach a figure; the side to the sun shines, the other side and the feet stay dark`).replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance+=T.rgb*self*(1.-burn)+add+hot.rgb*hot.a*(.25+dot(T.rgb,vec3(.5)));').replace('#include <normal_fragment_begin>', 'vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;');
     }; mat.customProgramCacheKey = () => 'sprite'; const card = f.card = new THREE.Mesh(geo, mat); card.frustumCulled = false; card.receiveShadow = true;
     // its shadow: the same picture, turned to the sun
-    const sm = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }), dm = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: sheet.map, alphaTest: .5, side: THREE.DoubleSide }), place = s => { Object.assign(s.uniforms, { at: u.at, side: u.side, cell: u.cell }); s.vertexShader = 'uniform vec3 at,side;\n' + UV + s.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n#ifdef USE_MAP\n vMapUv=sheetUv(uv);\n#endif').replace('#include <begin_vertex>', 'vec3 transformed=at+side*position.x+vec3(0.,position.y,0.);'); }; sm.onBeforeCompile = dm.onBeforeCompile = place; sm.customProgramCacheKey = () => 'shade'; dm.customProgramCacheKey = () => 'shadeD';
+    const sm = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }), dm = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: sheet.map, alphaTest: .5, side: THREE.DoubleSide }), place = s => { Object.assign(s.uniforms, { at: u.at, side: u.side, cell: u.cell, dims: u.dims, grow: u.grow }); s.vertexShader = 'uniform vec3 at,side;uniform float grow;\n' + UV + s.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n#ifdef USE_MAP\n vMapUv=sheetUv(uv);\n#endif').replace('#include <begin_vertex>', 'vec3 transformed=at+(side*position.x+vec3(0.,position.y,0.))*grow;'); }; sm.onBeforeCompile = dm.onBeforeCompile = place; sm.customProgramCacheKey = () => 'shade'; dm.customProgramCacheKey = () => 'shadeD';
     const shade = f.shade = new THREE.Mesh(geo, sm); shade.customDepthMaterial = dm; shade.castShadow = true; shade.frustumCulled = false; this.w.scene.add(card, shade); this.list.push(f); this.point(f);
   }
   remove(f) { this.list = this.list.filter(g => g !== f); for (const m of [f.card, f.shade]) { m.removeFromParent(); m.geometry.dispose(); m.material.dispose(); } f.shade.customDepthMaterial.dispose(); }

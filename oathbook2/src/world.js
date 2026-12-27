@@ -28,6 +28,17 @@ const LOOK = {
   day: { sky: ['#3d6f86', '#6f9fa6', '#a9c2b4'], fog: '#5b8f96', fogAt: [16, 60], tree: '#16404a', sun: '#ffe3bd', sunE: 5.6, sunAt: [10, 8.6, 1], up: '#6fa3d0', down: '#2a3648', hemi: .66, bloom: .42, expo: 1.0, water: ['#0a2a33', '#357a80', '#fff0c8'], camp: 4, lamp: 1.6, self: .10, shade: [.0, .045, .085], light: [1.02, 1.0, .95], vig: 1.0, dapple: 1, beam: ['#ffdca8', .011], mist: ['#5a9aa6', .50, 1.5], dark: '#0d1c2a', occ: 2.6, air: .035, cell: .22 },
   night: { sky: ['#0a0c24', '#141a3e', '#22305a'], fog: '#1a2a4c', fogAt: [14, 56], tree: '#070b1c', sun: '#8ea6ff', sunE: 2.9, sunAt: [-8, 10, 2], up: '#4a62b8', down: '#1c1a34', hemi: .80, bloom: .52, expo: 1.18, water: ['#0a1638', '#33539c', '#c4d6ff'], camp: 13, lamp: 9, self: .13, shade: [.02, .03, .12], light: [1.08, .98, .86], vig: 1.0, dapple: .8, beam: ['#7f9bff', .012], mist: ['#22356a', .5, 1], dark: '#070a1c', occ: 2.4, air: .022, cell: .42 },
 };
+// other places change the light of the day or the night; inside there is no day and no night
+const PLACE = {
+  swamp: { day: { sky: ['#3f5a55', '#66827a', '#93a893'], fog: '#5a7468', tree: '#1c332c', sun: '#ffe9b8', sunE: 4.0, up: '#7f9f90', mist: ['#5f8a76', 1.0, 2.2], water: ['#141d10', '#3f5a34', '#cfe0a0'], shade: [.01, .045, .03] }, night: { fog: '#1a3034', mist: ['#22504a', .9, 1.8], water: ['#0a1a16', '#2f5a4a', '#b8f0c8'] } },
+  snow: { day: { sky: ['#6f9ac0', '#a5c4da', '#dbe8f0'], fog: '#a9c4d8', tree: '#4a6c86', sun: '#fff0dc', sunE: 3.3, up: '#a9ccf0', down: '#5a6a8a', hemi: .62, expo: .92, mist: ['#a9c8e0', .5, 1.4], dark: '#2a3e58', shade: [.01, .03, .08], camp: 7 }, night: { fog: '#24365e', sunE: 2.5, up: '#5f7ad0', expo: 1.05, tree: '#101a34' } },
+  desert: { day: { sky: ['#4a93c0', '#93c2c8', '#f0d9a8'], fog: '#d9b888', tree: '#a8764c', sun: '#ffe2ae', sunE: 5.2, up: '#a9c0d8', down: '#6a4a34', hemi: .60, expo: .90, mist: ['#d8a868', .4, 1.2], dark: '#3a2418', shade: [.04, .02, .05], light: [1.04, .99, .90], dapple: .15 }, night: { fog: '#2c2a50', tree: '#14122c', dapple: .1 } },
+  road: {}, village: { day: { dapple: .6 } },
+};
+const INSIDE = { sky: ['#05060c', '#070810', '#080a12'], fog: '#080a14', fogAt: [10, 34], tree: '#000', sun: '#9db4ff', sunE: 1.05, sunAt: [-5, 10, 3], up: '#5f6fb0', down: '#1c1a2a', hemi: .62, bloom: .60, expo: 1.2, water: ['#06202a', '#1c6a78', '#a8f4ff'], camp: 11, lamp: 11, self: .12, shade: [.02, .03, .10], light: [1.06, .99, .88], vig: 1.1, dapple: 0, beam: ['#8fa4ff', .004], mist: ['#1a2040', .35, .8], dark: '#04050c', occ: 2.6, air: .05, cell: .34 };
+const IN = { cave: { up: '#4f7ab8', mist: ['#1c4a5a', .6, 1] }, crypt: { up: '#6a68a8', mist: ['#2a2a4a', .6, 1], sun: '#a9b0ff' }, dungeon: { up: '#7a6a8a', sun: '#ffd9b0', sunE: .9 }, hall: { up: '#a08a78', sun: '#ffe0b0', sunE: 1.3 } };
+const lookOf = (theme, night) => IN[theme] ? { ...INSIDE, ...IN[theme] } : { ...LOOK[night ? 'night' : 'day'], ...PLACE[theme]?.[night ? 'night' : 'day'] };
+let shared = null;   // one graphics engine for all maps
 const FULL = 'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';
 // near and far things melt into soft round spots, like a photo of a tiny model
 const DOF = { uniforms: { tDiffuse: { value: null }, t: { value: null }, d: { value: null }, res: { value: new THREE.Vector2() }, f: { value: 18 }, band: { value: new THREE.Vector4(3, 20, 3, 14) }, k: { value: 1 }, edge: { value: .2 }, nf: { value: new THREE.Vector2(.5, 120) }, R: { value: 12 } }, vertexShader: FULL, fragmentShader: `varying vec2 vUv;uniform sampler2D t,d;uniform vec2 res,nf;uniform vec4 band;uniform float f,k,R,edge;
@@ -40,7 +51,7 @@ const GRADE = { uniforms: { tDiffuse: { value: null }, sh: { value: new THREE.Ve
 export class World {
   constructor(canvas, board, data) {
     this.board = board; this.data = data; this.canvas = canvas;
-    const r = this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
+    clock.jobs.clear(); const r = this.renderer = shared ??= new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
     r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.toneMapping = THREE.NoToneMapping;
     this.scene = new THREE.Scene(); this.camera = new THREE.PerspectiveCamera(28, 1, .5, 120);
     this.sun = new THREE.DirectionalLight('#fff', 3); const s = this.sun.shadow; this.sun.castShadow = true; s.mapSize.set(3072, 3072); Object.assign(s.camera, { left: -15, right: 15, top: 15, bottom: -15, near: 1, far: 44 }); s.bias = -.0004; s.normalBias = .035; s.radius = 3;
@@ -54,14 +65,16 @@ export class World {
     this.cells = new THREE.DataTexture(new Uint8Array(board.w * board.d * 4), board.w, board.d); this.cells.magFilter = this.cells.minFilter = THREE.NearestFilter; this.cells.needsUpdate = true;
     this.uGround = { cells: { value: this.cells }, size: { value: new THREE.Vector2(board.w, board.d) }, aim: { value: new THREE.Vector4(0, 0, 0, 0) }, aimCol: { value: new THREE.Color('#ff7a2a') }, scorch: { value: [0, 1, 2, 3].map(() => new THREE.Vector4(0, 0, 0, 99)) }, cellGlow: { value: .3 } };
   }
+  // clears everything of the old map out of the graphics memory
+  dispose() { clock.jobs.clear(); const done = new Set(), drop = m => { if (!m || done.has(m)) return; done.add(m); m.dispose?.(); }; this.scene.traverse(o => { drop(o.geometry); for (const m of [o.material].flat()) if (m) drop(m); drop(o.customDepthMaterial); }); this.sun.shadow.map?.dispose(); this.rt.dispose(); this.composer.renderTarget1.dispose(); this.composer.renderTarget2.dispose(); this.bloom.dispose(); this.cells.dispose(); this.sky.dispose(); this.air.out?.dispose?.(); this.land?.fade.dispose(); this.land?.kindT?.dispose(); }
   // world place of a square (its middle) or of any point on the ground
   spot(p, up = 0) { return this.point(p.x + .5, p.y + .5, up); }
   point(x, y, up = 0) { return new THREE.Vector3(x - this.board.w / 2, this.board.height(x, y) + up, y - this.board.d / 2); }
 
   build(pieces) {
     const land = this.land = new Land(this.board, this.data); this.map = land.build(pieces, this.uGround); this.scene.add(this.map); this.campAt = land.campAt; this.uWater = land.uWater;
-    this.leafFrame();
-    if (this.campAt) { this.fireLight.position.copy(this.campAt).add(new THREE.Vector3(0, .95, 0)); this.campfire(); } this.fireflies(); this.dust();
+    if (!this.land.T.in && this.data.theme !== 'desert') this.leafFrame(); else this.leafMat = { color: new THREE.Color() };
+    if (this.campAt) { this.fireLight.position.copy(this.campAt).add(new THREE.Vector3(0, .95, 0)); this.campfire(); } else this.fireLight.intensity = 0; for (const [v, k] of land.fires || []) this.fire(v.clone().setY(v.y - .42 * k - .05), k); if (!this.land.T.in) this.fireflies(); this.dust();
   }
   // dark leaves close to your eyes: they frame the picture, out of focus
   leafFrame() {
@@ -73,11 +86,14 @@ export class World {
   // paint(list): colours squares. list = [[squares, '#colour', strength], ...]
   paint(list) { const a = this.cells.image.data, w = this.board.w, c = new THREE.Color(); a.fill(0); for (const [ps, col, k = 1] of list) { c.set(col); for (const p of ps) { const i = (p.y * w + p.x) * 4; a[i] = c.r * 255; a[i + 1] = c.g * 255; a[i + 2] = c.b * 255; a[i + 3] = k * 255; } } this.cells.needsUpdate = true; }
   scorch(p, r) { const L = this.uGround.scorch.value, i = this.nextScorch = ((this.nextScorch ?? -1) + 1) % 4; L[i].set(p.x, p.z, r, 0); every(dt => { L[i].w = Math.min(L[i].w + dt, 20); return L[i].w < 20; }); }
+  fire(at, k = 1) {
+    const geo = new THREE.PlaneGeometry(.95, 1.25, 1, 1).translate(0, .52, 0), mat = new THREE.ShaderMaterial({ uniforms: { uTime, w0: { value: at.x * 3.7 % 9 } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+      vertexShader: 'varying vec2 u;void main(){u=uv;vec3 c=(modelMatrix*vec4(0.,0.,0.,1.)).xyz;vec3 r=normalize(vec3(viewMatrix[0][0],0.,viewMatrix[2][0]));vec3 p=c+(r*position.x+vec3(0.,position.y,0.))*length(modelMatrix[0].xyz);gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}',
+      fragmentShader: `varying vec2 u;uniform float uTime,w0;${NOISE} void main(){vec2 p=vec2(u.x*2.-1.,u.y);p=(floor(p*vec2(17.,38.))+.5)/vec2(17.,38.);float T=floor(uTime*12.)/12.+w0;float n=fbm(vec3(p.x*2.2,p.y*2.4-T*2.1,T*.5));p.x+=(n-.5)*.75*p.y;float w=.52*pow(1.-p.y,.75)*smoothstep(-.06,.16,p.y);float f=smoothstep(w,w*.25,abs(p.x))*smoothstep(1.02,.3,p.y+n*.55-.12);f=floor(f*4.+.5)/4.;vec3 c=mix(vec3(1.9,.30,.03),vec3(3.0,1.8,.55),smoothstep(.2,.9,f));gl_FragColor=vec4(c*f,f);}` });
+    const m = new THREE.Mesh(geo, mat); m.position.copy(at); m.scale.setScalar(k); m.renderOrder = 3; m.frustumCulled = false; this.map.add(m); return m;
+  }
   campfire() {
-    const geo = new THREE.PlaneGeometry(.95, 1.25, 1, 1).translate(0, .52, 0), mat = new THREE.ShaderMaterial({ uniforms: { uTime }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-      vertexShader: 'varying vec2 u;void main(){u=uv;vec3 c=(modelMatrix*vec4(0.,0.,0.,1.)).xyz;vec3 r=normalize(vec3(viewMatrix[0][0],0.,viewMatrix[2][0]));vec3 p=c+r*position.x+vec3(0.,position.y,0.);gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}',
-      fragmentShader: `varying vec2 u;uniform float uTime;${NOISE} void main(){vec2 p=vec2(u.x*2.-1.,u.y);p=(floor(p*vec2(17.,38.))+.5)/vec2(17.,38.);float T=floor(uTime*12.)/12.;float n=fbm(vec3(p.x*2.2,p.y*2.4-T*2.1,T*.5));p.x+=(n-.5)*.75*p.y;float w=.52*pow(1.-p.y,.75)*smoothstep(-.06,.16,p.y);float f=smoothstep(w,w*.25,abs(p.x))*smoothstep(1.02,.3,p.y+n*.55-.12);f=floor(f*4.+.5)/4.;vec3 c=mix(vec3(1.9,.30,.03),vec3(3.0,1.8,.55),smoothstep(.2,.9,f));gl_FragColor=vec4(c*f,f);}` });
-    const m = new THREE.Mesh(geo, mat); m.position.copy(this.campAt).y += .1; m.renderOrder = 3; m.frustumCulled = false; this.map.add(m);
+    this.fire(this.campAt.clone().setY(this.campAt.y + .1));
     every(() => { const t = clock.t; this.fireLight.intensity = this.look.camp * (.86 + .1 * Math.sin(t * 11) + .07 * Math.sin(t * 17.3 + 1) + .05 * Math.sin(t * 29)); return true; });
     this.sparks = this.points(26, '#ffb35a', .07, (i, t, v) => { const l = (t * .32 + i * .383) % 1, a = i * 2.4; v.set(this.campAt.x + Math.sin(a + l * 5) * .16 * (1 + l), this.campAt.y + .3 + l * 1.9, this.campAt.z + Math.cos(a * 1.7 + l * 4) * .16 * (1 + l)); return (1 - l) * Math.min(l * 8, 1); });
   }
@@ -90,9 +106,9 @@ export class World {
   dust() { const { w, d } = this.board; this.motes = this.points(60, '#fff3c4', .045, (i, t, v) => { const a = (i * .618 % 1) * w - w / 2, b = (i * .7548 % 1) * d - d / 2; v.set(a + Math.sin(t * .2 + i) * .7, 1 + (i * .437 % 1) * 2.6 + Math.sin(t * .3 + i * 2) * .3, b + Math.cos(t * .17 + i) * .7); return .30 + .25 * Math.sin(t + i); }); }
 
   setTime(night) {
-    const L = this.look = night ? LOOK.night : LOOK.day; this.night = night; this.sun.color.set(L.sun); this.sun.intensity = L.sunE; this.sun.position.set(...L.sunAt); this.sunDir.copy(this.sun.position).normalize(); sunT.value.set(L.sunAt[0] / L.sunAt[1], L.sunAt[2] / L.sunAt[1]); { const A = this.air, T = A.two.uniforms; A.u.sunD.value.copy(this.sunDir); T.beam.value.set(L.beam[0]).multiplyScalar(L.beam[1]); T.mist.value.set(L.mist[0]).multiplyScalar(L.mist[1]); T.mistK.value = L.mist[2]; T.dark.value.set(L.dark); T.occK.value = L.occ; } this.hemi.color.set(L.up); this.hemi.groundColor.set(L.down); this.hemi.intensity = L.hemi; this.bloom.strength = L.bloom; this.scene.fog.color.set(L.fog); dapple.value = L.dapple; this.land.paintFar(L.fog, L.tree); this.leafMat.color.set(night ? '#5a6a9a' : '#ffffff'); this.uSelf.value = L.self; this.uGround.cellGlow.value = L.cell;
-    const g0 = this.grade.uniforms; g0.sh.value.set(...L.shade); g0.li.value.set(...L.light); g0.ex.value = L.expo; g0.vg.value = L.vig; for (const l of this.land.lamps) { l.l.intensity = L.lamp; l.s.material.opacity = night ? .5 : .14; } this.land.pane.color.set('#ffc870').multiplyScalar(night ? 4.5 : 1.3);
-    const W = this.uWater; W.a.value.set(L.water[0]); W.b.value.set(L.water[1]); W.c.value.set(L.water[2]); W.fogC.value.set(L.fog); if (this.campAt) W.glow.value.set(this.campAt.x, this.campAt.z, 0, night ? 3 : 0); if (this.flies) { this.flies.visible = night; this.motes.visible = !night; }
+    const L = this.look = lookOf(this.data.theme || 'forest', night); this.night = night; this.sun.color.set(L.sun); this.sun.intensity = L.sunE; this.sun.position.set(...L.sunAt); this.sunDir.copy(this.sun.position).normalize(); sunT.value.set(L.sunAt[0] / L.sunAt[1], L.sunAt[2] / L.sunAt[1]); { const A = this.air, T = A.two.uniforms; A.u.sunD.value.copy(this.sunDir); T.beam.value.set(L.beam[0]).multiplyScalar(L.beam[1]); T.mist.value.set(L.mist[0]).multiplyScalar(L.mist[1]); T.mistK.value = L.mist[2]; T.dark.value.set(L.dark); T.occK.value = L.occ; } this.hemi.color.set(L.up); this.hemi.groundColor.set(L.down); this.hemi.intensity = L.hemi; this.bloom.strength = L.bloom; this.scene.fog.color.set(L.fog); dapple.value = L.dapple; this.land.paintFar(L.fog, L.tree); this.leafMat.color.set(night ? '#5a6a9a' : '#ffffff'); this.uSelf.value = L.self; this.uGround.cellGlow.value = L.cell;
+    const g0 = this.grade.uniforms; g0.sh.value.set(...L.shade); g0.li.value.set(...L.light); g0.ex.value = L.expo; g0.vg.value = L.vig; for (const l of this.land.lamps) { l.l.intensity = L.lamp * l.k; l.s.material.opacity = night || this.land.T.in ? .5 : .14; } this.land.pane?.color.set('#ffc870').multiplyScalar(night ? 4.5 : 1.3);
+    const W = this.uWater; W.a.value.set(L.water[0]); W.b.value.set(L.water[1]); W.c.value.set(L.water[2]); W.fogC.value.set(L.fog); if (this.campAt) W.glow.value.set(this.campAt.x, this.campAt.z, 0, night ? 3 : 0); if (this.flies) this.flies.visible = night && !['snow', 'desert'].includes(this.data.theme); this.motes.visible = !night || !!this.land.T.in;
     const g = this.skyCanvas.getContext('2d'), G = g.createLinearGradient(0, 0, 0, 512); L.sky.forEach((c, i) => G.addColorStop(i / 2.6, c)); G.addColorStop(1, L.fog); g.fillStyle = G; g.fillRect(0, 0, 512, 512);
     if (night) for (let i = 0; i < 90; i++) { g.globalAlpha = .25 + (i * .37 % 1) * .6; g.fillStyle = '#fff'; g.fillRect(Math.floor(i * 191.7 % 512), Math.floor(i * 83.3 % 260), 1 + (i % 7 === 0), 1 + (i % 7 === 0)); } g.globalAlpha = 1; this.sky.needsUpdate = true;
   }

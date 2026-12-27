@@ -14,5 +14,6 @@ oathbook-backup*.json
 
 # Oathbook 2: made by oathbook2/build.sh
 oathbook2/dist/
+oathbook2/dist-*/
 __pycache__/
 oathbook2/mockups/*/dist/

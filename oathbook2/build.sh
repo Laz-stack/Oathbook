@@ -1,12 +1,15 @@
 #!/bin/bash
 # Puts the finished page together in dist/. The code is only copied, not bundled.
 # claude.ai pages may refuse .glb files, so each 3D model is packed as text inside a .json file.
-cd "$(dirname "$0")"; rm -rf dist; mkdir -p dist/models; cp page/* dist/; cp -r src vendor dist/; rm dist/src/package.json; cp models/*.json dist/models/
+cd "$(dirname "$0")"; export D=${1:-dist}   # another folder name builds a second copy, for tests
+case "$D" in dist|dist-*) ;; *) echo "folder must be dist or dist-something"; exit 1;; esac
+rm -rf "$D"; mkdir -p "$D/models"; cp page/* "$D/"; cp -r src vendor "$D/"; rm "$D/src/package.json"; cp models/*.json "$D/models/"
 python3 - <<'P'
-import base64, json, pathlib
+import base64, json, os, pathlib
+M = pathlib.Path(os.environ['D']) / 'models'
 sizes = {}
 for f in [pathlib.Path('models') / (n + '.glb') for n in ('forest_pieces',)]:   # only what the page loads
-    t = json.dumps({'glb': base64.b64encode(f.read_bytes()).decode()}); (pathlib.Path('dist/models') / (f.stem + '.glb.json')).write_text(t); sizes[f.stem] = len(t)
-pathlib.Path('dist/models/sizes.json').write_text(json.dumps(sizes))
+    t = json.dumps({'glb': base64.b64encode(f.read_bytes()).decode()}); (M / (f.stem + '.glb.json')).write_text(t); sizes[f.stem] = len(t)
+(M / 'sizes.json').write_text(json.dumps(sizes))
 P
-echo "built $(find dist -type f | wc -l) files, $(du -sh dist | cut -f1)"
+echo "built $(find "$D" -type f | wc -l) files, $(du -sh "$D" | cut -f1)"

@@ -24,7 +24,7 @@ export const GROUPS = {
 };
 for (const k in GROUPS) GROUPS[k] = GROUPS[k].map(g => g.filter(n => MONSTERS[n])).filter(g => g.length);
 // picks monsters for a fight. levels: of the heroes, how: 0 light, 1 normal, 2 hard
-export function encounter(levels, how, place, rnd = Math.random) {
-  const xp = budget(levels, how), max = Math.max(...levels), list = (GROUPS[place] || GROUPS.forest).filter(g => MONSTERS[g.at(-1)].xp <= xp * 1.05 && MONSTERS[g[0]].cr >= max / 8 - .1); const g = list.length ? list[Math.floor(rnd() * list.length)] : ['Goblin Warrior', 'Goblin Minion'], out = []; let left = xp * 1.08; const cap = levels.length + 3;
+export function encounter(levels, how, place, rnd = Math.random, ok = null) {
+  const xp = budget(levels, how), max = Math.max(...levels), all = ok ? (GROUPS[place] || GROUPS.forest).map(g => g.filter(ok)).filter(g => g.length) : GROUPS[place] || GROUPS.forest, list = all.filter(g => MONSTERS[g.at(-1)].xp <= xp * 1.05 && MONSTERS[g[0]].cr >= max / 8 - .1); const g = list.length ? list[Math.floor(rnd() * list.length)] : ['Goblin Warrior', 'Goblin Minion'], out = []; let left = xp * 1.08; const cap = levels.length + 3;
   if (MONSTERS[g[0]].xp <= left && MONSTERS[g[0]].cr <= max + (levels.length > 2 ? 1 : .5)) { out.push(g[0]); left -= MONSTERS[g[0]].xp; } const rest = g.length > 1 ? g.slice(1) : g; for (let i = 0; out.length < cap && i < 30; i++) { const fit = rest.filter(n => MONSTERS[n].xp <= left); if (!fit.length) break; const n = fit[Math.floor(rnd() * Math.min(2, fit.length))]; out.push(n); left -= MONSTERS[n].xp; } if (!out.length) out.push(g.at(-1)); return out;
 }
