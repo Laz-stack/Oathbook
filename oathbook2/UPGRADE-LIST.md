@@ -39,6 +39,9 @@ Order: 1. this list is checked, 2. one battle gets every upgrade marked (test) s
 ## 4. Effects
 - (test) Hits: sparks, dust, a flash and a different look for slash, stab and blow
 - (test) Fire, ice, lightning, poison, holy and dark magic each get smoke, glow, shards and marks that stay on the ground
+- **All 394 spells the game has now get more effects and particles** (asked for by the owner), in four steps: power gathers around the caster, a trail on the way, a bigger hit with sparks, smoke and shards, and something that stays a while (embers, frost, mist, glowing marks)
+- (test) First eight, one of each kind: Fireball, Ray of Frost, Lightning Bolt, Magic Missile, Cure Wounds, Guiding Bolt, Eldritch Blast, Web
+- Stronger spells and higher slots look clearly bigger than small ones
 - Level 6 to 9 spells become big scenes of their own
 - Auras around heroes and monsters with a lasting spell; clear signs for poison, sleep, fear and others
 - Healing, leveling up and treasure get their own small show
