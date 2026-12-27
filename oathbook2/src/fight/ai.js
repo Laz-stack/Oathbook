@@ -20,7 +20,8 @@ export class Play extends Mighty {
   power(t) { if (t.power) return t.power; let v = 6; if (t.kind === 'monster') { const w = this.weapons(t).map(w => this.avg(w)); v = Math.max(2, ...w) * (t.m.multi ? (Array.isArray(t.m.multi) ? sum(t.m.multi.map(m => m[1])) : t.m.multi) : 1); if (t.m.cast) v = Math.max(v, 4 + t.lv * 3); } else v = 5 + t.lv * 2.2; return t.power = v; }
   chance(t, ab, dc, o = {}) { const { adv, dis } = this.saveEdge(t, ab, o); let p = clamp((dc - 1 - (t.saves[ab] ?? 0)) / 20, .05, .95); if (adv.length && !dis.length) p *= p; else if (dis.length && !adv.length) p = 1 - (1 - p) ** 2; return p; }   // chance to fail
   worth(t, dmg, type) { if (type && t.imm.has(type)) return 0; if (type && t.res.has(type)) dmg /= 2; if (type && t.vul.has(type)) dmg *= 2; const hp = t.hp + t.temp; return Math.min(dmg, hp) + (dmg >= hp ? 4 + this.power(t) * .8 : dmg / hp * this.power(t) * .5); }
-  pain(t, cond, p) { if (t.condImm.has(cond) || this.has(t, cond)) return 0; return (BAD[cond] ?? .3) * this.power(t) * p * (t.hp > this.power(t) ? 1.15 : .5); }
+  pain(t, cond, p) { if (t.condImm.has(cond) || this.has(t, cond)) return 0; if (['Banished', 'Mazed'].includes(cond) && !this.cs.some(x => x !== t && x.side === t.side && this.up(x))) return 0;   // sending the last enemy away only makes everyone wait
+    return (BAD[cond] ?? .3) * this.power(t) * p * (t.hp > this.power(t) ? 1.15 : .5); }
   // how unpleasant a square is
   peril(c, p) { let v = 0; for (const z of this.zones) if (this.fears(c, z) && z.set.has(key(p.x, p.y))) v += 8; return v; }
   leaving(c, p) { if (this.has(c, 'Disengage')) return 0; let v = 0; for (const e of this.foes(c)) { const r = this.threat(e); if (r && this.gap(e, c) <= r && this.gap(e, c, e.pos, p) > r && this.canOpp(e, c)) v += this.power(e) * .4; } return v; }
@@ -110,6 +111,7 @@ export class Play extends Mighty {
   target(c) { return this.foes(c).filter(t => this.has(c, 'Charmed')?.by !== t.id).map(t => ({ t, v: this.gap(c, t) + t.hp / 40 })).sort((a, b) => a.v - b.v)[0]?.t; }
   // ---- a hero played by the app: uses the same choices a player has
   async heroTurn(c, go) {
+    if (!this.foes(c).length && c.conc && this.cs.some(x => x.side !== c.side && !x.dead && x.eff.some(e => e.conc === c.id && ['Banished', 'Mazed'].includes(e.n)))) { this.loose(c); await this.flush?.(); }   // everyone else is beaten: let the last one come back
     const can = id => { const f = FEATURES[id]; if (f.need(this, c) !== true) return false; const cost = typeof f.cost === 'function' ? f.cost(this, c) : f.cost; return cost === 'bonus' ? c.bonus > 0 : cost === 'action' || cost === 'magic' ? c.action > 0 : cost === 'attack' ? this.canSwing(c) : true; }, use = (id, t, at) => this.act(c, id, { targets: t ? [t] : [], at }), foes = () => this.foes(c), near = r => foes().filter(t => this.gap(c, t) <= r), down = () => this.friends(c).filter(t => t.kind === 'hero' && t.hp <= 0 && !t.dead);
     if (this.still(c) && await this.breakFree(c, go)) if (!go()) return;
     // someone is dying: help first

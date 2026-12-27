@@ -7,7 +7,7 @@ import { SPELLS } from './data/spells.js';
 import * as Art from './art/hero.js';
 import { roll, rnd, any } from './rng.js';
 import { showRoll } from './dice3d.js';
-export const MAXLV = 5;
+export const MAXLV = 20;
 const NAMES = { Dwarf: ['Brynna', 'Tordek', 'Hilda', 'Orsik', 'Gunnloda', 'Barendd'], Elf: ['Mira', 'Aelar', 'Sariel', 'Thamior', 'Lia', 'Erevan'], Halfling: ['Pip', 'Merla', 'Cade', 'Seraphina', 'Wellby', 'Andry'], Gnome: ['Boddy', 'Nissa', 'Zook', 'Ellywick', 'Fonkin'], Orc: ['Grenda', 'Holg', 'Shautha', 'Ront', 'Baggi'], Goliath: ['Aukan', 'Keothi', 'Maveith', 'Vimak', 'Orilo'], Dragonborn: ['Balasar', 'Kava', 'Rhogar', 'Sora', 'Torinn'], Tiefling: ['Damaia', 'Kairon', 'Nemeia', 'Orianna', 'Mordai'], Aasimar: ['Seriel', 'Auriel', 'Caelum', 'Mirael', 'Ezren'], Human: ['Bram', 'Anna', 'Corwin', 'Esme', 'Rowan', 'Tamsin', 'Willem'] };
 export const randomName = s => any(NAMES[s] || NAMES.Human);
 
