@@ -5,15 +5,14 @@ import { ABIL, WEAPONS, ARMOR, GOODS, PACKS, MASTERY, DAMAGE, XP, sign } from '.
 import { CLASSES } from './data/classes.js';
 import { SPELLS } from './data/spells.js';
 import { live } from './creator.js';
-import { heroCell, dress, sizeOf } from './art/hero.js';
-import { toImage } from './art/kit.js';
+import { heroFace } from './art/hand_hero.js';
 import { showRoll } from './dice3d.js';
 import { roll, rollMany } from './rng.js';
 import { MAGIC, COLORS, spec, title, wearable, whyNot, bonds, bondsMax } from './data/magic.js';
 export const FACE_BG = ['#7a6aa8', '#4a7a9a', '#3f8a80', '#5a8a5a', '#8a8a4a', '#a8803f', '#a86a4a', '#9a4a5a', '#96548a', '#6a6c7a'];
 const faces = new Map();
 export function face(h) {   // round picture as an address for <img>
-  const id = JSON.stringify([h.look, h.species, h.cls, h.pick?.line, h.equip?.armor]); if (faces.has(id)) return faces.get(id); const o = dress(h), im = toImage(heroCell(o, 0, 0), o.pal, 34, 34, 31, 23 + o.short), t = Object.assign(document.createElement('canvas'), { width: 34, height: 34 }); t.getContext('2d').putImageData(im, 0, 0); const c = Object.assign(document.createElement('canvas'), { width: 102, height: 102 }), g = c.getContext('2d'), G = g.createLinearGradient(0, 0, 0, 102), b = FACE_BG[(h.look.main + 5) % 10]; G.addColorStop(0, b); G.addColorStop(1, '#2a2440'); g.fillStyle = G; g.fillRect(0, 0, 102, 102); g.imageSmoothingEnabled = false; g.drawImage(t, 0, 0, 102, 102); const u = c.toDataURL(); faces.set(id, u); return u;
+  const id = JSON.stringify([h.look, h.species, h.cls, h.pick?.line, h.equip?.armor]); if (faces.has(id)) return faces.get(id); const c = Object.assign(document.createElement('canvas'), { width: 102, height: 102 }), g = c.getContext('2d'), G = g.createLinearGradient(0, 0, 0, 102), b = FACE_BG[(h.look.main + 5) % 10]; G.addColorStop(0, b); G.addColorStop(1, '#2a2440'); g.fillStyle = G; g.fillRect(0, 0, 102, 102); g.imageSmoothingEnabled = false; g.drawImage(heroFace(h, 102), 0, 0); const u = c.toDataURL(); faces.set(id, u); return u;
 }
 export const line = h => `${h.pick?.line?.[0] && ['Elf', 'Gnome'].includes(h.species) ? h.pick.line[0] : h.species} ${h.cls} ${h.level}`;
 const dmgText = a => `${a.dmg}${a.bonus ? (a.bonus > 0 ? '+' : '−') + Math.abs(a.bonus) : ''}`;
@@ -38,4 +37,4 @@ export function sheetScreen(h, { onBack, onChange, onEdit, onCopy, onDelete, onL
   function draw() { const s = H.sheet(h), y = body.scrollTop; tabs.replaceChildren(...T.map(([id, t]) => el('button', { class: now === id ? 'on' : '', 'aria-pressed': String(now === id), onclick: () => { now = id; draw(); body.scrollTop = 0; } }, t))); body.replaceChildren(...[V[now](s)].flat(9).filter(Boolean)); body.scrollTop = y; fig.set(h); }
   const can = onLevel && h.level < 20 && onLevel.can(h); node.append(el('header.topbar', {}, ib('back', 'Back', onBack), el('h1', {}, h.name), el('div.more', {}, can ? el('button.big.main.small', { onclick: () => onLevel(h) }, icon('up'), 'Level up') : null)), el('div.stage.sheet-stage', {}, fig, el('p', {}, `${line(h)}${h.pick.sub ? `, ${h.pick.sub[0]}` : ''}`)), tabs, body); show('sheet', node); draw(); return { draw };
 }
-void MAGIC; void pixel; void CLASSES; void DAMAGE; void sizeOf;
+void MAGIC; void pixel; void CLASSES; void DAMAGE;

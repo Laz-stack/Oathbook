@@ -1,6 +1,6 @@
 #!/bin/bash
 # Draws all hand-made monster pieces again and packs them into one picture, src/art/hand_data.js. Needs the pxl pixel-art tool (https://github.com/uilianks/pxl).
-cd "$(dirname "$0")"; PXL=${PXL:-$HOME/.claude/skills/pxl-pixel-art/bin/pxl.js}; OUT=$(mktemp -d); cat lib.px.js man.px.js heads.px.js quad.px.js wild.px.js big.px.js first.px.js > "$OUT/all.px.js"; node "$PXL" build "$OUT/all.px.js" --out "$OUT" --no-preview > "$OUT/log" || { cat "$OUT/log"; exit 1; }
+cd "$(dirname "$0")"; PXL=${PXL:-$HOME/.claude/skills/pxl-pixel-art/bin/pxl.js}; OUT=$(mktemp -d); cat lib.px.js man.px.js heads.px.js quad.px.js wild.px.js big.px.js first.px.js hero.px.js > "$OUT/all.px.js"; node "$PXL" build "$OUT/all.px.js" --out "$OUT" --no-preview > "$OUT/log" || { cat "$OUT/log"; exit 1; }
 python3 - "$OUT/sprites" <<'P'
 import sys, re, json, base64, io, pathlib
 from PIL import Image
