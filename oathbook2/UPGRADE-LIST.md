@@ -80,7 +80,7 @@ Order was: the list, then one test battle, then the whole game.
 - **[x]** Group 6 drawn: constructs and plants (36)
 - **[x]** Group 7 drawn: aberrations (26)
 - **[x]** Group 8 drawn: monstrosities (52)
-- **[ ]** Everything checked: every pose, fight pictures, speed, all tests
+- **[x]** Everything checked: every pose by the look test, the main poses and real fights by eye, opening time, all 44 tests. Not on the page yet: waits for a yes
 - **[ ]** The owner saw groups 3 to 8 and said yes; then they go on the page. Until then those monsters keep the older look there
 
 ## Limits, said plainly
