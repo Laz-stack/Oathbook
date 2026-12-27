@@ -28,7 +28,6 @@ Approved by the owner on 2026-12-26.
 
 The owner approved the whole list at once ("do all of that, don't stop"), so work goes on from part to part. See `BUILD-LIST.md`.
 
-## Art test: not yet
+## State
 
-Cover, opportunity attacks, initiative rolls (Mira starts), goblin bows, Nimble Escape and Redirect Attack, the Evoker's Sculpt Spells, death saving throws, heavily or lightly obscured areas. Nothing is saved.
-Falling: a drop of 5 feet does no damage; bigger drops are blocked for now.
+All four stages are built (levels 1 to 20, 499 monsters, every spell with its own effect), and so is the richer look of `UPGRADE-LIST.md`. What is simplified, told by the Dungeon Master or not there yet: see README, "What is simplified".

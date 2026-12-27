@@ -4,7 +4,7 @@ Status: the owner said yes to the whole game ("upgrade the whole game"). Everyth
 
 The owner's wish: more animation, richer characters and places, more effects, more dynamic, better light. App size does not matter. Characters stay drawn by code in the Octopath style (no Blender figures).
 
-Order: 1. this list is checked, 2. one battle gets every upgrade marked (test) so it can be compared with today, 3. after a yes, the whole game.
+Order was: the list, then one test battle, then the whole game.
 
 ## 1. Characters and monsters
 - **[x]** Standing still: from 4 pictures to about 12. Breathing, blinking, cloth, hair and tails that move
