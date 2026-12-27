@@ -6,7 +6,7 @@ Owner's choices: heroes are drawn from parts (body, hair, outfit, weapon); every
 
 - [x] **A. Hero creator (levels 1 to 5):** species, class, background; ability scores by slow cinematic 3D dice, fixed set or points; skills, feats, languages, gear, spells; subclass from level 3; looks with the hero shown live; name and backstory; hero sheet; save, open, copy, delete. *Not yet: story-only feats and tools do nothing in fights; Rock Gnome devices and crafting are narrative*
 - [x] **B. Real fights:** own hero; initiative, cover, opportunity attacks, death saves, hiding, light; weapons, armor, class features, conditions; nine places. *Simplified: flying creatures stay within reach, Ready is "strike the first who comes near", Wild Magic has a short table of our own*
-- [ ] **C. Spells up to 3rd level:** each with its own effect; spell gallery
+- [x] **C. Spells up to 3rd level:** all 216 looked at one by one; each with its own effect; spell gallery. *Story-only spells (such as Tongues) show their effect; what they do is told by the Dungeon Master*
 - [ ] **D. Monsters for levels 1 to 5:** pixel figures, attacks, special tricks
 - [ ] **E. AI Dungeon Master and story:** story text, choices, checks, 3D picture of the place; quests, treasure, shops, rests, leveling up; story memory, saving in a fight, backups
 - [ ] **F. Teammates:** up to 3, played by the player or the AI
