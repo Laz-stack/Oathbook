@@ -67,8 +67,9 @@ Order was: the list, then one test battle, then the whole game.
 - **[x]** Switches for camera movement and shaking, for anyone who gets dizzy
 
 ## 8. Monsters drawn by hand
-- **[x]** Three samples that move: owlbear, ogre, wolf (switched off, waiting for the owner's yes)
-- **[ ]** The other monsters, in groups
+- **[x]** Three samples that move: owlbear, ogre, wolf
+- **[x]** All 499 monsters
+- **[ ]** Heroes and story people: ready in the code, waiting for the owner's yes
 
 ## Limits, said plainly
 - Everything is drawn by code. It gets much richer, but not equal to a game by a big art team
