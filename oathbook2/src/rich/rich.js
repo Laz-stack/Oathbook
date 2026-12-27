@@ -1,5 +1,5 @@
-// Is the richer look on, and how much of it can this device draw?
-export const rich = { on: false, level: 'beautiful' };
+// How much of the rich look can this device draw?
+export const rich = { on: true, level: 'beautiful' };
 // shadows: size of the sun's shadow picture. lamp: size of the shadows that spells and fire throw (0 = none). bits: how many particles. scale: sharpness
 export const LEVELS = {
   beautiful: { name: 'Beautiful', w: 'Everything on. For strong devices.', shadow: 4096, lamp: 512, bits: 1, scale: 2, grass: 1, folk: 1, mirror: 1 },

@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { uTime, clock, NOISE } from '../world.js';
 import { Q } from './rich.js';
 
-export const KIND = { dot: 0, puff: 1, flame: 2, streak: 3, shard: 4, star: 5, heart: 6, leaf: 7, drop: 8, ring: 9, cross: 10, flake: 11, rock: 12, ray: 13, rune: 14, petal: 15, thread: 16 };
+export const KIND = { dot: 0, puff: 1, flame: 2, streak: 3, shard: 4, star: 5, heart: 6, leaf: 7, drop: 8, ring: 9, cross: 10, flake: 11, rock: 12, ray: 13, rune: 14, petal: 15, thread: 16, bubble: 17, note: 18 };
 const MAX = 7000, rnd = (a, b) => a + Math.random() * (b - a), one = v => Array.isArray(v) ? rnd(v[0], v[1]) : v, C = new THREE.Color(), ATTR = [['a0', 4], ['a1', 4], ['a2', 4], ['a3', 4], ['a4', 4], ['a5', 4], ['a6', 4]];
 export class Bits {
   constructor(world) {
@@ -37,6 +37,8 @@ export class Bits {
           else if(K==12.){float e=r+(h2(floor(p*2.5))-.5)*.35;if(e>.78)discard;float l=clamp(.55+p.y*.45-p.x*.25,.15,1.);l=floor(l*4.+.5)/4.;float a=1.-smoothstep(.85,1.,k);vec3 o=c0*l*(L*.9+.1)+c1*max(0.,1.-k*2.2)*(.4+.6*step(.5,h2(floor(p*3.))));gl_FragColor=vec4(o*a,a);}
           else if(K==13.){float a=smoothstep(1.,.0,abs(p.x))*smoothstep(1.,.1,abs(p.y))*sin(k*3.14);gl_FragColor=vec4(c*a*1.6,0.);}
           else if(K==14.){vec2 i=floor((p*.5+.5)*vec2(5.,6.));i.x=min(i.x,4.-i.x);float a=step(.48,fract(sin(dot(i,vec2(17.1,41.7))+floor(sd*37.)*3.1)*4375.))*sin(k*3.14);gl_FragColor=vec4(c*a*1.9,0.);}
+          else if(K==17.){float a=smoothstep(.20,.02,abs(r-.74))+step(length(p-vec2(-.32,.34)),.16);if(a<.1)discard;float f=1.-smoothstep(.8,1.,k);gl_FragColor=vec4(c*a*(L*.4+.8)*f,a*.35*f);}
+          else if(K==18.){float a=step(length((p-vec2(-.18,-.5))*vec2(1.,1.35)),.38)+step(abs(p.x-.14),.09)*step(-.5,p.y)*step(p.y,.8)+step(abs(p.y-.68+(p.x-.14)*.55),.15)*step(.1,p.x)*step(p.x,.72);if(a<.5)discard;float f=1.-smoothstep(.7,1.,k);gl_FragColor=vec4(c*1.5*f,.6*f);}
           else{float a=smoothstep(.30,0.,abs(p.y-sin(p.x*3.+sd*9.+tt)*.4))*smoothstep(1.,.6,abs(p.x))*(1.-smoothstep(.6,1.,k));gl_FragColor=vec4(c*a*(L*.5+.5),a*.7);}}` });
     const o = this.mesh = new THREE.Mesh(g, m); o.frustumCulled = false; o.renderOrder = 6; world.scene.add(o);
   }

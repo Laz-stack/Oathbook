@@ -17,8 +17,8 @@ export class Show {
   has(name) { return RICHSPELLS.includes(name); }
   glow(at, color, power, life) { this.fx.light(at, color, power, life); }
   // ---- step 1: power comes from all around to the hand
-  async gather(f, name, { c0 = '#fff', c1 = '#fff', kind = 'dot', time = .85, power = 1 } = {}) {
-    const w = this.world, b = this.b; this.fx.circle(f, c1, time + .7); let n = 0, t0 = 0; const near = feet(f);
+  async gather(f, name, { c0 = '#fff', c1 = '#fff', kind = 'dot', time = .85, power = 1, ring = true } = {}) {
+    const w = this.world, b = this.b; if (ring) this.fx.circle(f, c1, time + .7); let n = 0, t0 = 0; const near = feet(f);
     every((dt, age) => { if (age > time) return false; const m = f.mark(), k = age / time; w.flash.position.copy(w.camera.position).sub(m).setLength(.45).add(m); w.flash.color.set(c1); w.flash.intensity = (2 + 5 * k * k) * power * (.85 + .15 * Math.sin(age * 40)); t0 += dt; while (t0 > .022) { t0 -= .022; n++; const a = n * 2.4, r = rnd(.7, 1.3); b.throw(n % 3 ? 'dot' : kind, 2, { at: V(m.x + Math.cos(a) * r, m.y + rnd(-.7, .7), m.z + Math.sin(a) * r), dir: V(-Math.sin(a), .3, Math.cos(a)), speed: [.8, 1.6], life: [.30, .46], size: [.045, .085], to: .5, color: c0, end: c1, heat: 1.3, drag: 2, target: m, pull: 1, floor: false }); if (n % 5 === 0) b.throw('rune', 1, { must: 1, at: near, disc: .75, dir: UP, cone: .05, speed: [.5, .9], life: [.6, .9], size: [.07, .10], color: c1, floor: false }); } return true; });
     b.throw('dot', 34 * power, { at: near, disc: .8, dir: UP, cone: .12, speed: [.5, 1.7], life: [.5, 1.1], size: [.03, .06], color: c0, end: c1, heat: 1.4, floor: false, delay: [0, time * .7] }); await wait(time); b.throw('ring', 1, { must: 1, at: f.mark(), life: .28, size: .12, to: 6 * power, color: c1, floor: false }); this.n.kick(f.at, 1.6 * power, f.root.rotation.y);
   }

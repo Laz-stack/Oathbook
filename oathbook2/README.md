@@ -27,7 +27,7 @@ The rebuild of Oathbook with the 2024 rules and real 3D. Its own app, its own pa
 | `src/land.js`, `textures.js` | The forest: ground, water, trees, grass, lamps, and the pixel patterns on them |
 | `src/sprites.js` | Stands the drawn figures in the 3D world: front, side or back, shadow, glow, breaking up |
 | `src/figures.js`, `effects.js`, `sound.js` | Figures and movements, spell effects, sound and music |
-| `src/rich/` | The upgraded test battle: `trial.js` (opens it, Upgraded/Today, light), `battle.js` (camera, slow motion, "Show me"), `show.js` (hits, elements, eight spells), `bits.js` (particles), `poses.js`, `sheets.js`, `figure.js` (more pictures for each figure), `wind.js`, `water.js`, `scenery.js`, `nature.js` (animals, leaves), `sounds.js`, `rich.js` (picture quality) |
+| `src/rich/` | The rich look of every fight and story picture: `battle.js` (camera, slow motion, blows), `show.js` (hits and spells), `figure.js`, `poses.js`, `sheets.js` (115 pictures for each figure from three sides, kept in the browser), `nature.js` (animals, leaves, smoke), `wind.js`, `water.js`, `scenery.js`, `bits.js` (particles), `sounds.js`, `rich.js` (picture quality) |
 | `src/app.js`, `ui.js`, `page/app.css` | Home screen, list of heroes, settings; small helpers for all screens |
 | `src/hero.js` | The hero brain: which choices there are (`needs`), and every number (`sheet`). No graphics |
 | `src/data/` | Facts in our own words: species, backgrounds, feats, gear, classes, spells |
@@ -55,9 +55,9 @@ node tests/story.test.mjs 7            # story rules with good, odd and broken a
 node tests/tale.test.mjs 412x915 7     # plays a story by tapping, with a stand-in Dungeon Master; all six sizes
 node tests/figures.test.mjs             # paints every monster in the browser
 node tests/look.test.mjs               # every monster has a figure
-node tests/trial.test.mjs 412x915 7 a   # the upgraded test battle; a: every show, b: swapping looks, saving
 MORE=1 node tests/foes.test.mjs        # also the 169 newer monsters, which the game hides until they are drawn
 node tests/play.test.mjs 412x915 7     # plays a whole fight by tapping; run for all six sizes, seeds 7 and 12
+node tests/rich.test.mjs 412x915 7       # the rich look: picture quality, camera, story pictures in every place
 ```
 
 Models only need a rebuild after a change in `blender/`: `BPY=<python with bpy, numpy, scikit-image> GT=<gltf-transform> bash blender/build.sh`

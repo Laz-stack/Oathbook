@@ -39,7 +39,8 @@ export class SpellFx {
 
   // ---- moments of a spell
   color(s) { return s?.fx?.[0]?.color || '#bcd0ff'; }
-  async gather(f, s) { const c = this.color(s); this.s.charge(); this.w.mood(.5, c, f.at); this.fx.circle(f, c, 1.1); this.fx.gather(f, 'staff_tip', c, .7); f.play('throw'); await wait(.86); wait(.7).then(() => this.w.mood(0)); }
+  soft(c) { return c; }
+  async gather(f, s) { const c = this.soft(this.color(s)); this.s.charge(); this.w.mood(.5, c, f.at); this.fx.circle(f, c, 1.1); this.fx.gather(f, 'staff_tip', c, .7); f.play('throw'); await wait(.86); wait(.7).then(() => this.w.mood(0)); }
   // a spell attack that flies at one target (the roll is already made)
   async shot(A, B, s, { hit: ok = true, type, quick } = {}) {
     if (!quick && A.now.loop) { A.play('push'); await wait(.45); } const r = s.fx[0], c = s.do.dmg?.type === 'pick' && DAMAGE[type] || r.color, a = quick ? hit(A) : A.mark().clone(), b = hit(B).add(ok ? V(0, 0, 0) : V(rnd(-.7, .7), rnd(.2, .7), rnd(-.7, .7))), end = () => { if (!ok) return; for (const q of s.fx.slice(1)) this.do({ ...q, color: s.do.dmg?.type === 'pick' ? c : q.color }, { from: A, targets: [B], small: true }); }; this.s.fly(); const k = r.kind;
@@ -68,7 +69,7 @@ export class SpellFx {
 
   // the whole spell: figure moves, then all parts of the recipe together
   async play(B, f, s, { targets = [], at, point, squares, x = {}, react, smite } = {}) {
-    const c = x.pick && DAMAGE[x.pick] || this.color(s), stay = s.do.zone || ['Flaming Sphere', 'Spiritual Weapon', 'Conjure Animals', 'Spirit Guardians'].includes(s.name); if (!smite) { this.w.mood(.5, c, f.at); if (react) { this.s.ward(); f.play('ward'); await wait(.22); } else { this.s.charge(); this.fx.circle(f, c, 1.6); if (at || targets[0] && targets[0] !== f) { this.fx.gather(f, 'staff_tip', c, .6); f.play('throw'); await wait(.88); } else { f.play('ward'); await wait(.5); } } }
+    const c = this.soft(x.pick && DAMAGE[x.pick] || this.color(s)), stay = s.do.zone || ['Flaming Sphere', 'Spiritual Weapon', 'Conjure Animals', 'Spirit Guardians'].includes(s.name); if (!smite) { this.w.mood(.5, c, f.at); if (react) { this.s.ward(); f.play('ward'); await wait(.22); } else { this.s.charge(); this.fx.circle(f, c, 1.6); if (at || targets[0] && targets[0] !== f) { this.fx.gather(f, 'staff_tip', c, .6); f.play('throw'); await wait(.88); } else { f.play('ward'); await wait(.5); } } }
     const X = { from: f, targets: targets.length ? targets : at || squares ? [] : [f], at: at || (targets[0] ? feet(targets[0]) : feet(f)), point, squares, r: x.area?.r || 1, x, s, B, main: true }; const parts = s.fx.map(q => x.pick && DAMAGE[x.pick] ? { ...q, color: DAMAGE[x.pick] } : q); await Promise.all(parts.map((q, i) => wait(i * .18).then(() => stay && i === 0 && STAYKIND.has(q.kind) ? null : this.do(q, X)))); this.w.mood(0); await wait(react ? .15 : .25);
   }
   do(q, X) { if (X.main && ['wave', 'sunburst', 'quake', 'tentacles', 'pillar'].includes(q.kind) && X.s.range === 'Self' && (X.s.do.area || X.s.do.near) && !X.point) X = { ...X, targets: q.kind === 'pillar' ? X.targets : [X.from], at: feet(X.from) }; X.at ??= feet(X.targets?.[0] || X.from); return LOOK[q.kind]?.call(this, q, X); }

@@ -1,10 +1,10 @@
 // Draws the big picture sheets of the richer look (115 pictures from three sides, and where every pixel looks) and keeps them for next time.
 import { CW, CH, FEET, relief, normals, toImage, turned } from '../art/kit.js';
 import { dress, posed, tipOf } from '../art/hero.js';
-import { PEOPLE, fake } from '../art/people.js';
+import { PEOPLE, fake, folkLook } from '../art/people.js';
 import { hasBeast, beastSheet } from '../art/beasts2.js';
 import { MONSTERS } from '../data/monsters.js';
-import { heroPoses, beastPoses, COUNT, AT, PARTS, FALL } from './poses.js';
+import { heroPoses, beastPoses, COUNT, AT, PARTS, FALL, DOWN } from './poses.js';
 
 const VERSION = 3, made = new Map(), canvasOf = (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h });
 // ---- pictures kept in this browser. If the browser does not allow it, they are simply drawn again
@@ -12,19 +12,22 @@ let store; const box = () => store ??= new Promise(ok => { try { const q = index
 const ask = (mode, f) => box().then(d => d && new Promise(ok => { try { const q = f(d.transaction('s', mode).objectStore('s')); q.onsuccess = () => ok(q.result); q.onerror = () => ok(null); } catch { ok(null); } }));
 const blob = c => new Promise(ok => c.toBlob(ok, 'image/png')), read = async b => { const im = await createImageBitmap(b, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }), c = canvasOf(im.width, im.height); c.getContext('2d').drawImage(im, 0, 0); return c; };
 async function keep(id, make) {
-  if (made.has(id)) return made.get(id); const job = (async () => {
+  if (made.has(id)) { const j = made.get(id); made.delete(id); made.set(id, j); return j; } while (made.size > 17) { const [k, j] = made.entries().next().value; made.delete(k); j.then(r => { r.sheet.map?.dispose(); r.sheet.relMap?.dispose(); }).catch(() => {}); }   // only the last ones stay in memory
+  const job = (async () => {
     const old = await ask('readonly', s => s.get(id)); if (old?.v === VERSION) try { const [canvas, rel, face] = await Promise.all([read(old.canvas), read(old.rel), read(old.face)]); return { ...old.more, sheet: { ...old.sheet, canvas, rel, face } }; } catch { /* draw it again */ }
     const r = await make(), { canvas, rel, face, ...sheet } = r.sheet, { sheet: _, ...more } = r; void _; Promise.all([blob(canvas), blob(rel), blob(face)]).then(([a, b, c]) => ask('readwrite', s => s.put({ v: VERSION, canvas: a, rel: b, face: c, sheet, more }, id))).catch(() => {}); return r;
   })(); made.set(id, job); job.catch(() => made.delete(id)); return job;
 }
 const pause = async t0 => { if (performance.now() - t0 > 14) { await new Promise(r => setTimeout(r)); return performance.now(); } return t0; };
 
-export async function heroRich(h, tell) {
-  const id = 'h' + JSON.stringify([h.look, h.species, h.cls, h.equip, h.pick?.line, h.pick?.size, h.art]); return keep(id, async () => {
-    const o = dress(h), up = o.short || 0, list = heroPoses(o), magic = o.main === 'Staff' || CAST.has(h.cls), skip = new Set(magic ? [] : ['raise', 'pray', 'slam'].flatMap(k => Array.from({ length: PARTS.find(q => q[0] === k)[1] }, (_, i) => AT[k] + i))), cols = 42, rows = Math.ceil(COUNT / cols), c = canvasOf(CW * cols, CH * rows * 3), g = c.getContext('2d'), rel = canvasOf(c.width, c.height), g2 = rel.getContext('2d'), tip = [[], [], []]; let t0 = performance.now(), face;
-    for (let r = 0; r < 3; r++) { let hurt; for (let i = 0; i < COUNT; i++) { const P = list[i]; if (skip.has(i)) { tip[r][i] = [0, 34]; continue; } relief.on = true; let f; if (P.fall != null) { hurt ??= posed(o, r, list[AT.hurtF + 1]); const [a, dx, dy] = FALL[P.fall]; f = turned(hurt, r === 1 ? -a : a, r === 1 ? -dx : dx, dy); } else f = posed(o, r, P); relief.on = false; const x = (i % cols) * CW, y = (r * rows + Math.floor(i / cols)) * CH; g.putImageData(toImage(f, o.pal), x, y); g2.putImageData(normals(f), x, y); tip[r][i] = P.fall != null ? [0, 20] : tipOf(o, r, i, P);
-      if (!r && !i) { face = canvasOf(34, 34); face.getContext('2d').putImageData(toImage(f, o.pal, 34, 34, 31, 23 + up), 0, 0); } const t1 = await pause(t0); if (t1 !== t0) { t0 = t1; tell?.((r * COUNT + i) / COUNT / 3); } } }
-    return { sheet: { canvas: c, rel, face, tip, cols, rows, cell: CW, feet: CH - FEET, rich: 1, plain: !magic }, size: 1 };
+// few: only the pictures that somebody in a story needs (stands, talks, lies down)
+const FEW = [...Array(12).keys()].map(i => AT.idle + i).concat([...Array(9).keys()].map(i => AT.aim + i), DOWN);
+export async function heroRich(h, tell, few = false) {
+  const id = (few ? 'f' : 'h') + JSON.stringify([h.look, h.species, h.cls, h.equip, h.pick?.line, h.pick?.size, h.art]); return keep(id, async () => {
+    const o = dress(h), up = o.short || 0, list = heroPoses(o), magic = o.main === 'Staff' || CAST.has(h.cls), skip = new Set(magic ? [] : ['raise', 'pray', 'slam'].flatMap(k => Array.from({ length: PARTS.find(q => q[0] === k)[1] }, (_, i) => AT[k] + i))), N = few ? FEW.length : COUNT, cols = few ? N : 42, rows = Math.ceil(N / cols), c = canvasOf(CW * cols, CH * rows * 3), g = c.getContext('2d'), rel = canvasOf(c.width, c.height), g2 = rel.getContext('2d'), tip = [[], [], []]; let t0 = performance.now(), face;
+    for (let r = 0; r < 3; r++) { let hurt; for (let j = 0; j < N; j++) { const i = few ? FEW[j] : j, P = list[i]; if (skip.has(i)) { tip[r][i] = [0, 34]; continue; } relief.on = true; let f; if (P.fall != null) { hurt ??= posed(o, r, list[AT.hurtF + 1]); const [a, dx, dy] = FALL[P.fall]; f = turned(hurt, r === 1 ? -a : a, r === 1 ? -dx : dx, dy); } else f = posed(o, r, P); relief.on = false; const x = (j % cols) * CW, y = (r * rows + Math.floor(j / cols)) * CH; g.putImageData(toImage(f, o.pal), x, y); g2.putImageData(normals(f), x, y); tip[r][i] = P.fall != null ? [0, 20] : tipOf(o, r, i, P);
+      if (!r && !i) { face = canvasOf(34, 34); face.getContext('2d').putImageData(toImage(f, o.pal, 34, 34, 31, 23 + up), 0, 0); } const t1 = await pause(t0); if (t1 !== t0) { t0 = t1; tell?.((r * N + j) / N / 3); } } }
+    return { sheet: { canvas: c, rel, face, tip, cols, rows, cell: CW, feet: CH - FEET, rich: 1, plain: !magic, ...(few ? { at: Object.fromEntries(FEW.map((i, j) => [i, j])) } : {}) }, size: 1 };
   });
 }
 const CAST = new Set(['Bard', 'Cleric', 'Druid', 'Paladin', 'Ranger', 'Sorcerer', 'Warlock', 'Wizard', 'Monk']);
@@ -40,3 +43,5 @@ export async function monsterRich(n, tell) {
 export async function richLook(c, tell) {
   if (c.kind === 'hero' && !c.beast) return heroRich(c.h, tell); const m = c.beast ? MONSTERS[c.beast.name || c.beast] || c.beast : c.m, n = m.like || m.name; let r = canRich(n) ? await monsterRich(n, tell) : { ...await monsterRich(m.type === 'undead' ? 'Skeleton' : 'Doppelganger', tell), size: SIZE[m.size] || 1 }; if (m.like && MONSTERS[n] && MONSTERS[n].size !== m.size) r = { ...r, size: r.size * SIZE[m.size] / SIZE[MONSTERS[n].size] }; r.faint ??= 0; return r;
 }
+// somebody the heroes meet in a story
+export async function folkRich(p) { const f = folkLook(p.look, p.folk, p.name); return f && { ...await heroRich(f, null, true), size: p.look === 'Commoner' && /halfling|gnome/i.test(p.folk || '') ? .84 : 1 }; }

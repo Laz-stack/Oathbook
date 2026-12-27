@@ -7,6 +7,7 @@ import { rich } from './rich/rich.js';
 import { BEND, setBend } from './rich/wind.js';
 import { FRAG as WET, more } from './rich/water.js';
 import { scenery, farther, MARKS, MARKHEAD } from './rich/scenery.js';
+import { places } from './rich/places.js';
 
 export const OUT = 16;                // how far the forest goes on around the board
 const RES = 8, WATER = -.17;          // height points per square, water level
@@ -44,7 +45,7 @@ export function pix(kind, { ppu = 44, rough = .88, bump = 1, tint = '#fff', part
 export const THEMES = {
   forest: { tex: ['grass', 'dirt', 'pave', 'rock'], out: 'wood', tufts: 1, scene: 1 }, road: { tex: ['grass', 'dirt', 'pave', 'rock'], out: 'wood', tufts: 1 }, village: { tex: ['grass', 'dirt', 'cobble', 'rock'], out: 'wood', tufts: .7 },
   swamp: { tex: ['moss', 'mud', 'pave', 'rock'], out: 'wood', tufts: 1.1, set: 'swamp' }, snow: { tex: ['snow', 'ice', 'pave', 'rock'], out: 'wood', tufts: .1, set: 'snow' }, desert: { tex: ['sand', 'sand', 'sbrick', 'dune'], out: 'dunes', tufts: .08, set: 'dry' },
-  cave: { tex: ['cave', 'mud', 'slab', 'scale'], in: 1, wall: 'scale', stones: 1 }, crypt: { tex: ['slab', 'mud', 'pave', 'dbrick'], in: 1, wall: 'dbrick' }, dungeon: { tex: ['cobble', 'mud', 'slab', 'dbrick'], in: 1, wall: 'dbrick' }, hall: { tex: ['wood', 'pave', 'slab', 'dbrick'], in: 1, wall: 'plaster' },
+  cave: { tex: ['cave', 'mud', 'slab', 'scale'], in: 1, wall: 'scale', stones: 1 }, crypt: { tex: ['slab', 'mud', 'pave', 'dbrick'], in: 1, wall: 'dbrick' }, dungeon: { tex: ['pave', 'mud', 'slab', 'dbrick'], in: 1, wall: 'dbrick' }, hall: { tex: ['wood', 'pave', 'slab', 'dbrick'], in: 1, wall: 'plaster' },
 };
 export class Land {
   constructor(board, data) { this.board = board; this.data = data; this.theme = data.theme || 'forest'; this.T = THEMES[this.theme]; this.group = new THREE.Group(); this.uGround = {}; this.trees = []; this.cards = {}; this.trunks = []; this.lamps = []; this.far = { value: 1 }; this.fade = new THREE.DataTexture(new Uint8Array(128 * 4).fill(255), 128, 1); this.fade.needsUpdate = true; this.heights(data); }
@@ -68,7 +69,7 @@ export class Land {
   pos(x, y, up = 0) { return [x - this.board.w / 2, this.h(x, y) + up, y - this.board.d / 2]; }
 
   build(pieces, uCells) {
-    seed = 7; this.kinds(); this.ground(uCells); this.waterPlane(); this.props(pieces); if (this.T.scene) this.bridge(); this.walls(); this.woods(); if (rich.on) scenery(this, R, noise); if (!this.T.in) this.backdrop(); this.finish(); return this.group;
+    seed = 7; this.kinds(); this.ground(uCells); this.waterPlane(); this.props(pieces); if (this.T.scene) this.bridge(); this.walls(); places(this, R, noise); this.woods(); if (rich.on) scenery(this, R, noise); if (!this.T.in) this.backdrop(); this.finish(); return this.group;
   }
   // where there is earth, old paving, or grass: red = earth, green = paving
   kinds() {
@@ -114,7 +115,7 @@ export class Land {
     const [kind, x, y, rot, scale] = t, P = PROPS[kind], tall = P.tall, fade = tall ? { value: 1 } : undefined, g = new THREE.Group(), by = {}; seed = Math.floor(x * 97 + y * 131) + 7;
     const add = (tex, geo, tint = '#fff') => { geo = geo.index ? geo.toNonIndexed() : geo; geo.deleteAttribute('uv'); (by[tex + tint] ??= { tex, tint, L: [] }).L.push(geo); }; const extra = P.make(add, R, t) || {};
     for (const { tex, tint, L } of Object.values(by)) { const geo = mergeGeometries(L); geo.computeVertexNormals(); const m = new THREE.Mesh(geo, tex === 'glow' ? new THREE.MeshBasicMaterial({ color: new THREE.Color(tint).multiplyScalar(2.2) }) : tall ? pix(tex, { tint, fade }) : this.mats[tex + tint] ??= pix(tex, { tint })); m.castShadow = tex !== 'glow'; m.receiveShadow = true; g.add(m); }
-    g.position.set(...this.pos(x, y, -.03)); g.rotation.y = rot; g.scale.setScalar(scale); this.group.add(g); if (tall) this.trees.push({ at: g.position.clone(), h: tall * scale, r: (P.r || .5) * scale, fade, seen: 1 }); if (extra.light) { const [lx, ly, lz, col, size] = extra.light, v = new THREE.Vector3(lx, ly, lz).applyEuler(g.rotation).multiplyScalar(scale).add(g.position); this.lamp(v.x, v.y, v.z, col, 1, size); if (extra.fire) (this.fires ??= []).push([v, extra.fire * scale]); }
+    g.position.set(...this.pos(x, y, (t[7] || 0) - .03)); g.rotation.y = rot; g.scale.setScalar(scale); this.group.add(g); if (tall) this.trees.push({ at: g.position.clone(), h: tall * scale, r: (P.r || .5) * scale, fade, seen: 1 }); if (extra.light) { const [lx, ly, lz, col, size] = extra.light, v = new THREE.Vector3(lx, ly, lz).applyEuler(g.rotation).multiplyScalar(scale).add(g.position); this.lamp(v.x, v.y, v.z, col, 1, size); if (extra.fire) (this.fires ??= []).push([v, extra.fire * scale]); }
   }
   // walls of rock or brick, in pieces of 3 x 3 squares that dissolve when they are in the way
   walls() {
