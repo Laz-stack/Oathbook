@@ -1,41 +1,94 @@
-# A sample for the ground rules of each type of figure. Our own drawing: no pixel is taken from another game. draw() gives the picture.
-# Goblin: a head as big as Bram's on a small hunched body, long ears, hooked nose, big yellow eyes, crude blade held low.
-from form import Form
-from family import BOX, LINE
-def draw():
-    A = Form(54, 42, BOX, 2, 2.4, .9)
-    # far arm thrown back, claws open
-    A.tone(.8, -.02); A.limb('18,23.6,2.2 12.6,24.6,1.8 9.4,22,1.5 8,18.4,1.2', 'gob'); A.fold('16,22.4,.5 11.6,23.2,.5 9,20,.4', .16); A.tufts('8.2,18.6,285,4,1.5 7,18.8,250,3.8,1.5 6.6,19.8,215,3.6,1.4 9,19.4,330,3.4,1.3', 'gob', .08)
-    # far leg pushing off
-    A.limb('17.6,31,3.2 13.4,34.6,2.5 11,37.6,1.7 9.6,40,1.4', 'gob'); A.fold('15.6,30.4,.7 11,36,.5', .16); A.shape('8,39 11,39.4 14.4,41 14.4,42.4 8.4,42.4 6.8,40.6', 'gob', 1)
-    A.tone()
-    # near leg, folded
-    A.limb('21,31.6,3.6 27.4,33.4,3 28.4,35.6,2.4', 'gob', .3); A.fold('22,29.6,.7 28.6,32,.7', .16); A.fold('24,34.4,.6 25.6,31.4,.5', -.24)
-    A.limb('28,35.4,2 25.8,38.4,1.6 26.4,40.4,1.5', 'gob', .3); A.shape('24.8,39.4 28,39.4 32.6,41 33.2,42.4 24.8,42.4', 'gob', 1.2, .2); A.fold('28.6,42.4,.3 28.4,41.2,.3|31,42.4,.3 30.8,41.2,.3', -.4)
-    # hunched trunk
-    T = A.shape('15,22.6 18.4,18.6 24,17.4 28.4,20 28.6,25 26,30 22.6,33 16.8,32.6 14.4,28', 'gob', 3.4, .35); A.fold('26.4,23,.7 27.6,26,.6|24.6,27.4,.5 27.6,26.6,.4|24.4,29.4,.5 26.6,28.8,.4', -.22); A.fold('16.6,22,.8 20,19.4,.8', .1); A.fold('17,25,.7 17.6,30,.7', -.2)
-    A.limb('23.6,17.6,.8 21,24,.8 17.4,28.6,.8', 'leather', .3, T); A.fold('23.4,17.6,.35 20.8,24,.35 17.2,28.4,.35', .25)
-    G = A.zig('15,30.6 27,30.6 28.4,34.4 26,33.6 25,37.4 22.8,34.8 21,38.4 19,35 16,37 15.8,33.6', 'red', 1.6, .3); A.fold('18,31,.6 17.6,35.6,.5|22,31,.6 21.4,37,.5|26,31,.5 25.4,35.4,.4', .22); A.fold('20,31,.5 19.6,35,.4|24,31,.5 23.6,35.4,.4', -.34)
-    A.limb('15.4,30.4,1.05 21,31.2,1.1 27,30.2,1', 'leather', .3); A.fold('16,29.8,.4 26,29.8,.4', .16)
-    # long ears behind, head pushed forward
-    A.zig('29,13.4 22,10 15,4.6 9.4,3 13,7.6 18.6,13 27,17.6', 'gob', 1.4, .3); A.fold('27,13,.6 20,9.6,.6 13,4.8,.4', .14); A.zig('27,15.4 21,11.8 15,6.8 19.4,12 26,16.6', 'red', 1, 0)
-    h = A.shape('26,12 29,7.6 34.4,6 39.4,7.6 42,11.4 42,16 39.4,19.6 34,20.8 29,19.4 26,16', 'gob', 4, .45); A.fold('28,11,1.2 28.6,16,1.2 32,19.6,1', -.24); A.fold('31,10.4,.5 34.6,9.4,.5 38,10,.4|32.4,12.6,.45 35,11.8,.45', -.2); A.fold('32,7.6,.6 36,7.2,.6', .14); A.fold('30,14,.6 32.6,16.4,.6', .14)
-    A.shape('39.6,11 42.4,12 45.4,14.6 47,18.2 45,18 42,16.6 39.6,15.6', 'gob', 1.6, .3, b=.08)
-    # near arm and fist
-    A.zig('32.6,33 36,30.4 41,28.4 46,25 52.4,23.8 49.8,27.4 45,30 40,32.4 34.4,35', 'steel', 1.6, .3); A.fold('35,31.6,.5 41,28.8,.6 46,25.6,.5 51.6,24.2,.4', .45); A.fold('36,33.8,.6 43,31,.6 49,27,.4', -.25)
-    M = A.limb('21,22.4,3.2 20,26.6,2.5 22.4,30.4,2.1 27,31.8,1.9 30.4,32.2,1.7', 'gob', .45); A.fold('20,20.8,.9 19,25.6,.7', .12); A.fold('22.6,24.6,.6 22,28,.5', -.22); A.fold('23,29.2,.5 28,30.8,.5', .14)
-    A.limb('26.4,31.8,2 28.4,32,2', 'leather', .25); A.fold('27.4,30,.35 27.2,33.6,.35', -.35); A.limb('30.6,32.2,1.9 32.2,32.6,1.7', 'gob', .3); A.fold('31.4,30.8,.3 31.6,33.8,.3|32.8,31.2,.3 33,34,.3', -.35)
-    key = dict(k=None, b=('gob', 0), c=('gob', 1), d=('gob', 2), e=('gob', 3), f=('gob', 4), g=('gob', 5), h=('gob', 6), w=('skin', 5), y=('gold', 3), Y=('gold', 1), a=('dk', 0), m=('red', 0), n=('red', 2))
-    A.grid(32, 13, key, '''
-.bb...bb.
-.aaabaaa.
-.aayabayb
-.dyyaeyyf
-eddcefggh
-fmmmmmmmc
-ewmmwmmw.
-dcmnnnmd.
-.dwmmwdc.
-..ccddc..
-''')
-    return A.image(.87, line=LINE)
+# Goblin, every pixel by hand. Our own drawing and our own pose: about to jump, jagged blade swung up behind him, claw reaching for you.
+from hand import build
+COL={'1':'191f16','2':'2c3724','3':'485631','4':'6f7b40','5':'a0a75f','6':'dad79a','p':'5a2c2c','q':'99584e','m':'3a1014','Y':'f4d65c','o':'b8701c'}
+HEAD='''
+.........kkkk............
+......kkkDECAkk..........
+.....kCDEEDCBCAk......kk.
+kk..kCDEDCDCBBBAk..kkk3k.
+k3kkkBCihCBCihBAkkk3443k.
+k34kkghggghhggAAk344p4k..
+.k23kkk665kkkk4324qpp3k..
+..k2kYk465kYYk432pqp2k...
+...k4ow566koYw43qpp2k....
+...k35466434454321kk.....
+...k2445655443432k.......
+...k2k344kkkkwk32g.......
+....kwkkkwmwmkk32ih......
+....k3wmmmmmk432kg.......
+.....k334wk4432k.........
+......kkk3332kk..........
+.........kkkk............'''
+TORSO='''
+..kkkkkkk...
+.k2334ACDCAk
+k2N44NCDEDCk
+k24N5NBCDCAk
+k344554ABAAk
+.k3434CDA21k
+.k243CDB32k.
+.kk3CDB42Ak.
+.kBCDihCDBk.
+.kABChgBCAk.
+.kbcbkccbak.
+.kbcdkbcbak.
+..kbck.kbbk.
+..kck...kbk.
+...k.....k..'''
+LEG1='''
+....kkkk.
+..kk3443k
+.k34554k.
+.k3454k..
+.k243k...
+..k33k...
+..kMNk...
+..kNMk...
+.k3443k..
+k45433k..
+kkkkkkk..'''
+LEG2='''
+kkkk.....
+k3332k...
+.k34432k.
+..kk3432k
+....k332k
+....k32k.
+...kLMk..
+...kMLk..
+..k2332k.
+..k34332k
+..kkkkkkk'''
+ARM1='''
+.N.N..........
+N5k4kk........
+.k554kkkkk....
+N5545BCk433kk.
+.kk34CBk44433k
+..Nk3kkk34332k
+...N....kkkkk.'''
+ARM2='''
+....k454k
+....k554k
+....kCBCk
+....kBCBk
+kkkk.k43k
+3443kk43k
+344544332
+k3345433k
+.kk3332k.
+...kkkk..'''
+BLADE='''
+........kkkk
+.......kZzyk
+......kZzyxk
+.....kZzyyxk
+.....kZkyyk.
+....kZzyyxk.
+...kkZzyxk..
+...kZzyyxk..
+...kZzyxk...
+..kghhhgk...
+...kkCAk....
+....kDBk....'''
+def draw(right=False): return build(42,37,COL,[(24,0,BLADE),(24,25,LEG2),(24,11,ARM2),(15,15,TORSO),(11,25,LEG1),(4,18,ARM1),(4,1,HEAD)],right)
