@@ -1,12 +1,13 @@
-# Sample figures: one family
+# Sample figures
 
 Waiting for the owner's review. Not in the game yet.
 
-Rules so far (from the owner's feedback):
-- Everybody comes from the same paint box, the same dark outline and the same sizes: `family.py`. Bram is the measure.
-- Dark colours, light only in small places. People are about 3 heads tall with clear eyes two pixels high.
-- Every arm, leg and fold is round and lit from above (`form.py`). Few flat areas.
-- A standing figure is always ready to fight.
-- A new figure is always checked next to Bram in the fight before it is shown.
+The target look is the row of six Octopath heroes the owner sent. `bandit.py` is the first figure made for it:
+- Every pixel is placed by hand, no painting tool.
+- Slim body about 18 to 20 pixels wide and 39 high, head about 14 high.
+- Face almost white where the light hits, brows as short dark dashes, eyes two pixels high with a white pixel beside them.
+- Hair in single light and dark strands. Clothes with four or five small items (shoulder plate, sash, buckle, cuffs, wraps).
+- Colours a bit dusty, big steps between light and dark, brightest on the face and chest.
+- Checked in a row with the reference before it is shown.
 
-`bandit.py`, `goblin.py`, `wolf.py`: `draw()` gives the picture. Bram is in `../heroes/`.
+`goblin.py` and `wolf.py` (with `form.py` and `family.py`) are the older way and do not fit this look yet.

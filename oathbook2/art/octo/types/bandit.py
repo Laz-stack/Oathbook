@@ -1,64 +1,70 @@
-# A sample for the ground rules of each type of figure. Our own drawing: no pixel is taken from another game. draw() gives the picture.
-# Same body as Bram: big head, short strong body. Ready to strike: deep step forward, sabre pulled back, knife out as a guard, face hidden by the scarf.
-from form import Form
-from family import BOX, LINE
-def draw():
-    A = Form(62, 58, BOX, 4, 1); up = lambda y: setattr(A, 'oy', y)
-    # far leg, stretched back
-    A.tone(.8, -.03)
-    A.limb('25.4,41,3 19.6,46,2.5 15.8,50.4,1.9', 'trou'); A.fold('23.6,40.6,.7 17,47.6,.6', .18); A.fold('21.6,48.6,.6 19,45.4,.6', -.25)
-    A.limb('16.4,49.4,1.7 14.8,52.2,1.5', 'leather'); A.shape('13,51.6 16,51.8 18,54.2 17.6,55.6 13.6,55.4 12,53.4', 'leather', 1.4)
-    # far arm with the knife
-    up(-2)
-    A.tone(.92, 0)
-    A.limb('34,36,2.4 38.6,38.6,2.1 41.4,37.6,1.7', 'coat'); A.fold('35,34.8,.6 39,37,.6', .16); A.fold('38,40,.6 38.6,37,.5', -.25); A.zig('38,39.6 41.4,39.4 39.8,43 38.6,41.2 36.8,43', 'coat', 1)
-    A.tone(); A.limb('42,37.2,1.7 44.2,35.4,1.6', 'skin'); A.fold('42,38.6,.5 45,36.8,.5', -.3)
-    A.zig('44.4,33.8 46,32 53,28.2 50.4,31.8 46.4,35', 'steel', 1); A.fold('46,32.4,.5 52.6,28.6,.4', .5); A.fold('46.4,34.6,.5 50.4,31.8,.4', -.3)
-    # coat tail
-    up(-1)
-    C = A.zig('24,40 19,42 13.4,43.6 6.6,44 10,46 5.4,49.4 10.6,49 9.4,52.8 14.4,50.8 15.4,54 19,50.4 21.6,53 25.6,48.6 30,44', 'coat', 2.4, b=-.08)
-    A.fold('23.4,42,.9 17,45.4,.8 9,48.4,.5|25,44,.9 19.6,48.6,.8 15.4,52.4,.5|21,42.4,.5 14,44.6,.5 9,45,.4', .26, C); A.fold('23,43.6,.8 16,47.4,.7 10.4,51,.5|26,45.4,.8 21.4,50,.6|19,43.8,.6 11.6,46.6,.6', -.36, C)
-    # near leg, bent knee
-    up(1)
-    F = A.limb('28.4,41,3.3 34.6,43.4,2.9 36.8,46.6,2.4', 'trou', .3); A.fold('29,39.6,.7 35.6,42.2,.7', .14); A.fold('33.4,46.4,.7 34,42.6,.6|30.6,44.6,.7 31,41,.6', -.26)
-    A.limb('36.8,47.4,1.9 36.4,52,1.6', 'leather', .3); A.shape('34.8,51 37.8,51 39.6,53.6 41,54.8 40.8,55.6 34.8,55.6', 'leather', 1.6, .2); A.fold('37.4,49,.6 37.4,52,.5 40.6,54,.4', .22); A.fold('34.4,50.8,.4 38.4,50.4,.4|34.4,55.4,.5 42,55.4,.4', -.3)
-    A.limb('34.6,46.6,1.1 37,46.4,1.2 39,47,1', 'lt', .3); A.fold('34,46.8,1.5 39.6,46.8,1.5', -.22); A.fold('35.8,45.8,.3 35.6,48,.3|38,46,.3 38,48.2,.3', -.3)
-    # trunk
-    up(-2)
-    B = A.shape('24.4,34.6 28,32.6 33.6,33 36,36 34.6,40 32,44.4 23.6,44.4 23,39', 'coat', 3)
-    A.shape('30.6,34 34.4,34 34.4,38.6 32,42.6 29.8,42 30.6,38', 'skin', 2, .3, B); A.fold('32.4,35,.4 31.4,42,.4', -.22); A.fold('31,39.4,.4 33.8,39,.4', -.18)
-    l = A.shape('24.4,34.6 28.6,32.8 31.6,34 30.2,38.4 30.6,42.6 29.6,44.4 23.6,44.4 23,39', 'coat', 2.2, .3, B); A.fold('29.8,34.6,.6 28.8,38.6,.6 29.4,42.6,.5', .28); A.fold('27.4,35.6,.7 26.6,40,.7 27.4,43,.5', -.24)
-    A.limb('23.8,43,1.1 28.6,44,1.15 32.8,42.8,1', 'leather', .4); A.fold('24,43.6,1.2 32,43.6,1.2', -.12); A.dots('34,41 35,41', 'gold', 2); A.dots('34,42 35,42', 'gold', 1)
-    J = A.zig('24,44 30,44.6 28.8,47.6 26.6,50.6 24.6,47.8 21.6,50.4 21.6,47', 'coat', 1.8, .3); A.fold('26.6,45,.6 23.6,48.6,.5|29,45.4,.5 27,49,.4', .26); A.fold('27.6,45.4,.5 25.4,48.4,.4', -.34)
-    A.zig('30.4,44.4 33.4,43.6 35.6,46 33.8,46.2 33.4,48.4 31.4,46.6', 'coat', 1.2, .3)
-    # scarf tail in the wind
-    A.zig('28,34 23,33 17,35.6 11.6,34 6,36.6 9,37 6.6,39.6 12.4,37.6 18,38.4 25,36.4', 'red', 1.4, .2, b=-.16); A.fold('24,34.6,.5 17,36.8,.5 10,36.4,.4', .2)
-    K = A.zig('29,32 25,30.4 21,31.6 16,28.6 11,29.6 5.6,26.4 2,27 4.6,28.8 1,31 6.4,31.6 5,33.6 11,33 16,32.6 21,35.4 28,35.6', 'red', 1.7, .3); A.fold('27,32,.7 21,33,.7 16,30,.6 10,30.8,.5 4,28,.4', .24); A.fold('26,34.6,.6 21,34.6,.6 16,32,.5 9,32.4,.4', -.3)
-    # near arm, sabre
-    w = A.zig('17,26 15.4,21.6 12.6,17 8.4,13 3.4,10.4 9,10.2 13.6,12.6 17.2,16.8 19.2,21 20,25.4', 'steel', 1.4, .3); A.fold('18.6,24,.7 16.6,18,.7 12.6,13.2,.6 6.4,10.6,.4', .5); A.fold('16.6,23.4,.6 13.8,18,.6 9.6,13.6,.5', -.3)
-    A.limb('15.4,26.8,.9 21.4,25.4,.9', 'gold', .3)
-    N = A.limb('26,36,3.2 21.6,36.4,2.8 18.4,35.4,2.3', 'coat', .4); A.fold('26,33.6,.7 20,34,.6', .12); A.fold('24.6,38.6,.6 23.4,34.4,.5|21,38.6,.6 20.8,34.6,.5', -.3)
-    A.zig('16.4,36 21,38 20.4,41 18.4,39.4 16.6,41.4 15.2,38.4', 'coat', 1, .2)
-    A.limb('18,35,2.2 18.2,31.6,1.9', 'leather', .3); A.fold('16,33,.4 20,32.4,.4', -.35); A.limb('18.2,29.6,1.8 18.6,28,1.75', 'skin', .3); A.fold('16.8,29.2,.35 20.2,28.6,.35', -.3)
-    # head: the same head as Bram, wild dark hair, scarf over mouth and nose
-    key = dict(k=None, a=('hair', 0), b=('hair', 1), c=('hair', 2), d=('hair', 3), e=('hair', 4), p=('skin', 0), q=('skin', 2), r=('skin', 3), s=('skin', 4), w=('skin', 5), y=('gold', 2), g=('gold', 0), l=('red', 0), m=('red', 1), n=('red', 2), o=('red', 3), O=('red', 4))
-    A.tufts('26,22.4,190,5.4,3.4 25,25,182,6.4,3.4 25.6,27.6,168,5,3', 'hair', -.12); A.tufts('25.6,22.2,190,4,1 24.6,24.8,182,5,1', None, .2)
-    A.grid(27, 17, key, '''
-...........kk......
-.....kk.kkcdk......
-..kkkbckccddckkk...
-.kabbccddcdddedckk.
-...kabbcddccdeddcbk
-kkkabcbcddcbcddedck
-.kabbbbcdcabcdcdck.
-kabbkabcbaabcbcdbk.
-..kkabbabaabababk..
-.kkabbappbarbabkk..
-kaakabaqaarsaakk...
-.kkkabrqwyssywk....
-..k.kbqqwassask....
-....kmnnoooonnk....
-....klmnoOOoomk....
-.....klmnnnoml.....
-''')
-    return A.image(.94, line=LINE)
+# Bandit, every pixel by hand. Our own drawing: no pixel is taken from another game.
+# The look the owner chose: slim 18 pixel body, almost white light on the face, hair in single strands, four or five small items on the clothes.
+# He is drawn facing left. draw(True) turns him to the right, which is how the game keeps its pictures.
+from PIL import Image
+C=dict(k='181818',**{'1':'23160f','2':'35211a','3':'4f3529','4':'704e3c','5':'9b765d','6':'d3b594'},
+ p='5a2c14',q='96582a',r='d09448',s='f4cc88',w='f8f8e0',W='b4aeb0',e='2a0f10',f='6d3a18',
+ a='3a1014',b='6c241f',c='a0442f',d='cc7450',
+ A='241714',B='402a22',C='604236',D='8c6a50',E='c6a681',t='202226',u='33363b',v='4d5258',V='74797c',
+ L='574d45',M='8b8071',N='bbae97',O='e8dfc8',x='48515c',y='838d96',z='b9c0c3',Z='f4f4ea',g='5a421c',h='a17d38',i='ecd084')
+BODY='''
+.......k1221........
+.....k1233232221k...
+.....132443233231...
+..k12334323443221k..
+...234532453234321k.
+..23453234532433231.
+..3454325433243232k.
+.k254r344s245324221.
+..24rr342rs2342321k.
+..23qrs32rsq1343211.
+...2ksskkkr2sq2321k.
+...kewseWwq2rp321k..
+...kswsfwsrq21k2k...
+...kbcddcdccbbakk...
+...kabcdddcdcbbak...
+...kkabcccdcbbaaktk.
+..tuvkaabbcbaBCDBAk.
+.kuvVukaMNbakBDEEDBk
+.kuVvtkNONMAktuvVvuk
+.ktutkkMNghAkttuuvtk
+.kBCAkuMhgMAkACDCBAk
+.kCDBkvhgNMtAkBCDCBk
+.kBCBkbcddcbakABCCAk
+.khihkaBiihbakkhiihk
+kqsrqkbAghBCDkAkrssk
+krssrkcbBkBDECkkrsqk
+.kqrkkbcbkACDBAkkqk.
+..kBAkucdkktuuAkCCBk
+..kABkvucbkuvutkBDBk
+.kBCAkuvtbkkuvukACCk
+.kACBkvVuk..kuvtkBDk
+.kABkuvvk....kuvtkAk
+..kkkLNMk....kutvkk.
+...kMOMLk....kLNMLk.
+...kLNMAk....kMONLk.
+..kABDBk.....kLMNAk.
+.kBCECBk......kBDBAk
+.kkkkkkk......kCDECk
+..............kkkkkk'''
+TAIL='''
+........kk..
+.....kkkcdk.
+.kkkkbcdcbk.
+bcdcddcbak..
+abbccbbak...
+kaabbak.....
+..kbcbak....
+...kbccbk...
+....kabbk...
+.....kkk....'''
+BLADE={4:(2,'kk'),5:(2,'kZk'),6:(2,'xZk'),7:(2,'xZyk'),8:(2,'xZzk'),9:(3,'xZyk'),10:(3,'xZzk'),11:(4,'xZyk'),12:(4,'xzZyk'),13:(5,'xZzk'),14:(6,'xZyk'),15:(6,'xzZyk'),16:(7,'xZzyk'),17:(8,'xZzk'),18:(9,'xZyk'),19:(9,'xyZyk'),20:(10,'xzZyk'),21:(11,'xyzyk'),22:(10,'khihgk'),23:(12,'kghihk')}
+def put(im,x,y,rows):
+    for j,r in enumerate(rows):
+        for i,c in enumerate(r):
+            if c!='.' and 0<=x+i<im.width and 0<=y+j<im.height: im.putpixel((x+i,y+j),tuple(int(C[c][n:n+2],16) for n in(0,2,4))+(255,))
+def draw(right=False):
+    im=Image.new('RGBA',(48,42)); put(im,29,12,TAIL.strip('\n').split('\n'))
+    for y,(x,r) in BLADE.items(): put(im,x,y,[r])
+    R=BODY.strip('\n').split('\n'); assert all(len(r)==20 for r in R),[ (i,len(r)) for i,r in enumerate(R) if len(r)!=20]
+    put(im,14,1,R); return im.transpose(Image.FLIP_LEFT_RIGHT) if right else im
