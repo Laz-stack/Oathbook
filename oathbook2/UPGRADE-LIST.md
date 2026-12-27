@@ -85,6 +85,15 @@ Order was: the list, then one test battle, then the whole game.
 - **[x]** All 209 Large, Huge and Gargantuan monsters drawn again in the new way, 41 moments each, packed as pictures so the phone draws nothing itself
 - **[x]** On the page since 27 December 2026, together with the small monsters of groups 3 to 8 (44 of 44 tests passed)
 
+## 9. New sounds and music (made with chirp, `art/sound/`)
+The owner chose `fire_big` ("One huge blast") and `roar_dragon` ("Mixed") from the samples. Listed for the owner on 27 December 2026, waiting for a yes to build.
+- **[ ]** Step 1, spells: fire as chosen, then the other 19 kinds of magic just as strong, each with its own character
+- **[ ]** Step 2, voices: the mixed roar for dragons; other voices for beasts, undead, demons, giants, spirits and swarms, deeper when bigger
+- **[ ]** Step 3, fights: weapons, armor, blocks, steps, dice, breaking things
+- **[ ]** Step 4, music: calm, town, danger, battle, boss, wild boss; short pieces for victory, defeat, level up and quests
+- **[ ]** Step 5: places and weather, then volume sliders for music and sounds, all tests, the owner's page
+- Ideas the owner has not decided on: heroes and small monsters in the new detailed way too; an app for the phone; the first check with the real Dungeon Master; the few powers under README "What is simplified"
+
 ## Limits, said plainly
 - Everything is drawn by code. It gets much richer, but not equal to a game by a big art team
 - The first opening takes longer, and a phone can get warm on "Beautiful"
