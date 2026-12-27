@@ -1,5 +1,5 @@
 // Every class power of levels 6 to 20 with a button is pressed once in a small field, then the fight goes on for two rounds, saved and opened in between.
-import { readFileSync } from 'fs'; import { Play } from '../src/fight/ai.js'; import { FEATURES } from '../src/fight/acts.js'; import { Field } from '../src/fight/board.js'; import { MONSTERS } from '../src/data/monsters.js'; import * as H from '../src/hero.js'; import { dice, seeded } from '../src/rng.js';
+import { readFileSync } from 'fs'; import { Tricks as Play } from '../src/fight/tricks.js'; import { FEATURES } from '../src/fight/acts.js'; import { Field } from '../src/fight/board.js'; import { MONSTERS } from '../src/data/monsters.js'; import * as H from '../src/hero.js'; import { dice, seeded } from '../src/rng.js';
 const [, , only = '', show = ''] = process.argv, B = new Field(JSON.parse(readFileSync(new URL('../models/forest.json', import.meta.url)))); let bad = 0, n = 0; const ok = (v, t) => { n++; if (!v) { bad++; console.log('FAIL', t); } };
 const hero = (cls, sub, level, seed = 3) => { const rnd = seeded(seed), h = H.quickHero({ cls, level, rnd }); if (sub) { h.pick.sub = [sub]; H.tidy(h); H.autofill(h, rnd); H.startGear(h); } return h; };
 const rage = async (f, c) => { await f.act(c, 'rage'); c.bonus = 1; }, dark = f => { f.light = 'dim'; };

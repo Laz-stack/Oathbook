@@ -1,5 +1,5 @@
 // Every monster fights once against four sturdy heroes: nothing breaks, it acts, and its special tricks are really used.
-import { readFileSync } from 'fs'; import { Play } from '../src/fight/ai.js'; import { Field } from '../src/fight/board.js'; import { MONSTERS } from '../src/data/monsters.js'; import * as H from '../src/hero.js'; import { dice, seeded } from '../src/rng.js';
+import { readFileSync } from 'fs'; import { Tricks as Play } from '../src/fight/tricks.js'; import { Field } from '../src/fight/board.js'; import { MONSTERS } from '../src/data/monsters.js'; import * as H from '../src/hero.js'; import { dice, seeded } from '../src/rng.js';
 const B = new Field(JSON.parse(readFileSync(new URL('../models/forest.json', import.meta.url)))), only = process.argv[2]; let n = 0, bad = 0; const idle = []; const no = t => { bad++; console.log('FAIL', t); };
 const [SH, OF] = (process.env.SHARD || '0/1').split('/').map(Number);   // SHARD=0/4 .. 3/4: four parts side by side
 for (const [i0, [name, m]] of Object.entries(MONSTERS).entries()) { if (i0 % OF !== SH || only && !name.includes(only)) continue; const said = new Set(); let hurt = 0, ev = 0;

@@ -2,7 +2,7 @@
 import { $, el, icon, popup, toast } from './ui.js';
 import { wait, every } from './world.js';
 import { Figure } from './figures.js';
-import { Play } from './fight/ai.js';
+import { Tricks } from './fight/tricks.js';
 import { COND, key } from './fight/core.js';
 import { SPELLS } from './data/spells.js';
 import { DAMAGE } from './data/core.js';
@@ -21,7 +21,7 @@ export class Battle {
   // S: { world, fx, spells, sound, files, field, map, pref(name, default) }, B: { heroes, foes: [monster], light, place, saved, onSave, onEnd }
   constructor(S, B) { Object.assign(this, S); this.B = B; this.figs = new Map(); this.busy = true; this.aim = null; this.tab = null; this.reach = new Map(); this.open = true; this.fast = !!globalThis.oathbookTest; this.world.battleFig = x => this.figs.get(x?.id ?? x); }
   async start() {
-    const { B, field } = this, E = this.engine = new Play(field, { light: B.light || 'bright', lamps: field.lamps(), place: B.place });
+    const { B, field } = this, E = this.engine = new Tricks(field, { light: B.light || 'bright', lamps: field.lamps(), place: B.place });
     if (B.saved) E.load(B.saved, B.heroes); else {
       const near = (p, i) => { const ring = [[0, 0], [1, 1], [-1, 1], [0, 2], [2, 0], [-2, 0], [1, -1], [-1, -1], [2, 2], [-2, 2], [0, -2], [3, 1], [-3, 1]][i % 13]; return { x: Math.min(field.w - 1, Math.max(0, p[0] + ring[0])), y: Math.min(field.d - 1, Math.max(0, p[1] + ring[1])) }; };
       B.heroes.forEach((h, i) => E.addHero(h, { pos: E.nearFree(near(this.map.heroes, i)) || { x: 0, y: 0 }, ai: !!h.auto })); B.foes.forEach((m, i) => { const sz = { Large: 2, Huge: 3, Gargantuan: 4 }[m.size] || 1, p = E.nearFree(near(this.map.foes, i), { sz }, 14); if (p) E.addMonster(m, { pos: p }); });

@@ -1,5 +1,8 @@
 // The monster list the game uses: the bestiary, a few small changes, and how strong a fight should be.
-import { BESTIARY } from './bestiary.js';
+import { BESTIARY as FIRST } from './bestiary.js';
+import { MORE } from './bestiary_b.js';
+
+export const BESTIARY = [...FIRST, ...MORE];
 
 export const MONSTERS = {}; for (const m of BESTIARY) MONSTERS[m.name] = m;
 // special actions whose numbers the list above does not hold. (Will-o'-Wisps do not finish off the fallen, and swallowing is told as being held fast: simplified)
