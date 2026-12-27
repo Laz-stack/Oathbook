@@ -51,7 +51,7 @@ genie('Djinni', '#5a9ad8', '#e8d8a8', '#c8e0f0', { main: 'Scimitar' }); genie('E
 // the restless dead
 who('Lich', { cls: 'Wizard', c: { skin: '#ddd2b8', main: '#3a2458', second: '#c8a040' }, eye: '#5af0a0', o: { skull: 1, bones: 1, robe: 'long', cape: 'long', capeColor: '#5a1f48', staffTop: 'skull', plus: ['cr_lich'], short: -2 } });
 who('Mummy Lord', { cls: 'Cleric', look: L('b'), c: { skin: '#cbb98e', main: '#2c5a78', second: '#c8b078' }, eye: '#ffb040', o: { main: null, staff: null, robe: null, top: 'gi', shoulder: 'plate', plus: ['ft_wraps', 'cr_lich'], cape: 'long', capeColor: '#8a2c34', short: -3 } });
-const spook = (n, skin, robe, o = {}) => who(n, { cls: 'Monk', faint: .2, c: { skin, main: robe, second: robe }, eye: '#ffffff', ...o, o: { head: 'ghost', robe: 'torn', top: 'cloth', claws: 1, lower: 'ghost', lowC: [robe], thin: 1, ...o.o } });
+const spook = (n, skin, robe, o = {}) => who(n, { cls: 'Monk', faint: .12, c: { skin, main: robe, second: robe }, eye: '#ffffff', ...o, o: { head: 'ghost', robe: 'torn', top: 'cloth', claws: 1, lower: 'ghost', lowC: [robe], thin: 1, ...o.o } });
 spook('Ghost', '#c8dcf0', '#8aa8d0', { eye: '#4a78c8' }); spook('Specter', '#a0d0c0', '#5a8a80', { eye: '#e8fff0' }); spook('Poltergeist', '#d8e4f0', '#a0b0c8', { faint: .42, k: .9, eye: '#60e0ff' }); spook('Shadow', '#3a3450', '#241f36', { faint: .14, eye: '#c0b0ff', o: { hunch: 4 } }); spook('Wraith', '#6a6488', '#2a2440', { faint: .08, eye: '#ff5a5a', o: { head: null, skull: 1, bones: 1, hood: 'up', cape: 'long', capeColor: '#1f1a30' } });
 const HOT = { flame: ['#c23c14', '#f07a1c', '#ffb838', '#fff2a8'] };
 // ---- big fiends that walk like giants
