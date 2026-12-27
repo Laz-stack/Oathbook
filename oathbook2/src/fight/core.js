@@ -95,7 +95,7 @@ export class Core {
     const old = this.has(c, e.n); if (old && !e.stack) { if ((old.left ?? 1e9) >= (e.left ?? 1e9) && old.conc && old.conc !== e.conc) return true; this.cut(c, old); } c.eff.push({ ...e }); if (this.off(c)) { if (c.conc) this.loose(c); c.eff = c.eff.filter(x => x.n !== 'Rage' || !this.any(c, HELPLESS)); this.letGo(c); } if (['Unconscious'].includes(e.n) && !c.condImm.has('Prone') && !this.has(c, 'Prone')) c.eff.push({ n: 'Prone' }); if (this.still(c)) c.move = 0; return true;
   }
   odd(c) { return !!c && ['aberration', 'celestial', 'elemental', 'fey', 'fiend', 'undead'].some(t => c.tags.has(t)); }
-  cut(c, e) { const x = typeof e === 'string' ? this.has(c, e) : e; if (!x) return false; c.eff = c.eff.filter(y => y !== x); if (x.n === 'Aid') c.maxUp = 0; if (x.after) this.put(c, { n: x.after, until: [c.id, 'end'] }); return true; }
+  cut(c, e) { const x = typeof e === 'string' ? this.has(c, e) : e; if (!x) return false; c.eff = c.eff.filter(y => y !== x); if (x.n === 'Aid') c.hp = Math.min(c.hp, this.maxOf(c)); if (x.after) this.put(c, { n: x.after, until: [c.id, 'end'] }); return true; }
   cutBy(id, n) { for (const c of this.cs) c.eff = c.eff.filter(e => !(e.by === id && e.n === n)); }
   letGo(c) { for (const x of this.cs) x.eff = x.eff.filter(e => !(e.n === 'Grappled' && e.by === c.id)); }
   // concentration: one spell at a time; when it breaks, everything it holds ends
@@ -173,6 +173,7 @@ export class Core {
   bag(c) { return c.kind === 'hero' ? c.h.used : c.used; }
   spent(c, id) { const r = c.s?.res2.find(r => r.id === id), u = this.bag(c)[id] || 0; return u >= (r ? r.max : 1); }
   left(c, id) { const r = c.s?.res2.find(r => r.id === id); return r ? Math.max(0, r.max - (c.h.used[id] || 0)) : 0; }
+  useSlot(c, l) { if ((c.extraSlot?.[l] || 0) > 0) c.extraSlot[l]--; else this.spend(c, 'slot' + l); }
   spend(c, id, n = 1) { const b = this.bag(c); b[id] = (b[id] || 0) + n; }
   slots(c, l) { return c.s ? Math.max(0, (c.s.slots[l] || 0) - (c.h.used['slot' + l] || 0)) + (c.extraSlot?.[l] || 0) : c.m?.slots?.[l] ? c.m.slots[l] - (c.used['slot' + l] || 0) : 0; }
 
@@ -217,7 +218,7 @@ export class Core {
   async shove(c, from, n, { say = true } = {}) {   // pushed straight away from a point (or pulled when n is negative)
     if (c.dead || c.gone) return 0; const m = this.mid(c), f = from.pos ? this.mid(from) : from; let dx = m.x - f.x, dy = m.y - f.y; const l = Math.max(Math.abs(dx), Math.abs(dy)) || 1, s = Math.sign(n); let moved = 0; const x0 = c.pos.x, y0 = c.pos.y; for (let i = 1; i <= Math.abs(n); i++) { const p = { x: Math.round(x0 + dx / l * i * s), y: Math.round(y0 + dy / l * i * s) }; if (!this.canStand(c, p) || this.level(p) - this.level(c.pos) > 1) break; if (s < 0 && from.pos && this.gap(c, from, p) < 1) break; const drop = this.level(c.pos) - this.level(p); c.pos = p; moved++; if (drop >= 2 && !c.air) { await this.show({ k: 'slide', c, to: { ...c.pos } }); await this.tumble(c, drop); break; } } if (moved) { await this.show({ k: 'slide', c, to: { ...c.pos } }); for (const z of this.zones) if (z.aura === c.id) this.moveAura(z, c); for (const e of c.eff.filter(e => e.n === 'Grappled')) { const g = this.get(e.by); if (!g || this.gap(g, c) > 1) this.cut(c, e); } if (this.enter && this.up(c)) await this.enter(c, null, async () => {}); } return moved;
   }
-  async blinkTo(c, p) { c.pos = { ...p }; for (const e of c.eff.filter(e => e.n === 'Grappled' || e.n === 'Restrained' && e.zone)) this.cut(c, e); this.letGo(c); for (const z of this.zones) if (z.aura === c.id) this.moveAura(z, c); await this.show({ k: 'blink', c, to: { ...p } }); if (this.enter) await this.enter(c, null, async () => {}); }
+  async blinkTo(c, p) { p = { x: Math.floor(p.x), y: Math.floor(p.y) }; if (!this.canStand(c, p)) p = this.nearFree(p, c) || c.pos; c.pos = { ...p }; for (const e of c.eff.filter(e => e.n === 'Grappled' || e.n === 'Restrained' && e.zone)) this.cut(c, e); this.letGo(c); for (const z of this.zones) if (z.aura === c.id) this.moveAura(z, c); await this.show({ k: 'blink', c, to: { ...p } }); if (this.enter) await this.enter(c, null, async () => {}); }
 
   // ---- areas on the map
   disc(at, r, z0) { const o = []; for (let y = 0; y < this.board.d; y++) for (let x = 0; x < this.board.w; x++) { const dz = Math.max(0, Math.abs((this.board.level[y][x]) - (z0 ?? this.level({ x: Math.floor(at.x), y: Math.floor(at.y) }))) - 1); if (Math.hypot(x + .5 - at.x, y + .5 - at.y, dz) <= r + .01) o.push({ x, y }); } return o; }
