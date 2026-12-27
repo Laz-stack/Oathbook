@@ -1,4 +1,5 @@
 // The air between you and things: dark corners where things touch, mist, beams of sun that fall through the leaves, and glowing air around every light.
+import { rich } from './rich/rich.js';
 import * as THREE from 'three';
 import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
 import { PIXNOISE } from './textures.js';
@@ -27,7 +28,7 @@ export class Air {
       void main(){vec3 c=texture2D(t,vUv).rgb;float z=texture2D(d,vUv).r;vec3 p=at(vUv,z),r=p-eye;float D=length(r);r/=D;
         if(k>0.){vec2 h=2./res;vec3 s=vec3(0.);for(int y=-1;y<3;y++)for(int x=-1;x<3;x++){vec3 q=texture2D(a,vUv+(vec2(x,y)-.5)*h).rgb;float w=1./(.02+abs(q.b-min(D,900.))*(q.b>200.&&D>200.?0.:1.));s+=vec3(q.rg,1.)*w;}s/=s.z;
           float o=1.-clamp(s.y*occK,0.,.86);o*=mix(1.,.0,0.);float l=dot(c,vec3(.33));c*=mix(mix(dark,vec3(1.),o),vec3(1.),smoothstep(.9,2.2,l));
-          c+=beam*s.x;}
+          c+=beam*s.x${rich.on ? '*(z<1.?1.:.3)' : ''};}
         float y=p.y;if(z<1.){float f=1.-exp(-max(0.,D-focus-3.)*.075*mistK*exp(-max(y,0.)*.16)*(.72+.56*vn(p.xz*.33+vec2(uT*.05,-uT*.03))));f+=.30*mistK*smoothstep(4.,16.,D-focus)*exp(-abs(y+.2)*1.3);c=mix(c,mist*(.82+.5*pow(max(0.,dot(r,sunD)*.5+.5),2.)),clamp(f,0.,.86));}
         float e=min(D,60.);for(int i=0;i<${LIGHTS};i++){vec3 q=eye-lp[i];float b=dot(r,q),g=sqrt(max(.06,dot(q,q)-b*b));c+=lc[i]*(atan((e+b)/g)-atan(b/g))/g*exp(-g*.55);}
         gl_FragColor=vec4(c,1.);}` });

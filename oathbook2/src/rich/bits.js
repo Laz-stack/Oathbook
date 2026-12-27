@@ -21,9 +21,9 @@ export class Bits {
         mv.xy+=o;gl_Position=projectionMatrix*mv;}`,
       fragmentShader: `varying vec2 q;varying float K,k,sz,sd,tt;varying vec3 c0,c1,wp;uniform vec3 fP,fC,sun,amb;${NOISE}
         float h2(vec2 p){return fract(sin(dot(p,vec2(12.98,78.23))+sd*9.)*43758.5);}
-        void main(){float n=clamp(floor(sz*72.),5.,44.);vec2 p=(floor((q*.5+.5)*n)+.5)/n*2.-1.;float r=length(p);vec3 c=mix(c0,c1,k),L=amb+sun*.55+fC/(1.+dot(fP-wp,fP-wp)*.5);
+        void main(){float n=clamp(floor(sz*72.),K==11.?11.:5.,44.);vec2 p=(floor((q*.5+.5)*n)+.5)/n*2.-1.;float r=length(p);vec3 c=mix(c0,c1,k),L=amb+sun*.55+fC/(1.+dot(fP-wp,fP-wp)*.5);
           if(K==0.){float a=smoothstep(1.,0.,r)*(1.-k);gl_FragColor=vec4(c*(a*a*1.3+smoothstep(.45,0.,r)*1.6*(1.-k)),0.);}
-          else if(K==1.){float v=vnoise(vec3(p*1.7+sd*20.,tt*.5+sd*9.))*.62+vnoise(vec3(p*3.9+sd*7.,tt*.8))*.38;float b=1.-r+(v-.5)*.9-k*k*.85;if(b<.12)discard;vec3 N=vec3(p,sqrt(max(0.,1.-r*r)));float l=clamp(dot(N,vec3(.25,.80,.45))*.6+.4+(v-.5)*.7,0.,1.);l=floor(l*4.+.5)/4.;vec3 fd=normalize((viewMatrix*vec4(fP-wp,0.)).xyz);float fl=floor(max(0.,dot(N,fd)*.6+.4)*4.+.5)/4.;vec3 o=c*(amb*(.5+.5*l)+sun*l*.55)+c*fC*fl*1.6/(1.+dot(fP-wp,fP-wp)*.55);float a=smoothstep(.12,.34,b)*(1.-smoothstep(.55,1.,k))*.80*smoothstep(0.,.05,k);gl_FragColor=vec4(o*a,a);}
+          else if(K==1.){float v=vnoise(vec3(p*1.7+sd*20.,tt*.5+sd*9.))*.62+vnoise(vec3(p*3.9+sd*7.,tt*.8))*.38;float b=1.-r+(v-.5)*.9-k*k*.85;if(b<.12)discard;vec3 N=vec3(p,sqrt(max(0.,1.-r*r)));float l=clamp(dot(N,vec3(.25,.80,.45))*.6+.4+(v-.5)*.7,0.,1.);l=floor(l*4.+.5)/4.;vec3 fd=normalize((viewMatrix*vec4(fP-wp,0.)).xyz+vec3(.001,.002,.003));float fl=floor(max(0.,dot(N,fd)*.6+.4)*4.+.5)/4.;vec3 o=c*(amb*(.5+.5*l)+sun*l*.55)+c*fC*fl*1.6/(1.+dot(fP-wp,fP-wp)*.55);float a=smoothstep(.12,.34,b)*(1.-smoothstep(.55,1.,k))*.80*smoothstep(0.,.05,k);gl_FragColor=vec4(o*a,a);}
           else if(K==2.){float v=vnoise(vec3(p*2.+sd*30.,-tt*3.+sd*9.))*.65+vnoise(vec3(p*4.7+sd*11.,-tt*4.))*.35;float b=1.02-r+(v-.5)*1.1-k*.95;if(b<.05)discard;float hot=clamp(b*1.25-k*.35,0.,1.);hot=floor(hot*5.+.5)/5.;vec3 o=mix(c1*.55,c0,smoothstep(.12,.55,hot));o=mix(o,c0*1.5+vec3(.75,.65,.45),smoothstep(.55,1.,hot));float a=smoothstep(.05,.22,b);gl_FragColor=vec4(o*a*1.35,a*.45*k);}
           else if(K==3.){float a=smoothstep(1.,.1,abs(p.y))*smoothstep(-1.,.8,p.x)*(1.-k*k);gl_FragColor=vec4((c*1.9+vec3(.6)*step(.45,p.x)*step(abs(p.y),.4))*a,0.);}
           else if(K==4.){float e=abs(p.x)*2.1+abs(p.y);if(e>1.)discard;float f=p.x>0.?1.:.55;f+=step(.72,e)*.45;f=mix(f,1.7,step(abs(p.x+p.y*.3-.1),.12));float a=1.-smoothstep(.75,1.,k);vec3 o=c*f*(L*.55+.45);gl_FragColor=vec4(o*a,a*.9);}
@@ -52,6 +52,6 @@ export class Bits {
     }
     for (const [k, z] of ATTR) { const a = this[k]; if (this.at > first) a.addUpdateRange(first * z, N * z); else a.clearUpdateRanges(); a.needsUpdate = true; } this.busy = Math.max(this.busy || 0, clock.t + 9);
   }
-  frame() { const w = this.w, u = this.u; u.fC.value.copy(w.flash.color).multiplyScalar(w.flash.intensity * .16); u.sun.value.copy(w.sun.color).multiplyScalar(w.sun.intensity * .19); u.amb.value.copy(w.hemi.color).multiplyScalar(w.hemi.intensity * .55).addScalar(.05); u.gust.value.set(.35 + .25 * Math.sin(clock.t * .4), .12 * Math.sin(clock.t * .27)); }
+  frame() { const w = this.w, u = this.u; u.fC.value.copy(w.flash.color).multiplyScalar(w.flash.intensity * .07); u.sun.value.copy(w.sun.color).multiplyScalar(w.sun.intensity * .19); u.amb.value.copy(w.hemi.color).multiplyScalar(w.hemi.intensity * .55).addScalar(.05); u.gust.value.set(.35 + .25 * Math.sin(clock.t * .4), .12 * Math.sin(clock.t * .27)); }
   clear() { this.a1.array.fill(0); this.a1.clearUpdateRanges(); this.a1.needsUpdate = true; }
 }

@@ -28,7 +28,7 @@ export class Battle {
       const near = (p, i) => { const ring = [[0, 0], [1, 1], [-1, 1], [0, 2], [2, 0], [-2, 0], [1, -1], [-1, -1], [2, 2], [-2, 2], [0, -2], [3, 1], [-3, 1]][i % 13]; return { x: Math.min(field.w - 1, Math.max(0, p[0] + ring[0])), y: Math.min(field.d - 1, Math.max(0, p[1] + ring[1])) }; };
       B.heroes.forEach((h, i) => E.addHero(h, { pos: E.nearFree(near(this.map.heroes, i)) || { x: 0, y: 0 }, ai: !!h.auto })); B.foes.forEach((m, i) => { const sz = { Large: 2, Huge: 3, Gargantuan: 4 }[m.size] || 1, p = E.nearFree(near(this.map.foes, i), { sz }, 14); if (p) E.addMonster(m, { pos: p }); });
     }
-    if (!B.saved) B.onSetup?.(E); E.show = ev => this.show(ev); E.ask = (c, q) => this.ask(c, q); for (const c of E.cs) await this.add(c); for (const f of this.figs.values()) this.turnTo(f); this.zones(); this.sync(); this.frameAll(); this.panel();
+    if (!B.saved) B.onSetup?.(E); E.show = ev => this.show(ev); E.ask = (c, q) => this.ask(c, q); { let i = 0; for (const c of E.cs) { this.told?.(c.name, ++i, E.cs.length); await this.add(c); } } for (const f of this.figs.values()) this.turnTo(f); this.zones(); this.sync(); this.frameAll(); this.panel();
   }
   async run() {
     const E = this.engine; if (this.B.demo) { E.order = E.cs.map(c => c.id); E.at = 0; E.round = 1; this.busy = false; return this.B.onReady?.(this); } try { if (this.B.saved) await this.show({ k: 'turn', c: E.now }); else await E.start(); await this.loop(); } catch (e) { console.error(e); this.news('Something went wrong', { note: String(e.message).slice(0, 120), hold: 6 }); this.busy = false; this.panel(); }
@@ -89,7 +89,7 @@ export class Battle {
 
   // ---- the engine tells what happened
   async show(ev) { if (!this.open) return; const f = this['on_' + ev.k.replace('-', '_')]; if (f) await f.call(this, ev); this.zones(); this.sync(); if (!this.busy) this.paint(); }
-  async on_init() { const E = this.engine; for (const c of E.heroes) if (!c.ai) await this.roll(c, c.initRoll, `${c.name} rolls initiative`, { sub: 'Who goes first?' }); this.news('The fight begins', { note: E.order.map(id => { const c = E.get(id); return `${c.name} ${c.init}`; }).join(', '), hold: 4 }); await wait(1); }
+  async on_init() { const E = this.engine; for (const c of E.heroes) if (!c.ai && !this.B.swift) await this.roll(c, c.initRoll, `${c.name} rolls initiative`, { sub: 'Who goes first?' }); this.news('The fight begins', { note: E.order.map(id => { const c = E.get(id); return `${c.name} ${c.init}`; }).join(', '), hold: 4 }); await wait(1); }
   async on_round({ n }) { this.news(`Round ${n}`, { hold: 1.4 }); await wait(.4); }
   async on_turn({ c }) { this.sync(); const f = this.fig(c); if (!f || !this.engine.onMap(c)) return; if (c.ai) { this.frame1(c); await wait(.42); } else if (c.hp > 0) { this.news(`${c.name}: your turn`, { note: 'Walk, act and use a bonus action, in any order.', hold: 2.4 }); this.sound.knock(.5); } }
   async on_skip({ c, w }) { this.pop(this.fig(c), WORD[w] || w || 'Cannot act'); await wait(.9); }
