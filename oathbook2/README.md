@@ -47,6 +47,8 @@ node tests/fight.test.mjs              # 384 whole fights without graphics
 node tests/data.test.mjs               # facts and hero maths, two dice seeds
 node tests/hero.test.mjs 412x915 pics 7  # makes a hero by tapping; size, folder for pictures, seed
 node tests/foes.test.mjs                # every monster in real fights
+node tests/powers.test.mjs              # every class power of levels 6 to 20
+node tests/high.test.mjs 412x915 Wizard,Fighter 7  # heroes grow to level 20 by tapping
 node tests/magic.test.mjs 7            # every magic item
 node tests/story.test.mjs 7            # story rules with good, odd and broken answers
 node tests/tale.test.mjs 412x915 7     # plays a story by tapping, with a stand-in Dungeon Master; all six sizes
@@ -72,6 +74,15 @@ After a change in `art/`: `bash art/pack.sh` (needs the pxl tool, https://github
 - The engine changes the state first, then tells the battle screen what happened (`on_...` in `battle.js`), which shows it.
 - The Dungeon Master (the `sample` ability of claude.ai) writes the story text, then `@@@`, then one JSON block with wishes. `apply` in `tale.js` checks each wish; anything unknown is dropped. `T.news` holds what the app must tell the DM on the next page; `T.wait` is a roll, harm or fight that waits for the player.
 - Simplified on purpose: flying creatures fly over obstacles but stay close enough to be reached; Wild Magic uses a short table of our own; Ready means "strike the first enemy that comes near"; story-only spells and monster traits (the `story` lists) are left to the Dungeon Master.
+
+## What is simplified
+
+Class powers of level 6 to 20 are in `src/fight/powers.js`, big spells in `src/data/spells_b.js` and `src/fight/high.js`. The list `NOTE` at the end of `src/data/classes.js` puts these remarks on the cards in the app:
+
+- Not yet: Spell Thief (taking a spell from an enemy); Psionic Sorcery as a direct cast (turn points into a slot first).
+- Narrative (told by the Dungeon Master): Illusory Reality, the disguises of Infiltration Expertise.
+- Simplified: Aspect of the Wilds is chosen once; Cosmic Omen's Woe lowers hits, not saves; Improved Duplicity does not heal at its end; the Beast Master's companion chooses its own moves; Wild Magic has ten surges of our own.
+- Not on a card: most powers that come back once per rest cannot be brought back early by paying a spell slot; Revivify outside a fight has no one-minute limit.
 
 ## Credits
 

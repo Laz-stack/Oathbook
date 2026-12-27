@@ -1,0 +1,19 @@
+// High levels on the screen: heroes grow from 1 to 20 one level at a time by tapping, then the sheet of a level 20 hero is looked at. node high.test.mjs 412x915 "Wizard,Fighter" [seed] [folder for pictures]
+import { open } from './open.mjs'; import { mkdirSync } from 'fs';
+const [size = '412x915', list = 'Wizard', seed = 7, dir] = process.argv.slice(2), { p, bad, close } = await open(size, 1, true), ev = (f, a) => p.evaluate(f, a); let n = 0; const ok = (v, t) => { n++; if (!v) bad.push('FAILED ' + t); }; if (dir) mkdirSync(dir, { recursive: true });
+const pic = async t => { if (dir) await p.screenshot({ path: `${dir}/${size}-${t}.png` }); }, tap = async s => { await p.locator(s).first().click({ timeout: 6000 }).catch(e => bad.push(`could not tap ${s} ${String(e).split('\n')[0]}`)); };
+const fits = async t => { const r = await ev(() => { const out = []; for (const e of document.querySelectorAll('button,input,textarea,summary')) { const b = e.getBoundingClientRect(); if (!b.width || e.closest('.steps')) continue; if (b.right > innerWidth + 1 || b.left < -1) out.push('wide ' + e.textContent.slice(0, 30)); if (b.height < (e.tagName === 'SUMMARY' ? 29 : 43.5)) out.push('low ' + e.textContent.slice(0, 30) + b.height); } if (document.documentElement.scrollWidth > innerWidth) out.push('page too wide'); return out; }); ok(!r.length, `${t}: ${r.slice(0, 4).join(' | ')}`); };
+await ev(async s => { const r = await import('/src/rng.js'); r.dice.source = r.seeded(s); }, +seed); await ev(() => go(.4));
+for (const cls of list.split(',')) {
+  const id = await ev(c => { const h = oathbookApp.H.quickHero({ cls: c, level: 1 }); h.name = 'Mira'; h.xp = 0; oathbookApp.Save.put('hero', h); return h.id; }, cls), get = () => ev(i => { const h = oathbookApp.Save.all('hero').find(h => h.id === i), s = oathbookApp.H.sheet(h); return { level: h.level, hp: h.hp, max: s.max, miss: oathbookApp.H.missing(h), slots: s.slots }; }, id); let was = await get();
+  await ev(i => { const h = oathbookApp.Save.all('hero').find(h => h.id === i); h.xp = 400000; oathbookApp.Save.put('hero', h); oathbookApp.open(h); }, id);
+  for (let l = 2; l <= 20; l++) {
+    await tap('.topbar .more .main'); if ([5, 11, 17, 19].includes(l)) { await fits(`${cls} ${l} news`); await pic(`${cls}-${l}-new`); }
+    for (let i = 0; i < 8 && await ev(() => document.body.dataset.screen) === 'creator'; i++) { const st = await p.locator('.creator').getAttribute('data-step'); if (await ev(() => { const b = document.querySelector('.creator .foot .big'); return b && !b.hidden; })) await tap('.creator .foot .big'); if ([4, 11, 17, 19].includes(l)) { await fits(`${cls} ${l} ${st}`); await pic(`${cls}-${l}-${st}`); } await tap('.creator .foot .main'); }
+    const now = await get(); ok(now.level === l, `${cls}: level ${l}, not ${now.level}`); ok(!now.miss.length, `${cls} ${l}: open choices ${now.miss.join()}`); ok(now.max > was.max, `${cls} ${l}: more hit points`); ok(now.max - now.hp === was.max - was.hp, `${cls} ${l}: hit points rise with the maximum ${now.hp}/${now.max}`); if (now.level !== l) break; was = now;
+  }
+  ok(!await p.locator('.topbar .more .main:has-text("evel")').count(), `${cls}: no level after 20`); await fits(`${cls} sheet`); await pic(`${cls}-sheet`);
+  for (const [i, t] of ['fight', 'spells', 'bag', 'story'].entries()) { await tap(`.tabs button >> nth=${i + 1}`); await fits(`${cls} ${t}`); await pic(`${cls}-${t}`); }
+  await p.reload(); await p.waitForFunction(() => !document.body.classList.contains('booting')); await ev(() => go(.2)); ok((await get()).level === 20, `${cls}: still level 20 after closing`);
+}
+console.log(`${bad.length ? 'FAIL' : 'PASS'} high ${size} ${list} seed ${seed}: ${n} checks`); bad.slice(0, 14).forEach(b => console.log('  ' + b)); await close(); process.exit(bad.length ? 1 : 0);

@@ -115,3 +115,10 @@ export const INVOCATIONS = { 'Armor of Shadows': [1, 'Mage Armor on yourself at 
 export const invocationCount = lv => [1, 3, 3, 3, 5, 5, 6, 6, 7, 7, 7, 8, 8, 8, 9, 9, 9, 10, 10, 10][lv - 1];
 export const maneuverCount = lv => lv < 3 ? 0 : lv < 7 ? 3 : lv < 10 ? 5 : lv < 15 ? 7 : 9;
 export const featLevels = c => CLASSES[c].f.filter(x => x[1] === 'Ability Score Improvement' || x[1] === 'Epic Boon').map(x => x[0]);
+// What the app does differently. The note is shown on the power's card everywhere.
+const NOTE = {
+  'Spell Thief': 'Not yet: the app cannot take a spell away from an enemy.', 'Psionic Sorcery': 'Not yet as a direct cast: turn points into a spell slot first.', 'Illusory Reality': 'Narrative: outside the fight rules, the Dungeon Master tells what it does.',
+  'Infiltration Expertise': 'Narrative: copying people is told by the Dungeon Master.', 'Aspect of the Wilds': 'Simplified: you choose once, not every day.', 'Cosmic Omen': 'Simplified: Woe lowers enemy hits, not their saves.', 'Improved Duplicity': 'Simplified: without the healing at the end.',
+  'Exceptional Training': 'Simplified: in a fight the companion chooses its own moves.', 'Wild Magic Surge': 'Simplified: a short table of ten surges of our own.',
+};
+for (const c of Object.values(CLASSES)) for (const L of [c.f, ...Object.values(c.sub).map(s => s.f)]) for (const f of L) if (NOTE[f[1]]) f[2] += ` (${NOTE[f[1]]})`;
