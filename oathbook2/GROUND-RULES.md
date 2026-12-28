@@ -6,7 +6,7 @@
 
 ![The thirteen approved spells, one for every type](art/octo/types/approved/spells.jpg)
 
-The drawings themselves: `src/art/samples/` (every movement), made by `art/octo/big/medium.js`, `pup.js` and `strange.js`. The spells: `src/rich/pixfx.js`.
+The drawings themselves: `art/octo/big/` (monsters; the agreed ones are in `medium.js`, `pup.js` and `strange.js`) and `src/art/figure/` (heroes and people). The spells: `src/rich/pixfx.js` (the 13 agreed ones) and `pixbook.js` (all others).
 
 ## 1. The goal
 

@@ -1,6 +1,6 @@
-# Sample figures
+# How the look was found
 
-Shown only in the game's section "New figures" (`python3 pack.py` puts them there).
+The first drawings of each type, and the tools that make pictures of spells without the game. The rules that count are in `../../../GROUND-RULES.md`; `approved/` holds the pictures the owner agreed to.
 
 28 December: the owner compared both ways and asked for the look of the big monsters (the ogre and the young red dragon) for all of them. The drawings are now in `../big/medium.js`; every figure has all its movements. The hand-placed drawings below (`bandit.py`, `goblin.py`, `wolf.py`) are the look before, kept in case the owner wants one back.
 
@@ -16,7 +16,6 @@ Rules of the look:
 - Ghosts (`../big/strange.js`): a real dead person, not a sheet: thin hands that reach out, wind in the hair, hollow pixel face with cold eyes, one cold colour, dark blue lines instead of black. No legs: the clothes tear into long rags.
 - Slimes: many melting folds that run down to the ground, a crest that bends over its prey, drops, and things it has eaten. Never one smooth dome.
 - Swarms: about ten whole animals with normal anatomy, light and dark mixed, near ones bigger, one or two sitting up, tails and ears easy to see. Too many or too dark looks like stones.
-- Spell effects (`fire.mjs`, shown by `src/rich/drawn.js`): drawn picture by picture from shaded lumps, white heart to dark smoke, in the pixel size of the figures. Light, sparks and small flames come from the old effect.
 - Checked large, in all moments and in the battle before it is shown.
 
 # The look before
