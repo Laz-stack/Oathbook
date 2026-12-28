@@ -31,3 +31,21 @@ The owner approved the whole list at once ("do all of that, don't stop"), so wor
 ## State
 
 All four stages are built (levels 1 to 20, 499 monsters, every spell with its own effect), and so is the richer look of `UPGRADE-LIST.md`. What is simplified, told by the Dungeon Master or not there yet: see README, "What is simplified".
+
+## The website (decided by the owner on 28 December 2026)
+
+The game gets its home on GitHub Pages. The claude.ai page stays for testing and for playing with Claude as Dungeon Master. It is one game: it notices where it runs.
+
+- The project stays public while we build. When the game is finished, the owner makes it private and an app is made from it. The owner knows that names and content outside the free rules could bring a request to take the site down.
+- On the website the Dungeon Master is an AI from OpenRouter with the owner's own key. The key is typed in Settings on each device, stays there, and never goes into the code, the build or a GitHub environment (everything in the build can be read by everybody).
+- Cheap models first (MiMo and others), with a menu to switch.
+- Saves: in the browser with the backup file now, online saving later. The website shows only Oathbook 2.
+
+Steps:
+- [x] 1. Prepare the project: all finished pictures in the project, robot script `.github/workflows/oathbook2-website.yml`
+- [ ] 2. Dungeon Master over OpenRouter, with Settings for key, model, a test button and the cost so far
+- [ ] 3. The same short story by four cheap models; the owner picks
+- [ ] 4. Saves: clear backup button and reminder
+- [ ] 5. Icon, "Add to Home Screen", full screen
+- [ ] 6. Go online: owner switches on Pages (Settings > Pages > Source: GitHub Actions) and says yes to bringing the work into `main`
+- [ ] 7. Then sounds and music, the small missing rules, online saving, the phone app
