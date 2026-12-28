@@ -1,4 +1,4 @@
-// "New spell effects": one spell for every type of magic in the new look, to look at in a battle. The other spells keep their old effects until these are chosen.
+// "New spell effects": one spell for every type of magic, large and alone, to look at in a battle. All 393 spells follow these (rich/pixbook.js); the spell gallery shows each of them.
 // The still pictures are made by art/octo/types/spell_stills.sh.
 import { el, icon, show, bar } from './ui.js';
 export const NEWSPELLS = [['fire', 'Fire', 'Fireball'], ['ice', 'Ice and water', 'Cone of Cold'], ['lightning', 'Lightning', 'Lightning Bolt'], ['thunder', 'Thunder and wind', 'Thunderwave'], ['poison', 'Poison and acid', 'Cloudkill'], ['radiant', 'Holy light', 'Guiding Bolt'], ['death', 'Death and shadow', 'Vampiric Touch'], ['force', 'Pure magic', 'Magic Missile'], ['mind', 'Mind', 'Synaptic Static'], ['nature', 'Nature', 'Entangle'], ['heal', 'Healing', 'Cure Wounds'], ['shield', 'Protection', 'Shield'], ['travel', 'Moving and calling', 'Misty Step']];
