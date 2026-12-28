@@ -18,7 +18,7 @@ export function bossOf(E) {
 }
 export class RichBattle extends Base {
   async start() { await super.start(); this.motes(); const b = this.boss = bossOf(this.engine); if (b && b.hp > 0 && b.hp <= this.engine.maxOf(b) / 2) this.wild(b, true); }
-  async run() { if (this.boss && !this.B.demo) { this.sound.tuneFor(this.half ? 'wrath' : 'boss'); if (!this.B.saved) try { await this.entrance(this.boss); } catch (e) { console.error(e); this.back(); } if (!this.open) return; } return super.run(); }
+  async run() { const wild = !this.boss && !this.B.saved && !this.B.demo && (this.engine?.cs || []).filter(c => c.side === 'foe' && c.m && !/^(humanoid|construct|ooze|plant)/i.test(c.m.type)).sort((a, b) => b.sz - a.sz)[0]; if (wild) this.sound.voice?.(wild.m, { vol: .8 }); if (this.boss && !this.B.demo) { this.sound.tuneFor(this.half ? 'wrath' : 'boss'); if (!this.B.saved) try { await this.entrance(this.boss); } catch (e) { console.error(e); this.back(); } if (!this.open) return; } return super.run(); }
 
   // small lights rise from a magic weapon
   motes() { let t = 0; const B = this.fine.b; every(dt => { if (this.shut) return false; if ((t += dt) < .11) return true; t = 0; for (const f of this.figs.values()) { const col = f.sheet?.power; if (!col || f.gone || !f.card.visible || f.c?.hp <= 0 || Math.random() < .4) continue; const p = f.mark(); p.y = f.at.y + f.lift + (.34 + Math.random() * .25) * f.size; B.throw('dot', 1, { must: 1, at: p, spread: .10, dir: UP, cone: .4, speed: [.1, .35], life: [.5, 1.1], size: [.022, .045], color: '#fff', end: col, heat: 1.7, gravity: -.12, turb: .25, floor: false }); } return true; }); }

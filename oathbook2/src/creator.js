@@ -1,6 +1,7 @@
 // Making a hero, step by step. Every step reads what is needed from hero.js, so rules and screens cannot drift apart.
 import { selfBoxes } from './story/helper.js';
 import { el, show, icon, ib, confirm, toast, screen } from './ui.js';
+import { helpBtn } from './help.js';
 import * as H from './hero.js';
 import { SPECIES, BACKGROUNDS, FEATS, BOONS, STYLES, WEAPONS, MASTERY, ARMOR, PACKS, GOODS, ABIL, ABIL_HINT, SKILLS, ALIGN, sign, mod } from './data/core.js';
 import { CLASSES } from './data/classes.js';
@@ -28,7 +29,7 @@ export function creator(start, { onDone, onBack, level: up }) {
   const before = new Set(up ? H.needs({ ...h, level: h.level - 1 }).map(q => q.id + ':' + q.n) : []);
   const STEPS = up ? [['new', 'What is new'], ['skills', 'Skills'], ['class', 'Class choices'], ['spells', 'Spells']] : [['species', 'Species'], ['cls', 'Class'], ['bg', 'Background'], ['abil', 'Abilities'], ['skills', 'Skills'], ['class', 'Class choices'], ['spells', 'Spells'], ['gear', 'Gear'], ['looks', 'Looks'], ['end', 'Name and story']];
   const fresh = q => !up || !before.has(q.id + ':' + q.n) || !H.done(h, q) || ['prep', 'cantrip'].includes(q.id), listOf = p => H.needs(h).filter(q => q.page === p && fresh(q)), has = s => !['skills', 'class', 'spells'].includes(s) || (h.cls && listOf(s).length > 0); let step = STEPS[0][0], open = null, swap = null;
-  const fig = live(), body = el('div.scroll'), title = el('h1'), dots = el('div.steps'), next = el('button.big.main'), auto = el('button.big', {}, icon('spark'), 'Choose for me'), stage = el('div.stage', {}, fig), head = el('header.topbar', {}, ib('back', 'Back', () => back()), title, el('div.more')), foot = el('footer.foot', {}, auto, next), node = el('section.page.creator', {}, head, dots, stage, body, foot);
+  const fig = live(), body = el('div.scroll'), title = el('h1'), dots = el('div.steps'), next = el('button.big.main'), auto = el('button.big', {}, icon('spark'), 'Choose for me'), stage = el('div.stage', {}, fig), head = el('header.topbar', {}, ib('back', 'Back', () => back()), title, el('div.more', {}, up ? helpBtn('level') : helpBtn('hero'))), foot = el('footer.foot', {}, auto, next), node = el('section.page.creator', {}, head, dots, stage, body, foot);
   const okStep = s => s === 'species' ? !!h.species && listOf('species').every(q => H.done(h, q)) : s === 'cls' ? !!h.cls : s === 'bg' ? !!h.bg && listOf('bg').every(q => H.done(h, q)) : s === 'abil' ? !!h.base : ['skills', 'class', 'spells'].includes(s) ? listOf(s).every(q => H.done(h, q)) : s === 'end' ? !!h.name.trim() : true;
   const live2 = () => STEPS.filter(([s]) => has(s)), at = () => live2().findIndex(([s]) => s === step);
   function go(s) { step = s; open = null; swap = null; draw(true); }

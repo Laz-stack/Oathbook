@@ -37,6 +37,7 @@ export class RichBattle extends Battle {
   // damage on one creature: it is thrown forward or back, and what hurt it stays on it for a moment
   async wound(x, { crit, color, i = 0, from, plain } = {}) {
     const f = this.fig(x?.c); if (!f) return; await wait(i * .1); const t = x.parts?.at(-1)?.type, col = color || DAMAGE[t] || '#ff8a22'; if (x.amount > 0) { this.pop(f, x.amount, crit ? 'dmg crit' : 'dmg'); f.flash(t && weapon(t) ? '#ff4a2a' : col, crit ? .16 : .3); if (t && !weapon(t) && !plain && !this.shown) this.spells.hurt(f, t, crit ? 1.5 : 1); } else this.pop(f, x.ward ? 'Ward holds' : x.temp ? 'Shielded' : 'No damage'); this.sync();
+    const beast = x.c.m && !/^(humanoid|construct|ooze|plant)/i.test(x.c.m.type) && x.c.m; if (beast && x.down) this.sound.voice?.(beast, { rate: .8, vol: .7 }); else if (beast && x.amount >= x.c.max * .25) this.sound.cry?.(beast, ['Large', 'Huge', 'Gargantuan'].includes(beast.size));
     if (x.down) { if (this.final(x.c)) { this.cam([f], { zoom: .42, yaw: .5, pitch: .22, fast: 9 }); if (this.striker) this.star.push(this.striker); this.slow(.16, .32); wait(1.1).then(() => this.back()); } this.sound.fall(); await f.play('fall', { hold: true }); this.fine.dustRing(f.at.clone(), .8 * f.size, .7); } else if (x.amount > 0) await f.hurt(from);
   }
   // a spell that was just shown needs no second show on everybody it hurts

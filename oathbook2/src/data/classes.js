@@ -117,7 +117,7 @@ export const maneuverCount = lv => lv < 3 ? 0 : lv < 7 ? 3 : lv < 10 ? 5 : lv < 
 export const featLevels = c => CLASSES[c].f.filter(x => x[1] === 'Ability Score Improvement' || x[1] === 'Epic Boon').map(x => x[0]);
 // What the app does differently. The note is shown on the power's card everywhere.
 const NOTE = {
-  'Spell Thief': 'Not yet: the app cannot take a spell away from an enemy.', 'Psionic Sorcery': 'Not yet as a direct cast: turn points into a spell slot first.', 'Illusory Reality': 'Narrative: outside the fight rules, the Dungeon Master tells what it does.',
+  'Spell Thief': 'Simplified: the stolen spell stays until your next long rest.', 'Illusory Reality': 'Narrative: outside the fight rules, the Dungeon Master tells what it does.',
   'Infiltration Expertise': 'Narrative: copying people is told by the Dungeon Master.', 'Aspect of the Wilds': 'Simplified: you choose once, not every day.', 'Cosmic Omen': 'Simplified: Woe lowers enemy hits, not their saves.', 'Improved Duplicity': 'Simplified: without the healing at the end.',
   'Exceptional Training': 'Simplified: in a fight the companion chooses its own moves.', 'Wild Magic Surge': 'Simplified: a short table of ten surges of our own.',
 };

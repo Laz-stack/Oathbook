@@ -88,20 +88,20 @@ The owner chose look 1, "Alive" (`mockups/website2/`, `alive.*`), and wants ever
 - [x] Typed orders
 - [x] Quick commands for each hero, group check button
 - [x] Shared pouch, sharing loot
-- [ ] Teammates played by the AI, on/off
+- [x] Teammates played by the AI, on/off
 
 **6. Talking in fights**
-- [ ] Type any action; the app checks and rolls
-- [ ] Enemies flee or surrender; a fight can end by talking
-- [ ] The DM describes each round, on/off
-- [ ] Faces: hurt, badly hurt, down, victory
+- [x] Type any action; the app checks and rolls
+- [x] Enemies flee or surrender; a fight can end by talking
+- [x] The DM describes each round, on/off
+- [x] Faces: hurt, badly hurt, down, victory
 
 **7. Help, files, sound**
-- [ ] "?" buttons and How to play pages
-- [ ] One hero or one story as a file
-- [ ] New sounds (chosen: one huge blast, mixed dragon roar)
-- [ ] Music: home, village, travel, danger, fight, boss, victory
-- [ ] Spell Thief, Psionic Sorcery
+- [x] "?" buttons and How to play pages
+- [x] One hero or one story as a file
+- [x] New sounds (chosen: one huge blast, mixed dragon roar)
+- [x] Music: home, village, travel, danger, fight, boss, victory
+- [x] Spell Thief, Psionic Sorcery
 
 **8. Finish (with the owner)**
 - [ ] Online saving; one long test story and repairs; phone app, then private

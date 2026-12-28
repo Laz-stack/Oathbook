@@ -24,4 +24,12 @@ export const all = kind => [...mem.values()].filter(v => v.k === kind).sort((a, 
 // small settings
 export const pref = (k, d) => { const s = get('set', 'main') || {}; return k in s ? s[k] : d; }, setPref = (k, v) => put('set', { ...(get('set', 'main') || {}), id: 'main', [k]: v });
 export const backup = () => JSON.stringify({ app: 'oathbook2', v: 1, made: new Date().toISOString(), items: [...mem.entries()].filter(([, v]) => v.k !== 'set').map(([id, v]) => ({ id, k: v.k, t: v.t, d: v.d })) });
-export function restore(text) { const b = JSON.parse(text); if (b?.app !== 'oathbook2' || !Array.isArray(b.items)) throw Error('This is not an Oathbook 2 backup.'); let n = 0; for (const i of b.items) { if (typeof i?.id !== 'string' || !/^(hero|story)-[\w-]{3,60}$/.test(i.id) || typeof i.d !== 'string') continue; const d = JSON.parse(i.d); put(i.id.split('-')[0], d); n++; } return n; }
+// one hero or one story in a file
+export const one = (kind, id, d) => { d = get(kind, id) || d; return JSON.stringify({ app: 'oathbook2', v: 1, one: kind, made: new Date().toISOString(), items: [{ id: `${kind}-${d.id}`, k: kind, t: Date.now(), d: JSON.stringify(d) }] }); };
+// reads a file. Only heroes and stories that this game can really open come through; `sheet` works out a hero and fails on a broken one
+export function read(text, sheet) {
+  let b; try { b = JSON.parse(text); } catch { throw Error('This file could not be read'); } if (b?.app !== 'oathbook2' || !Array.isArray(b.items)) throw Error('This is not an Oathbook 2 file.');
+  const hero = h => { const s = sheet(h); return typeof h.name === 'string' && Array.isArray(h.items) && s.max > 0 && s.ac > 0; }, list = [];
+  for (const i of b.items) { if (typeof i?.id !== 'string' || !/^(hero|story)-[\w-]{3,60}$/.test(i.id) || typeof i.d !== 'string') continue; try { const d = JSON.parse(i.d), k = i.id.split('-')[0]; if (d.id !== i.id.slice(k.length + 1)) continue; if (k === 'hero' ? hero(d) : typeof d.name === 'string' && [d.log, d.lines, d.people, d.quests, d.places].every(Array.isArray) && d.place && Array.isArray(d.heroes) && d.heroes.every(hero)) list.push({ k, d }); } catch { /* broken: left out */ } }
+  return { list, single: !!b.one };
+}

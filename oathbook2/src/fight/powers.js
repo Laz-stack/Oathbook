@@ -4,7 +4,7 @@ import { FEATURES, plain, once } from './acts.js';
 import { High } from './high.js';
 import { parse, key, roll, rollMany, sg } from './core.js';
 import { SPELLS } from '../data/spells.js';
-import { martialDie } from '../hero.js';
+import { martialDie, sheet } from '../hero.js';
 
 const sum = a => a.reduce((s, x) => s + x, 0), ELEMENT = ['acid', 'cold', 'fire', 'lightning', 'thunder'], WEAPON = ['bludgeoning', 'piercing', 'slashing'];
 const is = (c, sub, n) => c.kind === 'hero' && c.sub === sub && c.lv >= n, cl = (c, cls, n) => c.kind === 'hero' && c.cls === cls && c.lv >= n, has1 = (f, c, id) => !f.spent(c, id);
@@ -140,11 +140,25 @@ export class Mighty extends High {
   freeLeft(c, n) { if (n === 'Misty Step' && c.misty === this.stamp) return 1; return super.freeLeft(c, n); }
   blocked(c, name, o = {}) { if (!o.quick && !c.action && this.mixes(c, SPELLS[name])) o = { ...o, quick: true }; if (c.beast && !c.beast.poly && cl(c, 'Druid', 18)) return super.blocked({ ...c, beast: null }, name, o); if (c.beast && !c.beast.poly && c.sub === 'Circle of the Moon' && (c.s.subSpells || []).includes(name)) return super.blocked({ ...c, beast: null }, name, o); return super.blocked(c, name, o); }
   info(c, name, slot, meta) { const x = super.info(c, name, slot, meta); if (cl(c, 'Bard', 20) && ['Power Word Heal', 'Power Word Kill'].includes(name)) x.n = 2; if (x.s.level === 0 && cl(c, 'Druid', 15) && c.h.pick.fury?.[0] === 'Potent Spellcasting' && x.range > 1) x.range += 60; return x; }
+  // Psionic Sorcery: the spells of an alien mind can be paid with points; then nobody sees or hears the casting
+  points(c, n) { const s = SPELLS[n]; return is(c, 'Aberrant Sorcery', 6) && s.level > 0 && (c.s.subSpells || []).includes(n) && this.left(c, 'sorc') >= s.level ? s.level : 0; }
+  spells(c) { return super.spells(c).map(q => { const p = this.points(c, q.name); if (!p) return q; if (['No spell slot', 'One spell slot per turn', 'Silence'].includes(q.off)) q.off = this.blocked(c, q.name, { quick: !c.action && q.quick, points: true }); q.points = p; return q; }); }
+  // Spell Thief: a spell aimed at a master trickster can be taken away. It lasts until the next long rest
+  inside(sq) { const L = super.inside(sq); return this.spared ? L.filter(c => c.id !== this.spared) : L; }
+  freeLeft(c, n) { return c.used?.['lost:' + n] ? 0 : super.freeLeft(c, n); }
+  async steal(c, x, targets, squares) {
+    const near = squares ? super.inside(squares) : []; for (const t of this.foes(c)) {
+      if (!is(t, 'Arcane Trickster', 17) || this.spent(t, 'thief17') || !this.reacts(t) || t.beast || !targets.includes(t) && !near.includes(t)) continue; const dc = t.s.cast.dc;
+      if (!await this.want(t, 'Spell Thief', `${c.name} casts ${x.name} on ${t.name}. Try to take the spell away? Once per long rest.`, x.s.level > 0)) continue; this.useReact(t); this.spend(t, 'thief17'); const r = await this.save(c, x.ab, dc, { spell: true }), keep = !r.ok && x.s.level > 0 && t.s.slots[x.s.level] > 0; await this.tell({ k: 'react', c: t, t: c, spell: 'Counterspell', r, w: `${t.name} reaches for the spell: ${r.ok ? `${c.name} holds on to it` : `${x.name} does nothing to ${t.name}${keep ? ', who knows it now' : ''}`} (${r.total} against ${r.dc}).` });
+      if (r.ok) continue; if (keep) { t.h.used.stolen = x.name; t.s = sheet(t.h); c.used['lost:' + x.name] = 1; } return t;
+    } return null;
+  }
   async cast(c, name, o = {}) {
     const hidden = is(c, 'Arcane Trickster', 9) && !!this.has(c, 'Hidden'), was = this.nowCast; this.nowCast = { c, type: SPELLS[name]?.do.dmg?.type, hidden }; const over = c.over && SPELLS[name]?.level >= 1 && (o.slot || SPELLS[name].level) <= 5 && SPELLS[name].do.dmg && !o.nocost; if (over) this.maxed = c.id; if (is(c, 'Life Domain', 17) && SPELLS[name]?.do.heal) this.maxHeal = true;
     try { const r = await super.cast(c, name, o); if (over) { c.over = false; const n = c.used.over = (c.h.used.over || 0) + 1; c.h.used.over = n; if (n > 1) { const v = rollMany(n * (o.slot || SPELLS[name].level), 12), h = this.hurt(c, [{ n: sum(v), type: 'necrotic', pierce: true }], { spell: true }); await this.tell({ k: 'hurt', list: [h], w: `Overchannel hurts ${c.name} for ${h.amount}.` }); await this.after([h], {}); } } if (is(c, 'Draconic Sorcery', 18) && name === 'Summon Dragon' && c.conc?.spell === name && !c.used.dragon18) { c.used.dragon18 = 1; this.unbind(c, 10); } if (is(c, 'Great Old One Patron', 14) && name === 'Summon Aberration' && c.conc?.spell === name && !c.used.thrall) { c.used.thrall = 1; this.unbind(c, 10); } return r; } finally { this.nowCast = was; this.maxed = null; this.maxHeal = false; }
   }
-  async effect(c, x, targets, at, squares, o) { if (cl(c, 'Bard', 20) && ['Power Word Heal', 'Power Word Kill'].includes(x.name) && targets.length > 1) { for (const t of targets.slice(0, 2)) await super.effect(c, x, [t], at, squares, o); return; } return super.effect(c, x, targets, at, squares, o); }
+  async effect(c, x, targets, at, squares, o) { const t = await this.steal(c, x, targets, squares); if (!t) return this.effect2(c, x, targets, at, squares, o); const was = this.spared, L = targets.filter(q => q !== t); if (!L.length && !squares) return; this.spared = t.id; try { return await this.effect2(c, x, L, at, squares, o); } finally { this.spared = was; } }
+  async effect2(c, x, targets, at, squares, o) { if (cl(c, 'Bard', 20) && ['Power Word Heal', 'Power Word Kill'].includes(x.name) && targets.length > 1) { for (const t of targets.slice(0, 2)) await super.effect(c, x, [t], at, squares, o); return; } return super.effect(c, x, targets, at, squares, o); }
   // dice of a spell: the highest number when the caster can force it
   dice(n, d, heal) { return this.maxed || heal && this.maxHeal ? Array(n).fill(d) : rollMany(n, d); }
   // a spell that no longer needs concentration

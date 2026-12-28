@@ -26,7 +26,8 @@ export async function heroSheet(h, { few } = {}) {
   return { sheet: { canvas: c, face: portrait(P[0], 96), tip: [t, t, t], cols, rows, views: 1, cell: W, feet: FOOT, at, rich: 1, power: '' }, size: 1 };
 }
 const imageOf = p => { const c = canvasOf(p.w, p.w); c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(p.d.buffer, p.d.byteOffset, p.d.byteLength), p.w, p.w), 0, 0); return c; };
-const portrait = (p, size) => { const c = canvasOf(size, size), g = c.getContext('2d'), z = 40; g.imageSmoothingEnabled = false; g.drawImage(imageOf(p), p.w / 2 + p.face[0] - z / 2, p.w - FOOT + p.face[1] - z / 2 - 1, z, z, 0, 0, size, size); return c; };
+const TINT = [null, ['#c0302000', '#c0302050'], ['#c0201000', '#d02010b0'], ['#10142480', '#080a14c0'], ['#ffd96000', '#ffd96090']];
+const portrait = (p, size, mood) => { const c = canvasOf(size, size), g = c.getContext('2d'), z = 40; g.imageSmoothingEnabled = false; g.drawImage(imageOf(p), p.w / 2 + p.face[0] - z / 2, p.w - FOOT + p.face[1] - z / 2 - 1, z, z, 0, 0, size, size); if (mood) { const G = g.createRadialGradient(size / 2, size / 2, size * .3, size / 2, size / 2, size * .62); G.addColorStop(0, TINT[mood][0]); G.addColorStop(1, TINT[mood][1]); g.fillStyle = G; g.fillRect(0, 0, size, size); } return c; };
 
 // ---- single pictures: for the hero list, the creator, the home screen and the level show. k: how many times bigger, x, y: where the feet stand
 const kept = new Map(), shelf = h => { const id = idOf(h); let s = kept.get(id); if (!s) { kept.set(id, s = { h: plain(h), pic: {} }); if (kept.size > 40) kept.delete(kept.keys().next().value); } return s; };
@@ -34,6 +35,9 @@ export const moment = pose => { const [n, i = 0] = pose.split('+'); return PLAN[
 const got = (s, q) => s.pic[q] ??= (() => { const p = draw(s.h, q); return { ...p, c: imageOf(p) }; })();
 const place = (p, { k = 1, w, h: H, x = w / 2, y = H }) => { const c = canvasOf(w, H), g = c.getContext('2d'); g.imageSmoothingEnabled = k < 1; g.imageSmoothingQuality = 'high'; g.drawImage(p.c, x - p.w / 2 * k, y - (p.w - FOOT) * k, p.w * k, p.w * k); return c; };
 export const heroPic = (h, pose, o) => place(got(shelf(h), moment(pose)), o);
-export const heroFace = (h, size) => portrait(got(shelf(h), 'i0'), size);
+export const heroFace = (h, size, mood) => portrait(got(shelf(h), mood ? 'm' + mood : 'i0'), size, mood);
+// how a hero looks now: 0 calm, 1 below half, 2 below a quarter, 3 down, 4 has won
+export const moodOf = (hp, max, won) => hp <= 0 ? 3 : hp * 4 < max ? 2 : hp * 2 < max ? 1 : won ? 4 : 0;
+export async function moodPic(h, mood, size) { const s = shelf(h), q = mood ? 'm' + mood : 'i0'; if (!s.pic[q]) { const p = await ask(s.h, q, true); s.pic[q] ??= { ...p, c: imageOf(p) }; } return portrait(s.pic[q], size, mood); }
 // the same without making anybody wait; resolves when all are there
 export async function heroPics(h, poses, o) { const s = shelf(h); return Promise.all(poses.map(async pose => { const q = moment(pose); if (!s.pic[q]) { const p = await ask(s.h, q, true); s.pic[q] ??= { ...p, c: imageOf(p) }; } return place(s.pic[q], o); })); }

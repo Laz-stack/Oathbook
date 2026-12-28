@@ -27,13 +27,19 @@ The rebuild of Oathbook with the 2024 rules and real 3D. Its own app, its own pa
 | `src/art/figure/`, `src/art/hero_sheet.js` | Heroes and people, drawn by the app itself while it runs: `person.js` (the body), `heads.js` (faces, hair, helmets), `wear.js` (clothes, armour), `arms.js` (weapons), `stands.js` (how everybody stands: no two people share a pose, `tests/data.test.mjs` checks it), `moments.js` (every movement), `sculpt.js` (the drawing tool). `worker.js` does it beside the game so nothing stops. `hero_sheet.js` keeps the pictures. Test: `node tests/look.test.mjs`. `art/octo/*.px.js`, `old/`, `samples/`, `heroes/` are earlier drawings, no longer used |
 | `src/art/people.js` | People the heroes meet, described like heroes |
 | `src/world.js` | Light, sky, free camera |
+| `src/home.js`, `settings.js`, `still.js`, `setup.js` | Home screen with the living place behind it, settings, still pictures for slow devices, setting up a new story |
+| `src/online.js`, `src/story/router.js`, `dmcard.js` | Only on the website: backup reminder and "Add to Home Screen"; the Dungeon Master over OpenRouter with the player's own key (kept on the device, never in a backup file) |
+| `src/story/guide*.js`, `helper.js`, `epilogue.js`, `party.js`, `pouch.js` | The player's own story guide, AI help for heroes, the ending, friendship and orders, the shared pouch |
+| `src/fight/talk.js`, `src/story/mind.js`, `src/saytry.js` | Talking in fights: the rules (what a deed may do, losing heart, fleeing, giving up), the questions to the Dungeon Master, and the screens |
+| `src/help.js` | "?" buttons and the How to play pages |
+| `src/soundfiles.js`, `page/sound/`, `art/sound/` | The recorded sounds and songs: playing them, the packed files, and how they are made |
 | `src/soft.js` | The photo look: soft near and far (at half size), glow, colours |
 | `src/pace.js` | Keeps it smooth: about 60 pictures a second, six steps of sharpness, remembers what this device can do (`pace` in the settings) |
 | `src/fps.js` | The small counter of pictures per second |
 | `src/air.js` | The air: dark corners, mist, sunbeams that follow the real shadows, glow around lamps, fire and spells |
 | `src/land.js`, `textures.js` | The forest: ground, water, trees, grass, lamps, and the pixel patterns on them |
 | `src/sprites.js` | Stands the drawn figures in the 3D world: front or back, shadow, glow, breaking up |
-| `src/figures.js`, `effects.js`, `sound.js` | Figures and movements, spell effects, sound and music |
+| `src/figures.js`, `effects.js`, `sound.js` | Figures and movements, spell effects, and the sounds the app makes by itself (places, weather, and everything when the recordings are missing) |
 | `src/rich/` | The rich look of every fight and story picture: `battle.js` (camera, slow motion, blows), `show.js` (hits and spells), `figure.js`, `poses.js`, `sheets.js` (137 poses for each figure from two sides, kept in the browser), `nature.js` (animals, leaves, smoke), `wind.js`, `water.js`, `scenery.js`, `places.js` (extra things around each place), `kin.js` and `spells.js` (the show of every spell), `bits.js` (particles), `sounds.js`, `rich.js` (picture quality) |
 | `src/rich/moments.js` | Boss entrance and fury at half health, how each kind of monster ends, things that burst, wounded and frightened bodies, motes on magic weapons |
 | `src/rich/lava.js`, `water.js`, `wind.js`, `scenery.js` | Lava, water, wind, and what is seen around the board |
@@ -73,11 +79,19 @@ node tests/pixspells.test.mjs 412x915 7    # the 13 spells in the model gallery
 node tests/looks.test.mjs              # the pixel show of all 393 spells without the game: plays, shows something, no two alike
 node tests/pace.test.mjs 412x915         # slow devices get a lighter picture; the fps counter
 node tests/rich.test.mjs 412x915 7       # the rich look: picture quality, camera, story pictures in every place
+node tests/router.test.mjs             # the Dungeon Master on the website, against a stand-in OpenRouter (costs nothing)
+node tests/own.test.mjs 412x915 7      # own story guide, AI help for heroes, epilogue
+node tests/talk.test.mjs               # the rules of talking in fights, many fights without graphics
+node tests/say.test.mjs 412x915 7      # say or try, orders, faces and peace by tapping (slow, some minutes; TELL=1 shows where it is)
+node tests/help.test.mjs 412x915 7     # How to play, one hero or one story as a file
+node tests/sound.test.mjs              # every sound and song can be read and is used
 ```
 
 Models only need a rebuild after a change in `blender/`: `BPY=<python with bpy, numpy, scikit-image> GT=<gltf-transform> bash blender/build.sh`
 
 After a change in `art/`: `bash art/pack.sh` (needs the pxl tool, https://github.com/uilianks/pxl, in `~/.claude/skills/pxl-pixel-art`, or set `PXL=` to its `bin/pxl.js`).
+
+After a change in `art/sound/` (needs chirp, https://github.com/uilianks/chirp): `node <chirp>/bin/chirp.js build game.cx.js --only <names> --out <folder>`, the same for `music.cx.js` and for `dice_roll,battle_song,calm_song` of `samples.cx.js`, then `python3 art/sound/pack.py <folder>`.
 
 ## Good to know
 
@@ -98,9 +112,8 @@ After a change in `art/`: `bash art/pack.sh` (needs the pxl tool, https://github
 
 Class powers of level 6 to 20 are in `src/fight/powers.js`, big spells in `src/data/spells_b.js` and `src/fight/high.js`. The list `NOTE` at the end of `src/data/classes.js` puts these remarks on the cards in the app:
 
-- Not yet: Spell Thief (taking a spell from an enemy); Psionic Sorcery as a direct cast (turn points into a slot first).
 - Narrative (told by the Dungeon Master): Illusory Reality, the disguises of Infiltration Expertise.
-- Simplified: Aspect of the Wilds is chosen once; Cosmic Omen's Woe lowers hits, not saves; Improved Duplicity does not heal at its end; the Beast Master's companion chooses its own moves; Wild Magic has ten surges of our own.
+- Simplified: a spell taken with Spell Thief stays until the next long rest; Aspect of the Wilds is chosen once; Cosmic Omen's Woe lowers hits, not saves; Improved Duplicity does not heal at its end; the Beast Master's companion chooses its own moves; Wild Magic has ten surges of our own.
 - Not on a card: most powers that come back once per rest cannot be brought back early by paying a spell slot; Revivify outside a fight has no one-minute limit.
 - Nobody can be pushed into lava or over the edge of a sky island or ship: those squares count as walls
 - Barrels, crates, tables, carts, hay and the like burst when a blast of fire, force, thunder, lightning, acid or heavy blows covers their square; the square is free afterwards. They have no hit points of their own and cannot be attacked one by one
