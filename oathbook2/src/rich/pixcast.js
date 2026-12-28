@@ -42,7 +42,8 @@ class Eye {   // turns places of the battle into dots of the pictures; the pictu
 }
 
 export class PixSpells extends RichSpells {
-  pool = []; live = 0;
+  pool = []; live = 0; made = 0;   // made: how many dots were drawn so far, for the tests
+
   body(f) { const F = P3(f.at), k = small(f); F.y += f.lift || 0; return { F, B: { x: F.x, y: F.y + .95 * k, z: F.z }, h: 1.85 * k, w: .5 * Math.max(f.wide || 1, k * .9), f }; }
   window(W, H) { const i = this.pool.findIndex(q => q.W === W && q.H === H); return i >= 0 ? this.pool.splice(i, 1)[0] : new Window(this.w, W, H); }
   shelve(win) { win.show(false); this.pool.push(win); if (this.pool.length > 6) this.pool.shift().free(); }
@@ -53,7 +54,7 @@ export class PixSpells extends RichSpells {
     const big = lv >= 6 && !quick && part !== 'touch', eye = new Eye(w, [me.F, mid, ...T.map(t => t.F), ...(P.length ? [P[0], P[P.length >> 1], P.at(-1)] : [])], { near: [me.F, mid, ...T.slice(0, 6).map(t => t.F)], up: big ? 2 : quick ? 1.1 : 1.5, wide: big ? 420 : quick || part === 'touch' ? 200 : 300 + Math.min(120, r * 30), more: big ? 60 : 20 }), win = this.window(eye.W, eye.H), { see } = eye, { w: bw, d: bd } = w.board; win.show(true); this.live++;
     const S = new Stage(win.pix, { see, floor: (x, z) => w.board.height(x + bw / 2, z + bd / 2), A: P3(f.mark()), B, C: me.F, F: aim === mid || T[0] ? { ...(T[0]?.F || mid) } : { ...aim }, dir, sd: { x: -dir.z, z: dir.x }, len, more: T.length > 1 ? T : null }, 7 + Math.floor(Math.random() * 1e6)); S.k = 1.15 * Q().bits * k;
     const spot = at ? P3(at) : null, X = tell(S, s, { T, at: mid, P, r, lv, pick, part, quick, miss, self: own || s.range === 'Self' && !point, point: !!point, spot, kin }), K = kin || family(s, pick), color = K.c1; let left = 0, struck, over, gone = false; const hit = new Promise(q => { struck = q; }), end = new Promise(q => { over = q; });
-    const paint = () => { eye.place(); S.frame(rowsOf(X), edge(X)); win.put(eye, me.F, S.F, B); };
+    const paint = () => { eye.place(); S.frame(rowsOf(X), edge(X)); this.made += S.L.length + S.jobs.length; win.put(eye, me.F, S.F, B); };
     const close = () => { if (gone) return; gone = true; this.live--; this.shelve(win); struck(); over(); };
     if (sound && part !== 'go' && !quick) this.s.magic?.(K.s, big ? 'omen' : 'gather', lv >= 8 ? 'great' : undefined); if (sound && (part === 'go' || quick)) this.s.magic?.(K.s, 'fly');
     if (look) this.fx.light(f.mark().clone(), color, 3, .8);
