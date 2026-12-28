@@ -6,7 +6,7 @@ case "$D" in dist|dist-*) ;; *) echo "folder must be dist or dist-something"; ex
 # small pictures of the big monsters for the model gallery, made again when a monster was redrawn
 if [ -f big/ogre.webp ] && [ ! big/small.webp -nt src/art/big_list.js ]; then python3 art/octo/big/small.py; fi
 rm -rf "$D"; mkdir -p "$D/models"; cp page/* "$D/"; cp -r src vendor "$D/"; rm "$D/src/package.json"; cp models/*.json "$D/models/"
-if ls big/*.webp > /dev/null 2>&1; then mkdir -p "$D/big"; cp big/*.webp "$D/big/"; else echo "no pictures of the big monsters: node art/octo/big/pack.mjs all"; fi
+if ls big/*.webp > /dev/null 2>&1; then mkdir -p "$D/big"; cp big/*.webp "$D/big/"; node art/octo/big/bundle.mjs "$D" || exit 1; else echo "no pictures of the big monsters: node art/octo/big/pack.mjs all"; fi
 python3 - <<'P'
 import base64, json, os, pathlib
 M = pathlib.Path(os.environ['D']) / 'models'
@@ -16,3 +16,4 @@ for f in [pathlib.Path('models') / (n + '.glb') for n in ('forest_pieces',)]:   
 (M / 'sizes.json').write_text(json.dumps(sizes))
 P
 echo "built $(find "$D" -type f | wc -l) files, $(du -sh "$D" | cut -f1)"
+if [ "$(find "$D" -type f | wc -l)" -gt 500 ]; then echo "too many files: the page on claude.ai holds 512"; exit 1; fi

@@ -88,6 +88,7 @@ After a change in `art/`: `bash art/pack.sh` (needs the pxl tool, https://github
 
 - `mockups/pixel-look/` is the first test of the pixel look. The app does not use it. The unfinished smooth models in `blender/` (`sculpt.py`, `elf_wizard.py`) and the 3D figures `elf_wizard.glb` and `goblin.glb` are not used by the app either (the mock-up still uses the two figures).
 - claude.ai's page viewer refused `.glb` files in our check (error 415), so `build.sh` packs each model as text in a `.glb.json` file.
+- The page holds 512 files at most, so `build.sh` puts the pictures of the small monsters together, five in one `big/pack_*.json` (`art/octo/big/bundle.mjs`). It stops when the build has more than 500 files.
 - One square = 5 feet = 1 unit in 3D. Figures face the viewer (-Y in Blender, +Z in three.js).
 - The engine changes the state first, then tells the battle screen what happened (`on_...` in `battle.js`), which shows it.
 - The Dungeon Master (the `sample` ability of claude.ai) writes the story text, then `@@@`, then one JSON block with wishes. `apply` in `tale.js` checks each wish; anything unknown is dropped. `T.news` holds what the app must tell the DM on the next page; `T.wait` is a roll, harm or fight that waits for the player.
