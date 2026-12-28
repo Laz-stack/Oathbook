@@ -173,3 +173,5 @@ export function sell(T, h, i) { const gp = worth(i); if (!h.items.includes(i) ||
 // a fight is lost: who still lives wakes up with 1 hit point
 export function afterLoss(T) { for (const h of T.heroes) if (!h.dead && h.hp <= 0) h.hp = 1; }
 void mod; void CLASSES;
+// 3 wolves, 2 thieves, 4 swarms of rats
+export const several = (n, k) => { if (n < 2) return k; const [, a, b = ''] = /^(\S+?)( of .+)$/.exec(k) || [0, k], w = /folk$|ti$|fish$|deer$/i.test(a) ? a : /(wol|thie|dwar|el)f$/i.test(a) ? a.slice(0, -1) + 'ves' : /(?<!hu)man$/i.test(a) ? a.slice(0, -2) + 'en' : /[^aeiou]y$/i.test(a) ? a.slice(0, -1) + 'ies' : /(s|x|ch|sh)$/i.test(a) ? a + 'es' : a + 's'; return `${n} ${w}${b}`; };
