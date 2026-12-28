@@ -1,27 +1,30 @@
-// Every monster has a figure. The small figures: every pose of every hero, person and animal can be put together from the pieces, stands on the ground and has a sensible size. The others: the body can be built and has no broken numbers.
-
-import { MONSTERS } from '../src/data/monsters.js';
-import { hasBeast, beastSheet } from '../src/art/beasts2.js';
-import '../src/art/beasts3.js';
-import { BEASTS, drawBeast, hasOcto, movesOf, rigOf } from '../src/art/octo_beast.js';
-import '../src/art/octo_strange.js';
-import { heroRig, listOf, draw, W, FOOT } from '../src/art/octo_hero.js';
-import { piece, Pic } from '../src/art/octo.js';
-import { PEOPLE, fake } from '../src/art/people.js';
-import { quickHero } from '../src/hero.js';
+// The people drawn by the app itself: heroes of every class and species, townspeople, every weapon, hair, beard, face, body and cape.
+// Every moment is there, stands on the ground, is not cut off, keeps few colours, and nobody looks like somebody else.
+import { draw } from '../src/art/figure/drawing.js';
+import { MOMENTS } from '../src/art/figure/moments.js';
+import { HAIRS, BEARDS, FACES, BODIES, CAPES, CLOTH, HAIR_COL } from '../src/art/hero.js';
+import { WEAPONS } from '../src/data/core.js';
+import { CLASSES } from '../src/data/classes.js';
+import { SPECIES } from '../src/data/core.js';
+import { quickHero, LOOK0 } from '../src/hero.js';
+import { folkLook } from '../src/art/people.js';
 import { seeded } from '../src/rng.js';
-import { PARTS } from '../src/rich/poses.js';
-const LEN = { Tiny: [.15, 2.2], Small: [.4, 2.6], Medium: [.5, 3.6], Large: [.9, 6.4], Huge: [1.8, 8.5], Gargantuan: [2.5, 10] }; let n = 0, bad = 0; const no = t => { if (++bad < 40) console.log('FAIL', t); }, total = PARTS.reduce((a, [, c]) => a + c, 0);
-// a piece that does not exist would simply be missing in the picture: count them
-const lost = new Set(), put = Pic.prototype.put; Pic.prototype.put = function (p, ...a) { if (p == null || typeof p === 'string' && !piece(p)) lost.add(String(p)); if (!Number.isInteger(a[0]) || !Number.isInteger(a[1])) lost.add((typeof p === 'string' ? p : 'a piece') + ' at half a pixel'); return put.call(this, p, ...a); };
-const box = (d, w, h) => { let l = w, r = 0, t = h, b = 0, c = 0; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (d[y * w + x]) { c++; l = Math.min(l, x); r = Math.max(r, x); t = Math.min(t, y); b = Math.max(b, y); } return { w: r - l + 1, h: b - t + 1, b, c }; };
-const person = (h, name) => { const R = heroRig(h), L = listOf(R); n += 2; if (L.length !== total) no(`${name}: ${L.length} pictures instead of ${total}`); for (const q of new Set(L)) { const G = draw(R, q), B = box(G.d, W, W); n += 2; if (B.c < 300 || B.h > 125) no(`${name} ${q}: ${B.w} x ${B.h}`); if (q !== 'c1' && q !== 'd1' && Math.abs(B.b - (W - FOOT)) > 6) no(`${name} ${q}: feet at ${B.b - (W - FOOT)}`); } };
-for (const p of Object.keys(PEOPLE)) { person(fake(p), p); if (!MONSTERS[p]) no(p + ' is no monster'); }
-const CLS = ['Barbarian', 'Bard', 'Cleric', 'Druid', 'Fighter', 'Monk', 'Paladin', 'Ranger', 'Rogue', 'Sorcerer', 'Warlock', 'Wizard'], SP = ['Aasimar', 'Dragonborn', 'Dwarf', 'Elf', 'Gnome', 'Goliath', 'Halfling', 'Human', 'Orc', 'Tiefling']; CLS.forEach((cls, i) => SP.forEach((species, j) => { if ((i + j) % 3 === 0) person(quickHero({ cls, species, rnd: seeded(i * 20 + j), level: 5 }), species + ' ' + cls); }));
-// node tests/look.test.mjs 0/3: only this third of the monsters (to run the parts side by side)
-const [part, of] = (process.argv[2] || '0/1').split('/').map(Number);
-for (const [name, B] of Object.entries(BEASTS).filter((_, i) => i % of === part)) { n++; if (!MONSTERS[name]) { no(name + ' is no monster'); continue; } const [a, b] = LEN[MONSTERS[name].size]; for (const q of new Set(movesOf(rigOf(name)))) { const { pic, tip } = drawBeast(name, q, 320, 10), X = box(pic.d, 320, 320), big = Math.max(X.w, X.h) * 1.25 / 42; n += 2; if (X.c < 60 || !tip.every(Number.isFinite)) no(`${name} ${q}: empty`); if (q === 'i0' && !(big > a && big < b)) no(`${name}: ${big.toFixed(2)} squares`); if (X.b > 318) no(`${name} ${q}: cut off at the ground`); if (X.h > 308 || X.w > 317) no(`${name} ${q}: too big for the picture, ${X.w} x ${X.h}`); if (!/^[cdr]/.test(q) && !['floating', 'bat', 'many', 'blade'].includes(B.plan.name) && X.b < (['bird', 'swim'].includes(B.plan.name) ? 286 : 300)) no(`${name} ${q}: ${310 - X.b} above the ground`); } }
-if (lost.size) no('missing pieces: ' + [...lost].slice(0, 12).join(', '));
-for (const [name, m] of Object.entries(MONSTERS)) { if (PEOPLE[name] || hasOcto(name)) { n++; continue; } if (!hasBeast(name)) { no(name + ': no figure'); continue; }
-  const r = await beastSheet(name, true), [a, b] = LEN[m.size], big = Math.max(r.bx * 2, r.top); n += 3; if (!(big > a && big < b)) no(`${name} (${m.size}): size ${big.toFixed(2)}`); const low = Math.min(...r.pens[0].L.flatMap(q => (q.p ? [q.p] : q.P).map(p => p[1]))); if (low < -.3) no(`${name}: ${low.toFixed(2)} below the ground`); if (r.pens.some(p => !p.L.length || p.L.some(q => [...(q.p || []), ...(q.P || []).flat(), ...[q.r].flat()].some(v => v !== undefined && !Number.isFinite(v))))) no(name + ': broken numbers'); if (!r.pens[0].head) no(name + ': no head for the portrait'); }
+let n = 0, bad = 0; const no = t => { if (++bad < 40) console.log('FAIL', t); }, FOOT = 10, ALL = Object.keys(MOMENTS), SOME = ['w2', 'a4', 'y4'];
+const see = (h, q, name) => {
+  const { d, w, tip, face } = draw(h, q); let l = w, r = 0, t = w, b = 0, c = 0, hash = 7; const cols = new Set(); for (let i = 0; i < d.length; i++) { hash = Math.imul(hash ^ d[i], 16777619); if (!d[i]) continue; const x = i % w, y = i / w | 0; c++; cols.add(d[i]); if (x < l) l = x; if (x > r) r = x; if (y < t) t = y; if (y > b) b = y; } n += 5;
+  if (c < 900) no(`${name} ${q}: nearly empty`); if (l < 1 || r > w - 2 || t < 1) no(`${name} ${q}: cut off`); if (cols.size > 260) no(`${name} ${q}: ${cols.size} colours`); if (![...tip, ...face].every(Number.isFinite)) no(`${name} ${q}: hand or face is missing`); if (!/^[cdayehrob]/.test(q) && Math.abs(b - (w - FOOT)) > 6) no(`${name} ${q}: feet at ${b - (w - FOOT)}`); return { hash, high: w - FOOT - t, face, d };
+};
+// node tests/look.test.mjs 0/3: only this third (to run the parts side by side)
+const [part, of] = (process.argv[2] || '0/1').split('/').map(Number); let turn = 0; const mine = () => turn++ % of === part;
+const C = Object.keys(CLASSES), S = Object.keys(SPECIES);
+// one hero of every class with all moments, and every class with every species in some
+C.forEach((cls, i) => S.forEach((species, j) => { if (!mine()) return; const h = quickHero({ cls, species, rnd: seeded(i * 20 + j), level: 5 }), full = (i + j) % 10 === 0; for (const q of full ? ALL : ['i0', SOME[(i + j) % 3]]) see(h, q, species + ' ' + cls); }));
+// sizes: dwarf, halfling and gnome are shorter than a human, a goliath is taller
+if (part === 0) { const high = species => { const h = quickHero({ cls: 'Monk', species, rnd: seeded(3) }); h.look = { ...LOOK0 }; h.pick = { ...h.pick, size: ['Medium'] }; h.equip = {}; return -draw(h, 'i0').face[1]; }, H = high('Human'); n += 4; for (const [s, a, b] of [['Dwarf', .7, .92], ['Halfling', .6, .8], ['Gnome', .55, .8], ['Goliath', 1.05, 1.25]]) if (!(high(s) / H > a && high(s) / H < b)) no(`${s} is ${(high(s) / H).toFixed(2)} of a human`); }
+// every look is its own: hair, beard, face, body, cape, colours, weapon
+const base = quickHero({ cls: 'Fighter', species: 'Human', rnd: seeded(1), level: 5 }); base.pick = { ...base.pick, size: ['Medium'] }; base.equip = { main: 'Longsword' };
+for (const [k, list] of [['hair', HAIRS.map((_, i) => i)], ['beard', BEARDS.map((_, i) => i)], ['face', FACES.map((_, i) => i)], ['body', BODIES.map(b => b[0])], ['cape', CAPES.map((_, i) => i)], ['main', CLOTH.map((_, i) => i)], ['hairColor', HAIR_COL.map((_, i) => i)]]) { if (!mine()) continue; const seen = new Map(); for (const v of list) { const x = see({ ...base, look: { ...LOOK0, [k]: v } }, 'i0', `${k} ${v}`).hash; n++; if (seen.has(x) && !(k === 'cape' && [0, 1].includes(v))) no(`${k} ${v} looks like ${k} ${seen.get(x)}`); seen.set(x, v); } }
+for (const w of Object.keys(WEAPONS)) if (mine()) for (const q of ['i0', 'a4', 'b1']) { const plain = see({ ...base, look: { ...LOOK0 }, equip: {} }, q, 'no weapon').hash, x = see({ ...base, look: { ...LOOK0 }, equip: WEAPONS[w].ranged || /bow|Sling|Dart/i.test(w) ? { bow: w } : { main: w } }, q, w).hash; n++; if (x === plain && q !== 'b1' && !/bow|Sling|Dart|Musket|Pistol|Blowgun/i.test(w)) no(`${w} cannot be seen in ${q}`); }
+// townspeople: every one drawn, and they are not twins
+const who = new Map(); ['Human man', 'Human woman', 'old man', 'old woman', 'Dwarf man', 'Elf woman', 'Halfling woman', 'Gnome man', 'Orc man', 'Tiefling woman'].forEach((f, i) => ['Commoner', 'Noble'].forEach(look => { if (!mine()) return; const h = folkLook(look, f, 'Test ' + i); if (!h) return no(`${look} ${f}: nobody`); const x = see(h, 'i0', `${look} ${f}`).hash; n++; if (who.has(x)) no(`${look} ${f} is a twin of ${who.get(x)}`); who.set(x, look + ' ' + f); }));
 console.log(bad ? `${bad} problems` : 'PASS look:', n, 'checks'); process.exit(bad ? 1 : 0);
