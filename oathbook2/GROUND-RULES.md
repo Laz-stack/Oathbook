@@ -1,6 +1,12 @@
 # Ground rules for every model and spell
 
-How everything in Oathbook 2 must look. Rules marked **NEW** were not in a sample you have seen, so please check those first.
+**Confirmed by the owner on 28 December 2026.** Read this before drawing any figure or spell, and compare every new drawing with the approved examples below. Rules marked **NEW** had no sample when they were confirmed.
+
+![The nine approved figures, two screen dots for every pixel](art/octo/types/approved/figures.png)
+
+![The thirteen approved spells, one for every type](art/octo/types/approved/spells.jpg)
+
+The drawings themselves: `src/art/samples/` (every movement), made by `art/octo/big/medium.js`, `pup.js` and `strange.js`. The spells: `src/rich/pixfx.js`.
 
 ## 1. The goal
 
@@ -85,10 +91,9 @@ If one answer is no, I fix it before showing it.
 
 ## 7. Order of work
 
-1. You confirm these rules.
-2. All parts of the heroes are redrawn first. You check them in the Model gallery.
-3. Then about 280 small monsters, one type at a time. You check every type before the next one starts.
-4. Then the other spells, one type at a time.
-5. Then sounds and music.
+1. Heroes.
+2. The small monsters, one type at a time.
+3. The other spells, one type at a time.
+4. Later: sounds and music.
 
-Until you say yes to a type, the rest of the game keeps its old look for that type.
+The owner asked for all of 1 to 3 in one go, without stopping to ask between the types.
