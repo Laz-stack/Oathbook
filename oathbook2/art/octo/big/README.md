@@ -12,4 +12,4 @@ Commands (in this folder):
 
 - `node look.mjs out.png 2 4 "Kraken@i0 a4 y4|Beholder"` shows monsters in some moments (`@all` = every moment).
 - `node edges.mjs "Kraken|Beholder"` draws every moment and only reports what is wrong.
-- `node pack.mjs all` (or `"Kraken|Beholder"`) makes the pictures in `oathbook2/big/` and the list `src/art/big_list.js`. The pictures are not in git (about 50 MB): run this once after a fresh copy, it takes about 15 minutes. Then `node tests/big.test.mjs` checks them.
+- `node pack.mjs all` (or `"Kraken|Beholder"`) makes the pictures in `oathbook2/big/` and the list `src/art/big_list.js`. The pictures are in git (about 50 MB): pack only the ones you redrew, and commit them only when they are finished, because every new version makes the project bigger. Then `node tests/big.test.mjs` checks them.
