@@ -10,7 +10,7 @@ import { snakeHead } from './folk.js';
 const { sin, cos, abs, max, min, floor, hypot, PI } = Math, C = s => s.split(' ').map(q => '#' + q);
 const dark = C('0a080c 1e1a1e 3c3436 66585a 9a8a80 d0c0a8'), fire = C('7c1408 c8340e f4741a ffb838 fff2a8'), G = (s, g = .5) => ({ r: C(s), glow: g });
 const cuff = (c, q, M, t) => c.S.tube([[q.ex + (q.hx - q.ex) * .4, q.ey + (q.hy - q.ey) * .4, q.z + 9, q.r[3] * 1.14], [q.hx, q.hy, q.z + 13, q.r[4] * 1.24]], M, { tex: t || bands(5) });
-const drape = (c, M, len, o = {}) => cloth(c.S, -30 * c.B, 34 * c.B, -c.LL - 2, len, 20, M, { sway: c.sway, torn: .1, n: 11, round: 12, ...o });
+export const drape = (c, M, len, o = {}) => cloth(c.S, -30 * c.B, 34 * c.B, -c.LL - 2, len, 20, M, { sway: c.sway, torn: .1, n: 11, round: 12, ...o });
 const wrapB = (c, M, t) => { const { S, LL, TT, B } = c; S.tube([[-14, -LL - 2, 6, 25 * B], [3, -LL - TT * .4, 9, 26 * B], [14, -LL - TT * .74, 9, 32 * B]], M, { tex: t || ((u, v) => u % 15 < 1.6 ? -.2 : 0) }); };
 const golem = { k: .66, leg: 78, torso: 80, bulk: 1.22, lean: 2, stoop: 12, neck: [38, -160], arm: [40, 38], armR: 1.24, foot: 'block', rest: [112, 72, 72], restF: [62, 34, 38], blow: 'slam', handK: 1.14, x: -4 };
 const rune = (c, x, y, z, r, M) => { const { S } = c; S.tube(Array.from({ length: 9 }, (_, i) => [x + cos(i / 8 * TAU) * r, y + sin(i / 8 * TAU) * r, z, 1.5]), M, { tex: () => .1 }); S.tube([[x, y - r * 1.4, z + 1, 1.4], [x, y + r * 1.4, z + 1, 1.4]], M); S.tube([[x - r * .7, y - r * .4, z + 1, 1.2], [x + r * .7, y + r * .4, z + 1, 1.2]], M); };

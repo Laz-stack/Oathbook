@@ -4,7 +4,7 @@ import * as Save from './save.js';
 import * as H from './hero.js';
 import { creator, MAXLV } from './creator.js';
 import { sheetScreen, face, line } from './sheet.js';
-import { heroPic } from './art/octo_hero.js';
+import { heroPics } from './art/hero_sheet.js';
 import { LEVELS, guess } from './rich/rich.js';
 import { Backdrop } from './backdrop.js';
 import { film, showRoll } from './dice3d.js';
@@ -17,7 +17,7 @@ import { seeded } from './rng.js';
 
 export const sound = new Sound(), app = { night: false }; const drop = new Backdrop($('drop'));
 const click = v => v === 'end' ? sound.ready && sound.dice() : sound.ready && sound.knock?.(v); creator.sound = click; sheetScreen.sound = click; showRoll.sound = click;
-const camp = async () => { const mine = Save.all('hero').slice(0, 4), r = seeded(5), list = mine.length ? mine : [['Fighter', 'Human'], ['Wizard', 'Elf'], ['Cleric', 'Dwarf'], ['Rogue', 'Halfling']].map(([cls, species]) => H.quickHero({ cls, species, rnd: r })); const out = list.map(h => [0, 3, 6, 9].map(i => heroPic(h, 'idle+' + i, { k: 1, w: 90, h: 90, x: 45, y: 80 }))); drop.set(app.night, [out[0], out[1], out[2], out[3]]); };
+const camp = async () => { const mine = Save.all('hero').slice(0, 4), r = seeded(5), list = mine.length ? mine : [['Fighter', 'Human'], ['Wizard', 'Elf'], ['Cleric', 'Dwarf'], ['Rogue', 'Halfling']].map(([cls, species]) => H.quickHero({ cls, species, rnd: r })); const out = await Promise.all(list.map(h => heroPics(h, [0, 3, 6, 9].map(i => 'idle+' + i), { k: .6, w: 120, h: 90, x: 60, y: 80 }))); drop.set(app.night, [out[0], out[1], out[2], out[3]]); };
 export function setNight(n, keep = true) { app.night = n; document.body.classList.toggle('night', n); sound.night = n; drop.set(n); if (keep) Save.setPref('night', n); }
 const setSound = on => { sound.set(on); Save.setPref('sound', on); };
 
@@ -51,11 +51,10 @@ export async function stories() { const m = await import('./story/play.js'); ret
 export async function practice() { const m = await import('./practice.js'); return m.practiceScreen({ home, app, setNight }); }
 export async function gallery() { const m = await import('./gallery.js'); return m.galleryScreen({ home }); }
 export async function models() { const m = await import('./models.js'); return m.modelsScreen({ home }); }
-export async function samples() { const m = await import('./samples.js'); return m.samplesScreen({ home }); }
 const testFight = async (f = {}) => { const m = await import('./practice.js'), { MONSTERS } = await import('./data/monsters.js'); return m.fight({ map: 'forest', ...f, heroes: (f.heroes || [{ cls: 'Wizard', species: 'Elf', level: 5, name: 'Mira', rnd: seeded(5) }]).map(o => o.id ? o : H.quickHero(o)), foes: (f.foes || ['Goblin Warrior', 'Goblin Minion', 'Goblin Boss']).map(n => MONSTERS[n] || n) }, { home, app, setNight }); };
 
 (async () => {
   await Save.start().catch(() => {}); setFilm(Save.pref('film', 'slow')); sound.on = Save.pref('sound', true); setNight(Save.pref('night', false), false); addEventListener('pointerdown', () => { if (!sound.ready) sound.start(); }, { capture: true });
   Save.onSave(s => { document.body.dataset.save = s; if (s === 'problem') toast('Saving did not work. Your data is still open here; try a backup in Settings.', 6); }); home(); $('boot').remove(); document.body.classList.remove('booting'); showFps();
 })().catch(e => { console.error(e); $('boot').textContent = 'The app could not start: ' + e.message; });
-Object.assign(globalThis, { oathbookApp: { app, home, heroesScreen, stories, settings, open, make, Save, H, sound, practice, gallery, models, samples, testFight, levelUp, setNight } }); void CLASSES; void ib;
+Object.assign(globalThis, { oathbookApp: { app, home, heroesScreen, stories, settings, open, make, Save, H, sound, practice, gallery, models, testFight, levelUp, setNight } }); void CLASSES; void ib;

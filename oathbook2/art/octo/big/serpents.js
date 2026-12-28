@@ -11,12 +11,12 @@ import { kit, hair, beard } from './giants.js';
 const { sin, cos, abs, max, min, floor, hypot, PI } = Math, C = s => s.split(' ').map(q => '#' + q), G = (s, g = .5) => ({ r: C(s), glow: g });
 const dark = C('0a080c 1e1a1e 3c3436 66585a 9a8a80 d0c0a8'), tongue = C('6a1222 b42c38 ee5c50'), venom = C('d08010 ffd030 fff8c0');
 // loops on the ground, then a neck like an S
-const LOOP = [[-104, -5, 30, 1.6], [-84, -8, 34, 5], [-44, -10, 40, 9.6], [6, -13, 42, 13], [52, -15, 26, 15.5], [66, -16, -6, 17], [24, -18, -30, 18], [-32, -19, -30, 19], [-62, -21, -4, 20], [-46, -26, 22, 20.5], [-8, -40, 28, 20.5], [22, -66, 16, 19], [12, -98, 6, 17], [6, -122, 4, 15], [22, -142, 4, 13]];
+export const LOOP = [[-104, -5, 30, 1.6], [-84, -8, 34, 5], [-44, -10, 40, 9.6], [6, -13, 42, 13], [52, -15, 26, 15.5], [66, -16, -6, 17], [24, -18, -30, 18], [-32, -19, -30, 19], [-62, -21, -4, 20], [-46, -26, 22, 20.5], [-8, -40, 28, 20.5], [22, -66, 16, 19], [12, -98, 6, 17], [6, -122, 4, 15], [22, -142, 4, 13]];
 const back = (c, B, a, b, n, fn) => { for (let i = 0; i < n; i++) { const t = a + (b - a) * i / (n - 1), q = { ...at(B, t) }; q.nx *= -1; q.ny *= -1; fn(q, i, t); } };
 // (nx, ny) points to the back of the animal
 const belly = (b, s = 5) => (S, m) => { const f = scaly(S, b, m.belly, s, 3), g = (u, v, r, x, y) => f(-u, v, r, x, y); g.ball = f.ball; return g; };
 const spots = (b, s, fn) => (S, m) => pat(belly(b, s)(S, m), (x, y, u, v) => fn(m, u, v));
-const naga = { x: 4, pivot: [0, -40], bob: 0 };
+export const naga = { x: 4, pivot: [0, -40], bob: 0 };
 const ribsOf = (c, B, a, b, n, k = 1) => back(c, B, a, b, n, (q, i) => { const w = q.r * k; c.S.tube([[q.x + q.nx * q.r * .5, q.y + q.ny * q.r * .5, q.z + 4, 2.4], [q.x + q.tx * -3, q.y + q.ty * -3, q.z + w * 1.1, 2.6], [q.x - q.nx * w * 1.1 - q.tx * 6, min(-2, q.y - q.ny * w * 1.1 - q.ty * 6), q.z + w * .6, 1.2]], c.m.skin, { tex: () => .1 }); void i; });
 export const LONG = {
   'Constrictor Snake': { ...naga, k: .62, mats: kit(C('100c08 2e2012 583e1e 8a6630 b8924c dcc07c f8ecb8'), { belly: C('241c10 5a4826 947c42 ccb46c f6e8ac'), spot: C('0c0806 201410 3a261c 5c4030'), eye: venom, tongue }), tex: spots(.5, 4.4, (m, u, v) => v < .45 && hypot((u % 34 - 17) * .8, v * 17 + 4) < 10 ? (hypot((u % 34 - 17) * .8, v * 17 + 4) < 6 ? [.16, m.spot] : [-.02, m.spot]) : null), draw: c => { const B = snake(c, LOOP, c.m.skin, c.tex(3), { rise: 9, go: [70, 44], up: [-34, -6] }); top(c, B, 0, (q, O) => snakeHead(q, O, 1)); } },

@@ -9,7 +9,8 @@ export class Sculpt {
   constructor(w, h, ox, oy, k = 1) { const n = w * h; Object.assign(this, { w, h, ox, oy, k, n, g: { c: 1, s: 0, x: 0, y: 0, a: 0 }, part: 0, z: new Float32Array(n).fill(-1e9), a: new Float32Array(n), b: new Float32Array(n), c: new Float32Array(n), t: new Float32Array(n), m: new Uint8Array(n), p: new Uint16Array(n), M: [null], S: new Int32Array(n), id: 0, U: new Float32Array(n), V: new Float32Array(n), R: new Float32Array(n) }); }
   mat(ramp, o = {}) { this.M.push({ ramp: ramp.map(hex), spec: 0, amb: 0, glow: 0, con: 1, ...o }); return this.M.length - 1; }
   // where the mouth (or the hand that casts) is, in picture pixels from the feet
-  mark(x, y) { const g = this.g; this.tip = [round((g.c * x - g.s * y + g.x) * this.k) + this.ox - this.w / 2, round((g.s * x + g.c * y + g.y) * this.k)]; }
+  mark(x, y) { this.tip = this.spot(x, y); }
+  spot(x, y) { const g = this.g; return [round((g.c * x - g.s * y + g.x) * this.k) + this.ox - this.w / 2, round((g.s * x + g.c * y + g.y) * this.k)]; }
   back(x, y) { const g = this.g, a = (x - this.ox) / this.k - g.x, b = (y - this.oy) / this.k - g.y; return [g.c * a + g.s * b, g.c * b - g.s * a]; }
   put(x, y, z, nx, ny, nz, m, t) { const i = y * this.w + x; if (x < 0 || y < 0 || x >= this.w || y >= (this.ground ? this.h : this.h - 4) || z <= this.z[i]) return; this.z[i] = z; this.a[i] = nx; this.b[i] = ny; this.c[i] = nz; this.m[i] = m; this.p[i] = this.part; this.t[i] = t; }
   // a joint: everything drawn in fn is turned by a around (px, py) and shifted by (dx, dy)

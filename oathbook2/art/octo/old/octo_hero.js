@@ -1,8 +1,8 @@
 // Heroes and the people of a story in the small-figure look: which pieces a hero wears (dress() in hero.js), in the colours the player chose, in every pose of octo_moves.js.
 import { Pic, lowest, paint, tones, turned, turn, big, rgb, mix, hexOf } from './octo.js';
 import { P as POSES, LEGS } from './octo_moves.js';
-import { dress, magicOf } from './hero.js';
-import { AT, PARTS } from '../rich/poses.js';
+import { dress, magicOf } from '../../../src/art/hero.js';
+import { AT, PARTS } from '../../../src/rich/poses.js';
 const ARMS = { Club: 'club', Dagger: 'dagger', Greatclub: 'club', Handaxe: 'hatchet', Javelin: 'spear', 'Light Hammer': 'mallet', Mace: 'mace', Quarterstaff: 'pole', Sickle: 'sickle', Spear: 'spear', Dart: 'dagger', 'Light Crossbow': 'xbow', Shortbow: 'bow', Sling: 'sling', Battleaxe: 'axe', Flail: 'flail', Glaive: 'glaive', Greataxe: 'gaxe', Greatsword: 'great', Halberd: 'halberd', Lance: 'lance', Longsword: 'sword', Maul: 'maul', Morningstar: 'star', Pike: 'pike', Rapier: 'rapier', Scimitar: 'scimitar', Shortsword: 'short', Trident: 'trident', Warhammer: 'hammer', 'War Pick': 'pick', Whip: 'whip', Blowgun: 'gun', 'Hand Crossbow': 'pistol', 'Heavy Crossbow': 'xbow', Longbow: 'longbow', Musket: 'gun', Pistol: 'pistol' };
 const TWO = new Set(['gaxe', 'great', 'maul']), LONG = new Set(['glaive', 'halberd', 'pike', 'pole', 'lance']), POINT = new Set(['dagger', 'rapier', 'spear', 'lance', 'pike', 'trident', 'short']), BOWS = new Set(['bow', 'longbow']), GUNS = new Set(['xbow', 'gun', 'pistol']), TIP = { dagger: 11, short: 19, sickle: 13, hatchet: 13, axe: 19, mace: 20, star: 20, mallet: 13, club: 13, hammer: 20, pick: 20, flail: 14, whip: 16, scimitar: 23, bow: 0, great: 38, sword: 29 };
 const armOf = (o, n) => !n ? null : n === 'Staff' ? 'st_' + (o.staffTop || 'crystal') : 'wp_' + (ARMS[n] || 'sword');

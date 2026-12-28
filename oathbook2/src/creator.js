@@ -5,7 +5,7 @@ import { SPECIES, BACKGROUNDS, FEATS, BOONS, STYLES, WEAPONS, MASTERY, ARMOR, PA
 import { CLASSES } from './data/classes.js';
 import { SPELLS } from './data/spells.js';
 import * as Art from './art/hero.js';
-import { heroPic } from './art/octo_hero.js';
+import { heroPics } from './art/hero_sheet.js';
 import { roll, rnd, any } from './rng.js';
 import { showRoll } from './dice3d.js';
 export const MAXLV = 20;
@@ -14,7 +14,9 @@ export const randomName = s => any(NAMES[s] || NAMES.Human);
 
 // the little live figure
 export function live(size = 220) {
-  const c = el('canvas.pixel', { width: 180, height: 180, 'aria-label': 'Your hero. Tap to turn.', role: 'img' }), g = c.getContext('2d'); c.style.width = c.style.height = size + 'px'; let h = null, side = 0, pics = {}, act = 0, t = 0; const draw = pose => { if (!h) return; const k = pose + side; pics[k] ||= heroPic(h, pose, { k: 2, w: 180, h: 180, x: 90, y: 165 }); g.save(); g.clearRect(0, 0, 180, 180); if (side === 1) { g.translate(180, 0); g.scale(-1, 1); } g.drawImage(pics[k], 0, 0); g.restore(); };
+  const c = el('canvas.pixel', { width: 132, height: 132, 'aria-label': 'Your hero. Tap to turn.', role: 'img' }), g = c.getContext('2d'); c.style.width = c.style.height = size + 'px'; let h = null, side = 0, pics = {}, act = 0, t = 0; const get = pose => pics[pose] ||= (() => { const q = {}; heroPics(h, [pose], { w: 132, h: 132, y: 122 }).then(([c1]) => { q.c = c1; }).catch(e => console.error(e)); return q; })();
+  // while a new look is being drawn, the last one stays
+  const draw = pose => { if (!h) return; const p = get(pose).c || get('idle+0').c; if (!p) return; g.save(); g.clearRect(0, 0, 132, 132); if (side === 1) { g.translate(132, 0); g.scale(-1, 1); } g.drawImage(p, 0, 0); g.restore(); };
   const step = () => { if (!c.isConnected && t > 3) { clearInterval(id); return; } t++; if (act) { draw('cheer+' + (act - 1)); if (++act > 8) act = 0; } else draw('idle+' + t % 12); }, id = setInterval(step, 140); c.onclick = () => { side = 1 - side; draw('idle+' + t % 12); };
   c.set = q => { h = { ...q, look: { ...q.look }, pick: { ...q.pick }, equip: { ...q.equip } }; pics = {}; draw('idle+' + t % 12); }; c.cheer = () => { act = 1; }; return c;
 }

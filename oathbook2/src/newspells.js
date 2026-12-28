@@ -7,7 +7,7 @@ let y = 0;
 export function newSpellsScreen({ home }) {
   const scroll = el('div.scroll', {}, el('p.lead', {}, 'One spell for every type of magic. Tap one to see it in a battle.'), el('div.models', {}, NEWSPELLS.map(([id, type, spell], i) => el('button.model', { onclick: () => { y = scroll.scrollTop; watch(id, { home }); } }, picture(i), el('b', {}, type), el('small', {}, spell))))), page = el('section.page.models-page.newspells', {}, bar('New spell effects', home), scroll); show('newspells', page); scroll.scrollTop = y; return page;
 }
-async function watch(id, { home }) { const { battle } = await import('./samples.js'); return battle({ name: 'spells', spell: id, heroes: [['', 'Mira', { cls: 'Wizard', species: 'Elf', level: 9 }]], foes: [['bandit', 'Bandit']], map: 'forest', spots: [[5, 9], [8, 8]] }, { back: () => newSpellsScreen({ home }) }); }
+async function watch(id, { home }) { const { battle } = await import('./showfight.js'); return battle({ name: 'spells', spell: id, heroes: [['Mira', { cls: 'Wizard', species: 'Elf', level: 9 }]], foes: ['Bandit'], map: 'forest', spots: [[5, 9], [8, 8]] }, { back: () => newSpellsScreen({ home }) }); }
 // the bar under the battle: the spell before, play again, the next spell. It never ends by itself: Leave goes back to the list
 export async function player(b, id, $) {
   const { PixShow } = await import('./rich/pixshow.js'), P = b.pix = new PixShow(b), [hero, foe] = b.engine.cs.map(c => b.fig(c)); let i = NEWSPELLS.findIndex(s => s[0] === id);

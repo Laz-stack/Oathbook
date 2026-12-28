@@ -1,7 +1,7 @@
 // Animals and big monsters in the small-figure look. Pieces: art/octo/f_*.px.js, poses: octo_moves.js.
 import { Pic, lowest, paint, tones, turned, turn, big, grow, rgb, mix } from './octo.js';
 import { listOf, wingsOf } from './octo_hero.js';
-import { PARTS } from '../rich/poses.js';
+import { PARTS } from '../../../src/rich/poses.js';
 import { P as HP, QP, QT, stand, GIANTS, giantLegs, big2, crawl } from './octo_moves.js';
 export const colours = c => { const g = rgb(c.eye || '#ffb030'), coat = tones(c.coat, { soft: 1, light: c.light ?? .5 }); return { abcd: coat, D: [mix(coat[3], [255, 255, 245], .4)], 1234: tones(c.back || c.coat, { light: .4 }), 5678: c.belly ? tones(c.belly, { soft: 1, light: .4 }) : coat, fFhH: tones(c.pink || '#c98a86', { soft: 1 }), vVi: [g.map(v => v * .5), g, mix(g, [255, 255, 255], .7)], e: [mix(g, [30, 10, 20], .7)] }; };
 export const BEASTS = {};
