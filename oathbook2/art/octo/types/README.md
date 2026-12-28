@@ -5,11 +5,11 @@ Shown only in the game's section "New figures" (`python3 pack.py` puts them ther
 28 December: the owner compared both ways and asked for the look of the big monsters (the ogre and the young red dragon) for all of them. The drawings are now in `../big/medium.js`; every figure has all its movements. The hand-placed drawings below (`bandit.py`, `goblin.py`, `wolf.py`) are the look before, kept in case the owner wants one back.
 
 Rules of the look:
-- One tool for everybody (`../big/`), one battle pixel for all medium figures, about 100 pixels for a standing man, so an ogre stands about one and a half times as high.
-- Grown bodies, about six heads high, leaning into a fighting stance. No round doll heads, no big round eyes.
+- One tool for everybody (`../big/`), one battle pixel for all medium figures, about 88 pixels for a standing man.
+- People: slim small bodies, about four and a half heads high with the hair, leaning into a fighting stance (the owner found the first, bigger bodies too heavy).
 - Rough skins: worn steel with scratches and rust, patched leather, coarse cloth, fur in strands. Deep shadow instead of a black line around every part.
-- Faces: smooth and light, a hard brow, a small eye with white and colour, shade only at the temple and under the jaw. Nothing may cross the face when standing: no blade, no nose like a brim.
-- Animals stay normal animals: slim neck, long legs, mouth closed until they bite.
+- Faces of people are drawn pixel by pixel (`FACE` in `medium.js`), turned a little to us: hard brow, two eyes with white and colour, light on the nose. Nothing may cross the face when standing.
+- Animals stay normal animals, but never flat from the side: seen a little from the front, chest and head near, back legs further away, one paw lifted, head turned to us.
 - Empty armor: plates over darkness, cold light behind the visor.
 - Checked large, in all moments and in the battle before it is shown.
 
