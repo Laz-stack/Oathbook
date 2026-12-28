@@ -3,6 +3,8 @@
 # claude.ai pages may refuse .glb files, so each 3D model is packed as text inside a .json file.
 cd "$(dirname "$0")"; export D=${1:-dist}   # another folder name builds a second copy, for tests
 case "$D" in dist|dist-*) ;; *) echo "folder must be dist or dist-something"; exit 1;; esac
+# small pictures of the big monsters for the model gallery, made again when a monster was redrawn
+if [ -f big/ogre.webp ] && [ ! big/small.webp -nt src/art/big_list.js ]; then python3 art/octo/big/small.py; fi
 rm -rf "$D"; mkdir -p "$D/models"; cp page/* "$D/"; cp -r src vendor "$D/"; rm "$D/src/package.json"; cp models/*.json "$D/models/"
 if ls big/*.webp > /dev/null 2>&1; then mkdir -p "$D/big"; cp big/*.webp "$D/big/"; else echo "no pictures of the big monsters: node art/octo/big/pack.mjs all"; fi
 python3 - <<'P'

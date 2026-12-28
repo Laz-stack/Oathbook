@@ -25,13 +25,14 @@ export function samplesScreen({ home }) {
     el('p.note', {}, 'All of them move. These battles are not saved.')));
   show('samples', page); return page;
 }
-const look = (g, b) => new Promise(go => { const start = () => el('button.half.main', { onclick: go }, icon('sword'), 'Start the fight'), again = () => { $('acts').className = 'watch one' + (g.fire ? ' two' : ''); $('acts').replaceChildren(...(g.fire ? [el('button.half', { onclick: async () => { $('acts').replaceChildren(); await fireball(g, b); if (b.open) again(); } }, icon('spark'), 'See the Fireball')] : []), start()); }; $('who').className = 'who look4'; $('who').replaceChildren(el('div.id', {}, el('b', {}, 'New figures'), el('span', {}, [...g.heroes, ...g.foes].map(f => f[1]).join(', '))), el('p', {}, 'Look around first: pinch to come closer.')); again(); });
+const look = (g, b) => new Promise(go => { const start = () => el('button.half.main', { onclick: go }, icon('sword'), 'Start the fight'), again = () => { $('acts').className = 'watch one' + (g.fire ? ' two' : ''); $('acts').replaceChildren(...(g.fire ? [el('button.half', { onclick: async () => { $('acts').replaceChildren(); await fireball(g, b); if (b.open) again(); } }, icon('spark'), 'See the Fireball')] : []), start()); }; $('who').className = 'who look4'; $('who').replaceChildren(el('div.id', {}, el('b', {}, g.title || 'New figures'), el('span', {}, [...g.heroes, ...g.foes].map(f => f[1]).join(', '))), el('p', {}, 'Look around first: pinch to come closer.')); again(); });
 // only to look at: Bram throws one into the middle, and nobody is hurt
 async function fireball(g, b) { try { b.fine.drawn ??= await DrawnFire.load(b.world); await b.magic(b.fig(b.engine.cs[0]), SPELLS.Fireball, { targets: [], at: b.world.point(...g.fire), r: 4 }); await wait(1.6); } catch (e) { console.error(e); } }
-export async function battle(g, { home }) {
-  const m = await import('./main.js'), back = () => samplesScreen({ home }), again = () => battle(g, { home });
-  const heroes = g.heroes.map(([sample, name, o], i) => { const h = H.quickHero({ ...o, name, rnd: seeded(7 + i) }); h.sample = sample; return fresh(h); }), foes = g.foes.map(([sample, n]) => ({ ...MONSTERS[n], sample }));
-  await m.openBattle({ heroes, foes, map: g.map, flip: false, weather: 'clear', freeTime: true, saved: false, onLeave: back, onSetup: E => E.cs.forEach((c, i) => { const [x, y] = g.spots[i]; c.pos = E.nearFree({ x, y }) || c.pos; }),
+// g: a group from the list above, or one figure from the model gallery (back = where Leave goes)
+export async function battle(g, { home, back = () => samplesScreen({ home }) }) {
+  const m = await import('./main.js'), again = () => battle(g, { home, back });
+  const heroes = g.heroes.map(([sample, name, o, ready], i) => { const h = ready ? structuredClone(ready) : H.quickHero({ ...o, name, rnd: seeded(7 + i) }); h.sample = sample; return fresh(h); }), foes = g.foes.map(([sample, n]) => ({ ...MONSTERS[n], sample }));
+  await m.openBattle({ heroes, foes, map: g.map, flip: false, weather: 'clear', freeTime: true, saved: false, onLeave: back, onSetup: E => g.spots && E.cs.forEach((c, i) => { const [x, y] = g.spots[i]; c.pos = E.nearFree({ x, y }) || c.pos; }),
     onOpen: b => { const run = b.run.bind(b); b.run = async () => { await look(g, b); if (b.open) return run(); }; },   // nobody moves before the tap
-    onEnd: async over => { const r = await popup(over === 'won' ? 'Victory!' : 'Bram has fallen', 'Only a battle to look at. Nothing is lost.', [['Leave', 0], ['Again', 1, 'main']]); if (r) again(); else { m.stop(); back(); } } });
+    onEnd: async over => { const r = await popup(over === 'won' ? 'Victory!' : `${g.heroes[0][1]} has fallen`, 'Only a battle to look at. Nothing is lost.', [['Leave', 0], ['Again', 1, 'main']]); if (r) again(); else { m.stop(); back(); } } });
 }
