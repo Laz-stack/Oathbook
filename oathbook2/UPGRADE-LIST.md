@@ -86,6 +86,7 @@ Order was: the list, then one test battle, then the whole game.
 - **[x]** On the page since 27 December 2026, together with the small monsters of groups 3 to 8 (44 of 44 tests passed)
 - **[x]** Ground rules for every kind of figure and spell confirmed by the owner on 28 December 2026 (`GROUND-RULES.md`)
 - **[x]** Everything else drawn again by those rules: all heroes, people, small creatures, animals, spirits, plants and slimes (499 of 499 monsters), all 393 spells, dragon breath, conditions and class powers
+- **[x]** Second look at every small figure: all people stand in their own way (a test checks it), both wings in view, animals seen a little from the front, young dragons with a stance for each colour, fallen figures lie flat with their weapon beside them
 - **[ ]** The owner's yes to put this round on the page
 
 ## 9. New sounds and music (made with chirp, `art/sound/`)
