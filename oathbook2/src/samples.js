@@ -11,7 +11,7 @@ import { seeded } from './rng.js';
 
 // spots: where they stand when the battle opens, close together so that all can be seen at once
 const GROUPS = [{ name: 'Group 1', heroes: [['bram', 'Bram', { cls: 'Fighter', species: 'Human', level: 3 }]], foes: [['bandit', 'Bandit'], ['goblin', 'Goblin Warrior'], ['wolf', 'Wolf']], map: 'forest', spots: [[3, 9], [6, 6], [6, 11], [8, 7]] },
-  { name: 'Group 2', heroes: [['bram', 'Bram', { cls: 'Fighter', species: 'Human', level: 8 }]], foes: [['wyrmling', 'Red Dragon Wyrmling'], ['', 'Ogre'], ['armor', 'Animated Armor']], map: 'forest', spots: [[2, 8], [7, 6], [6, 11], [4, 5]] }];
+  { name: 'Group 2', heroes: [['bram', 'Bram', { cls: 'Fighter', species: 'Human', level: 8 }]], foes: [['wyrmling', 'Red Dragon Wyrmling'], ['', 'Ogre'], ['armor', 'Animated Armor']], map: 'forest', spots: [[3, 10], [7, 6], [6, 11], [4, 5]] }];
 const picture = (id, name) => {   // the first picture of the sheet, cut close to the body. No id: it already looks like that in the game
   const W = (SAMPLES[id] || BIG[name])[0], w = 168, h = w / 6 * 5, c = el('canvas.pixel', { width: w, height: h, role: 'img', 'aria-label': name }), im = new Image(); im.onload = () => c.getContext('2d').drawImage(im, (W - w) / 2, W - 10 - h + 3, w, h, 0, 0, w, h); im.src = id ? `src/art/samples/${id}.webp` : bigFile(name); return el('figure', {}, c, el('figcaption', {}, name));
 };

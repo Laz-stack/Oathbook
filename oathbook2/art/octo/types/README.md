@@ -10,6 +10,8 @@ Rules of the look:
 - Rough skins: worn steel with scratches and rust, patched leather, coarse cloth, fur in strands. Deep shadow instead of a black line around every part.
 - Faces of people are drawn pixel by pixel (`FACE` in `medium.js`), turned a little to us: hard brow, two eyes with white and colour, light on the nose. Nothing may cross the face when standing.
 - Animals stay normal animals, but never flat from the side: seen a little from the front, chest and head near, back legs further away, one paw lifted, head turned to us.
+- Small dragons (`../big/pup.js`) like the animals: chest with belly plates and a big head near, two eyes, short horns, small wings, one paw lifted.
+- Man-shaped creatures use the slim body of the people; a helmet is drawn pixel by pixel like a face (`HELM`).
 - Empty armor: plates over darkness, cold light behind the visor.
 - Checked large, in all moments and in the battle before it is shown.
 
