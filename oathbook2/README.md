@@ -3,6 +3,7 @@
 The rebuild of Oathbook with the 2024 rules and real 3D. Its own app, its own page, its own saves. Version 70 (the rest of this repo) stays as it is.
 
 - Plan, decisions and what is done: `PLAN.md`
+- How every figure and spell must look: `GROUND-RULES.md`
 - Art test page (private): https://claude.ai/artifact/JfBqq3iJ1Ee6Mn8ySphyKc
 
 | Path | What it is |
