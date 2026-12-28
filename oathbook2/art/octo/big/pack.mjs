@@ -1,6 +1,6 @@
 // node pack.mjs all | "Name|Name" : draws every moment of the big monsters and packs them as pictures into oathbook2/big/ (not in git; the page loads them when needed) and their list into src/art/big_list.js
 import { fork, spawn } from 'child_process'; import { mkdirSync, writeFileSync, readFileSync, existsSync, rmSync } from 'fs'; import { fileURLToPath } from 'url'; import { POSES } from './poses.js'; import { MAKE, FACE } from './all.js';
-const here = new URL('.', import.meta.url), OUT = fileURLToPath(new URL('../../../big/', here)), LISTF = fileURLToPath(new URL('../../../src/art/big_list.js', here)), slug = n => n.toLowerCase().replace(/[^a-z]+/g, '_'), D = 320, FOOT = 10, N = Object.keys(POSES);
+const here = new URL('.', import.meta.url), TO = process.env.PACK_TO, OUT = TO ? TO + '/' : fileURLToPath(new URL('../../../big/', here)), LISTF = TO ? TO + '/list.mjs' : fileURLToPath(new URL('../../../src/art/big_list.js', here)), slug = n => n.toLowerCase().replace(/[^a-z]+/g, '_'), D = 320, FOOT = 10, N = Object.keys(POSES);
 const PY = `import sys
 from PIL import Image
 raw,out,w,h=sys.argv[1:5]; w,h=int(w),int(h); Image.frombytes('RGBA',(w,h),open(raw,'rb').read()).save(out,lossless=True,quality=80,method=4,exact=False)`;

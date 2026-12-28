@@ -96,5 +96,6 @@ details.card summary{list-style:none;cursor:pointer;min-height:30px;display:flex
 .look4{display:block}.look4 .id b{display:block;font-size:18px}.look4 .id span{display:block}.look4 p{margin:4px 0 0;font-weight:400}
 .watch.one{grid-template-columns:1fr}.watch.one .half{grid-auto-flow:column;justify-content:center;gap:8px}
 .samples .card+.card{margin-top:14px}.samples .figs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 14px}.samples figure{margin:0;display:grid;justify-items:center;background:#4a5b48;color:#fff;border-radius:18px;padding:12px 6px 8px;font-weight:600;font-size:15px}.samples .pixel{width:144px;height:120px}.samples .card .big{width:100%}
-@media(min-width:700px){.samples .figs{grid-template-columns:repeat(4,1fr)}}
+.samples .three figure:last-child{grid-column:1/-1}
+@media(min-width:700px){.samples .figs{grid-template-columns:repeat(4,1fr)}.samples .three{grid-template-columns:repeat(3,1fr)}.samples .three figure:last-child{grid-column:auto}}
 @media(min-width:1100px){.samples .pixel{width:216px;height:180px}}

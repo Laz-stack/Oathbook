@@ -3,7 +3,8 @@ import { BIG } from './big_list.js';
 import { LIST, POSES } from './big_moments.js';
 const NAMES = Object.keys(POSES), canvasOf = (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h }), FOOT = 10;
 export const hasBig = n => !!BIG[n];
-export async function bigSheet(n, entry = BIG[n], file = 'big/' + n.toLowerCase().replace(/[^a-z]+/g, '_') + '.webp', size = 1.25) {
+export const bigFile = n => 'big/' + n.toLowerCase().replace(/[^a-z]+/g, '_') + '.webp';
+export async function bigSheet(n, entry = BIG[n], file = bigFile(n), size = 1.25) {
   const [W, cols, F, T] = entry, r = await fetch(file); if (!r.ok) throw Error('no picture of ' + n);
   const im = await createImageBitmap(await r.blob(), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }), c = canvasOf(im.width, im.height); c.getContext('2d').drawImage(im, 0, 0); im.close?.();
   const at = {}, t = []; LIST.forEach((q, i) => { const j = at[i] = NAMES.indexOf(q); t[i] = [T[j * 2], Math.max(2, -T[j * 2 + 1])]; });
