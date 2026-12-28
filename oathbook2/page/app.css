@@ -19,6 +19,7 @@ h3{font-size:16px;font-weight:600;color:var(--name);margin:12px 0 8px}
 .band{display:flex;gap:9px;margin:14px 0 18px;min-height:50px}.ring{width:50px;height:50px;border-radius:50%;padding:3px;flex:none;background:conic-gradient(var(--hp) var(--v,100%),#fff3 0);display:block}.ring img{width:100%;height:100%;border-radius:50%;display:block;image-rendering:pixelated;background:#0b0f16}
 .go{width:100%;height:60px;border-radius:30px;background:#fff;color:#14100a;font-weight:800;font-size:19px;position:relative;overflow:hidden;text-shadow:none}.go::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 35%,#ffcf6c 50%,transparent 65%);translate:-100%;animation:shine 4s infinite}@keyframes shine{40%,to{translate:100%}}
 .links{display:flex;justify-content:center;gap:clamp(8px,5vw,26px);margin-top:8px}
+.remind{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;width:100%;padding:4px 14px;margin-top:4px;color:var(--name);font-weight:600;text-shadow:inherit}@media(min-width:760px){.remind{width:auto;padding-left:0}}
 .dots4{display:flex;justify-content:center;margin-top:2px}.dots4 button{width:44px;height:44px;padding:0;display:grid;place-items:center}.dots4 button+button{margin-left:-20px}.dots4 i{width:8px;height:8px;border-radius:9px;background:#fff8;transition:.3s}.dots4 .on i{width:28px;background:#fff}
 .arr{position:absolute;top:-84px;left:8px;width:48px;height:64px;padding:0;display:grid;place-items:center;text-shadow:none}.arr svg{width:34px;height:34px;filter:drop-shadow(0 2px 5px #000)}.arr.r{left:auto;right:8px}
 
@@ -30,7 +31,7 @@ h3{font-size:16px;font-weight:600;color:var(--name);margin:12px 0 8px}
 .scroll>*{max-width:880px;margin-left:auto;margin-right:auto}.scroll>h2{margin-top:26px;margin-bottom:12px}
 .foot{display:flex;gap:10px;padding:8px 16px calc(14px + var(--safe-b));flex:none}.foot .big{flex:1 0 auto;padding:8px 14px;min-height:56px;border-radius:28px}.foot .main{flex:1.6 1 0}
 .lead{font-size:1.09em;color:#e9edf2;padding:2px 2px 14px}.note,.soft{color:var(--soft);font-size:.97em}.note{padding:12px 2px}.warn{color:var(--hurt);font-weight:600;padding:6px 2px}
-.list{display:grid;gap:10px}@media(min-width:760px){.list{grid-template-columns:1fr 1fr;align-items:start}}
+.list{display:grid;gap:10px}@media(min-width:760px){.list{grid-template-columns:1fr 1fr;align-items:start}dialog:not(.wide) .list{grid-template-columns:1fr}}
 .card{background:#ffffff1a;border-radius:20px;padding:14px 16px;text-align:left}.card p{color:#d8dee6;margin-top:6px}.card b{font-weight:600;font-size:1.1em}.card small{display:block;color:var(--soft);font-size:.92em;line-height:1.35}
 .card.on{box-shadow:inset 0 0 0 2.5px #fff;background:#ffffff30}
 .choose{padding:0}.choose .top{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;padding:12px 16px;text-align:left}.choose .t{flex:1}.choose .t b{display:block}.choose>p{padding:0 16px 14px;margin:-4px 0 0}.more-in{border-top:1px solid var(--line);margin:0 16px;padding:8px 0 14px}.more-in p b,.more-in p{font-size:1em}
@@ -103,7 +104,7 @@ details.card summary{list-style:none;cursor:pointer;min-height:30px;display:flex
   .home header{padding:calc(18px + var(--safe-t)) 40px 0}.home .low{right:auto;width:min(640px,56vw);padding:0 0 5vh 48px}.home h1{font-size:clamp(50px,6.6vw,100px)}.go{width:280px}.links,.dots4{justify-content:flex-start}.links button{padding:0 6px 0 0}.dots4{margin-left:-8px}.arr{position:fixed;top:auto;bottom:7vh;left:auto;right:100px}.arr.r{right:36px}
 }
 @media(max-height:520px) and (min-width:640px){.home h1{font-size:44px;margin:0}.home .low>p{font-size:16px}.home .low{padding-bottom:6px}.band{margin:6px 0 8px;min-height:44px}.ring{width:44px;height:44px}.go{height:50px}.dots4{display:none}.links{margin-top:0}.home header{padding-top:6px}
-  .paper{top:50px}.party{padding-top:0;padding-bottom:2px}.pages{font-size:16.5px;line-height:1.4;padding-top:10px}.t-acts{padding-bottom:calc(8px + var(--safe-b));gap:6px;max-height:66%}.fc,.fc img{width:44px;height:44px}.t-tools .ib{width:44px;height:44px}.opt{min-height:44px;font-size:16px}.opt img{width:32px;height:32px}.t-top{padding-top:2px}}
+  .paper{top:50px}.party{padding-top:0;padding-bottom:2px}.pages{font-size:16.5px;line-height:1.4;padding-top:10px}.t-acts{padding-bottom:calc(8px + var(--safe-b));gap:6px;max-height:55%}.fc,.fc img{width:44px;height:44px}.t-tools .ib{width:44px;height:44px}.opt{min-height:44px;font-size:16px}.opt img{width:32px;height:32px}.t-top{padding-top:2px}}
 
 /* ---- galleries */
 .samples .card+.card{margin-top:14px}.samples .figs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 14px}.samples figure{margin:0;display:grid;justify-items:center;background:#ffffff14;border-radius:18px;padding:12px 6px 8px;font-weight:600}.samples .pixel{width:144px;height:120px}.samples .card .big{width:100%}
@@ -115,3 +116,5 @@ details.card summary{list-style:none;cursor:pointer;min-height:30px;display:flex
 .viewer{display:flex;flex-direction:column}.booth{position:relative;flex:1;min-height:0;margin:0 14px;overflow:hidden}.booth canvas{position:absolute;inset:0;width:100%;height:100%}.booth .wait{position:absolute;inset:auto 0 45%;text-align:center;margin:0}.viewer .info{padding:10px 14px;flex:none}.viewer .about{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px}.viewer .about small{color:var(--soft)}.viewer .about .seg{margin:0;flex:1;min-width:270px}.viewer .chips{display:grid;grid-template-columns:repeat(4,1fr)}.viewer .chip{justify-content:center;padding:8px 4px}.viewer .foot .arrow{flex:none;width:64px;padding:0}.viewer .foot .big[hidden]{display:none}.viewer .foot{justify-content:space-between}
 @media(min-width:900px) and (min-height:521px){.viewer .chips{grid-template-columns:repeat(8,1fr)}}
 @media(max-height:520px) and (min-width:640px){.viewer{display:grid;grid-template-columns:1.1fr 1fr;grid-template-rows:auto 1fr auto}.viewer .topbar{grid-column:1/-1}.viewer .booth{grid-row:2/4;margin-bottom:12px}.viewer .info{overflow:auto}}
+/* ---- the Dungeon Master in Settings */
+.key4{margin:12px 0 4px}.key4 .big{flex:none}.keysays{min-height:1.4em}.testcard .big{margin-top:12px}.testcard{margin:10px auto}.test4 p{white-space:pre-line}.models4+.testcard{margin-top:10px}

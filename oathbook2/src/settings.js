@@ -13,7 +13,7 @@ export function applyLook() {
 }
 export const textCard = done => seg('Size of the text', '', [[0, 'Small'], [1, 'Normal'], [2, 'Large'], [3, 'Huge']], Save.pref('textsize', 1), v => { Save.setPref('textsize', v); applyLook(); done?.(); });
 
-export function settingsScreen({ home, app, setLight, sound, setSound, setFilm, saveFile, loadFile, extra = [] }) {
+export function settingsScreen({ home, app, setLight, sound, setSound, setFilm, saveFile, loadFile, extra = [], extra2 = [] }) {
   const set = k => v => Save.setPref(k, v), group = (name, ...cards) => [el('h2', {}, name), el('div.list', {}, cards)];
   show('settings', el('section.page', {}, bar('Settings', home), el('div.scroll', {},
     ...extra,
@@ -23,6 +23,6 @@ export function settingsScreen({ home, app, setLight, sound, setSound, setFilm, 
     ...group('Fights', sw('Camera follows the action', 'It moves closer for hits and magic, then goes back', Save.pref('cammove', true), set('cammove')), sw('Camera shakes', 'At big hits', Save.pref('camshake', true), set('camshake')), sw('Ask before ending a turn', 'Only when you still have an action', Save.pref('endask', true), set('endask'))),
     ...group('Sound', sw('Sound and music', 'Dice, spells, places and music', sound.on, setSound)),
     ...group('Your saves', el('div.card', {}, el('b', {}, 'Backup'), el('p', {}, Save.where() === 'cloud' ? 'Heroes and stories are saved in your private claude.ai storage, so they are the same on your phone, tablet and computer. A backup file is an extra copy.' : 'Heroes and stories are saved in this browser only. Clearing the browser deletes them, so keep a backup file.'), el('div.row.wrap', {}, el('button.big', { onclick: saveFile }, icon('save'), 'Save backup file'), el('button.big', { onclick: loadFile }, icon('load'), 'Open backup file')))),
-    el('h2', {}, 'About'), el('p', {}, 'Made for the 2024 rules, told in our own words. The app rolls every die.'), el('p.note', {}, 'This work includes material from the System Reference Document 5.2.1 (“SRD 5.2.1”) by Wizards of the Coast LLC, available at dndbeyond.com/srd, licensed under CC-BY-4.0 (creativecommons.org/licenses/by/4.0/legalcode). Shortened and reworded. three.js: MIT licence. Letters: Figtree and Young Serif, SIL Open Font License.'))));
+    ...extra2, el('h2', {}, 'About'), el('p', {}, 'Made for the 2024 rules, told in our own words. The app rolls every die.'), el('p.note', {}, 'This work includes material from the System Reference Document 5.2.1 (“SRD 5.2.1”) by Wizards of the Coast LLC, available at dndbeyond.com/srd, licensed under CC-BY-4.0 (creativecommons.org/licenses/by/4.0/legalcode). Shortened and reworded. three.js: MIT licence. Letters: Figtree and Young Serif, SIL Open Font License.'))));
   void toast; void confirm;
 }

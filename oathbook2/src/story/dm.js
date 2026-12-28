@@ -1,4 +1,5 @@
 // Talking with the Dungeon Master (the AI): what it is told every turn, and how its answer is read. The app checks everything in tale.js.
+import * as R from './router.js';
 import * as T0 from './tale.js';
 import * as H from '../hero.js';
 import { SPELLS } from '../data/spells.js';
@@ -83,11 +84,13 @@ export function mend(raw) {   // JSON that was cut off or has small mistakes
   for (let cut = s.length, n = 0; cut > 1 && n < 60; n++) { let p = s.slice(0, cut), st = [], q = false, esc = false; for (const c of p) { if (esc) { esc = false; continue; } if (c === '\\') { esc = true; continue; } if (c === '"') { q = !q; continue; } if (q) continue; if (c === '{' || c === '[') st.push(c); else if (c === '}' || c === ']') st.pop(); } if (!q) { j = tryit(p.replace(/[,:]\s*$/, '') + st.reverse().map(c => c === '{' ? '}' : ']').join('')); if (j) return j; } cut = Math.max(s.lastIndexOf(',', cut - 1), 0); } return null;
 }
 // ---- the AI itself
-let sampler; export async function ai() { if (sampler !== undefined) return sampler; try { sampler = (await globalThis.claude?.use?.('sample')) || null; } catch { sampler = null; } return sampler; }
+// who is the Dungeon Master? On claude.ai it is Claude, without a key. On the website it is a model from OpenRouter (router.js)
+let sampler; export async function ai() { if (sampler !== undefined) return sampler; try { sampler = (await globalThis.claude?.use?.('sample')) || null; } catch { sampler = null; } if (!sampler && !globalThis.claude) sampler = R.sampler(); return sampler; }
+export const onSite = () => !globalThis.claude, noKey = () => onSite() && !R.conf().key;
 export const resetAi = () => { sampler = undefined; };
 export async function turn(T, { onText, signal } = {}) { const s = await ai(); if (!s) throw { code: 'missing' }; const r = await s(prompt(T), { cache: false, signal, onText: x => onText?.(storyPart(x.text)) }); return readAnswer(r.text); }
 export async function recap(T, signal) {   // turns old lines into one short chapter
   const s = await ai(); if (!s) return null; const r = await s(`These are notes from a role-playing story, oldest first:\n${T.lines.slice(0, 26).join('\n')}\n\nAnswer with only one JSON object: {"title": "a chapter title of 2 to 5 words", "recap": "what happened, in at most 130 words, past tense, with all names, promises and unsolved questions"}. Do not add anything that is not in the notes.`, { modelTier: 'quick', signal }); return mend(r.text.slice(Math.max(0, r.text.indexOf('{'))));
 }
-export const why = e => ({ missing: 'The Dungeon Master is not available here. Open Oathbook on claude.ai while you are signed in.', not_granted: 'Oathbook may not talk to the Dungeon Master yet. Tap "Try again" and allow it when claude.ai asks.', rate_limited: 'Your Claude limit is used up for now. Your story is safe; go on when the limit is back.', cancelled: 'Stopped.', aborted: 'Stopped.' })[e?.code] || (e?.name === 'AbortError' ? 'Stopped.' : 'The Dungeon Master did not answer. Your story is safe.');
+export const why = e => ({ ...R.WHY, missing: 'The Dungeon Master is not available here. Open Oathbook on claude.ai while you are signed in.', not_granted: 'Oathbook may not talk to the Dungeon Master yet. Tap "Try again" and allow it when claude.ai asks.', rate_limited: 'Your Claude limit is used up for now. Your story is safe; go on when the limit is back.', cancelled: 'Stopped.', aborted: 'Stopped.' })[e?.code] || (e?.name === 'AbortError' ? 'Stopped.' : 'The Dungeon Master did not answer. Your story is safe.');
 void SPELLS; void J;

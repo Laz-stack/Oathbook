@@ -14,7 +14,7 @@ export const moving = () => { const v = Save.pref('moving', null); return v ?? (
 const short = (t, n) => { if (t.length <= n) return t; const s = t.slice(0, n), end = Math.max(s.lastIndexOf('. '), s.lastIndexOf('! ')); return end > 40 ? s.slice(0, end + 1) : s.slice(0, s.lastIndexOf(' ')) + '…'; };
 const friends = () => { const r = seeded(5), mine = Save.all('hero').filter(h => h.cls).slice(0, 4); return mine.length ? mine : [['Fighter', 'Human'], ['Wizard', 'Elf'], ['Cleric', 'Dwarf'], ['Rogue', 'Halfling']].map(([cls, species], i) => ({ ...H.quickHero({ cls, species, rnd: r }), id: 'camp' + i })); };
 
-export function homeScreen({ go, app }) {
+export function homeScreen({ go, app, due = 0, saveFile }) {
   const tales = Save.all('story').slice(0, 7), mine = Save.all('hero').length, n = tales.length + 1; let i = Math.max(0, tales.findIndex(T => T.id === homeScreen.at)), wait = 0, on = true, swipe = null;
   const low = el('div.low'), node = el('section.home', {}, el('header', {}, el('b', {}, 'Oathbook'), el('button', { onclick: go.heroes }, 'Heroes')), low);
   const link = (t, act) => el('button.tile', { onclick: act }, t);
@@ -25,7 +25,7 @@ export function homeScreen({ go, app }) {
     low.replaceChildren(n > 1 ? el('button.arr', { 'aria-label': 'Story before', onclick: () => step(-1) }, icon('back')) : '', n > 1 ? el('button.arr.r', { 'aria-label': 'Next story', onclick: () => step(1) }, icon('next')) : '', el('h1', {}, title), el('p', {}, T ? T.fight ? `${where} In the middle of a fight!` : T.ended ? `Finished. ${short(last, 90)}` : `${where} ${short(last, 95)}` : mine ? 'Your heroes wait by the fire. Where will they go?' : 'Your own Dungeons & Dragons table. Make a hero, and the story begins.'),
       heroes.length ? el('div.band', {}, heroes.slice(0, 5).map(h => el('i.ring', { style: `--v:${Math.max(0, h.hp / H.sheet(h).max * 100)}%` }, el('img', { src: face(h), alt: h.name })))) : el('div.band'),
       T ? el('button.go', { onclick: () => go.open(T.id) }, 'Continue') : el('button.go.tile.main', { onclick: mine ? go.setup : go.make }, mine ? 'Begin a story' : 'Make a hero'),
-      el('div.links', {}, T ? link('New story', go.setup) : null, link('Practice fight', go.practice), link('More', more)), n > 1 ? el('div.dots4', {}, Array.from({ length: n }, (_, k) => el('button', { class: k === i ? 'on' : '', 'aria-label': k < n - 1 ? tales[k].name : 'A new story', onclick: () => { i = k; draw(); } }, el('i')))) : '');
+      el('div.links', {}, T ? link('New story', go.setup) : null, link('Practice fight', go.practice), link('More', more)), due ? el('button.remind', { onclick: async e => { const b = e.currentTarget; if (await saveFile()) { due = 0; b.remove(); } } }, icon('save'), `No backup for ${due} days. Tap to save one`) : '', n > 1 ? el('div.dots4', {}, Array.from({ length: n }, (_, k) => el('button', { class: k === i ? 'on' : '', 'aria-label': k < n - 1 ? tales[k].name : 'A new story', onclick: () => { i = k; draw(); } }, el('i')))) : '');
     still(T ? T.place.map : 'forest', T ? S.isNight(T) ? 'night' : S.partOf(T) : app.night ? 'night' : 'evening'); document.body.classList.remove('ready'); clearTimeout(wait); wait = setTimeout(() => live(T), 450);
   }
   async function live(T) {   // after a moment the picture turns into the real place

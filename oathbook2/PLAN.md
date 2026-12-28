@@ -43,38 +43,38 @@ The game gets its home on GitHub Pages. The claude.ai page stays for testing and
 
 Steps:
 - [x] 1. Prepare the project: all finished pictures in the project, robot script `.github/workflows/oathbook2-website.yml`
-- [ ] 2. Dungeon Master over OpenRouter, with Settings for key, model, a test button and the cost so far
+- [x] 2. Dungeon Master over OpenRouter, with Settings for key, model, a test button and the cost so far
 - [ ] 3. The same short story by four cheap models; the owner picks
-- [ ] 4. Saves: clear backup button and reminder
-- [ ] 5. Icon, "Add to Home Screen", full screen
+- [x] 4. Saves: clear backup button and reminder
+- [x] 5. Icon, "Add to Home Screen", full screen
 - [x] 6. Online since 28 December 2026: https://laz-stack.github.io/Oathbook/ (every update of `main` needs the owner's click)
 - [ ] 7. Then sounds and music, the small missing rules, online saving, the phone app
 
 ## The full build plan (accepted by the owner on 28 December 2026)
 
-The owner chose look 1, "Alive" (`mockups/website2/`, `alive.*`), and wants every feature of Oathbook 1 back. Stages 1 to 7 are built without waiting; stage 8 waits for the owner. At most $2 of OpenRouter credit for tests. Order counts.
+The owner chose look 1, "Alive" (`mockups/website2/`, `alive.*`), and wants every feature of Oathbook 1 back. Stages 1 to 7 are built without waiting; stage 8 waits for the owner. No OpenRouter credit is used for tests: a stand-in Dungeon Master plays its part (owner, 28 December 2026). Order counts.
 
 **1. The Alive look**
-- [ ] Base: fonts, colours, buttons, pop-ups, screen changes
-- [ ] Home: the last story fills the screen and moves; swipe to change stories
-- [ ] Story: live 3D place behind the text, choices with hero faces, dice on top
-- [ ] Fight: round buttons at the thumb, turn order on top
-- [ ] Heroes: list, sheet, creator, level up
-- [ ] All other screens: new story, journal, shop, rest, treasure, practice fight, galleries
-- [ ] Settings in one place, plus text size, plain font, animations on/off
-- [ ] Light follows the story's time of day, text always on a dark shade
-- [ ] Slower devices get a still picture
+- [x] Base: fonts, colours, buttons, pop-ups, screen changes
+- [x] Home: the last story fills the screen and moves; swipe to change stories
+- [x] Story: live 3D place behind the text, choices with hero faces, dice on top
+- [x] Fight: round buttons at the thumb, turn order on top
+- [x] Heroes: list, sheet, creator, level up
+- [x] All other screens: new story, journal, shop, rest, treasure, practice fight, galleries
+- [x] Settings in one place, plus text size, plain font, animations on/off
+- [x] Light follows the story's time of day, text always on a dark shade
+- [x] Slower devices get a still picture
 
 **2. Dungeon Master on the website**
-- [ ] OpenRouter with the key typed in Settings on each device
-- [ ] Menu of models, test button, cost so far
-- [ ] Clear messages for a wrong key or empty credit
-- [ ] Four cheap models play the same short story; pick a first one (the owner can change it)
-- [ ] claude.ai keeps using Claude
+- [x] OpenRouter with the key typed in Settings on each device
+- [x] Menu of models, test button, cost so far
+- [x] Clear messages for a wrong key or empty credit
+- [ ] Four cheap models play the same short story: waits for the owner, it costs credit. Until then the first model is Claude Haiku 5.5, chosen by price and because the instructions were written for Claude
+- [x] claude.ai keeps using Claude
 
 **3. Online**
-- [ ] Backup button and reminder
-- [ ] Icon, "Add to Home Screen", full screen
+- [x] Backup button and reminder
+- [x] Icon, "Add to Home Screen", full screen
 
 **4. Story**
 - [ ] Your own story: long text becomes a guide you can edit
