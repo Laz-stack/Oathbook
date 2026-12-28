@@ -1,0 +1,48 @@
+# Builds Oathbook 2, tests it and puts it on GitHub Pages. Runs when something in oathbook2/ changes on the main version, or by hand (Actions > Oathbook 2 website > Run workflow).
+# Needs once: Settings > Pages > Source: GitHub Actions. No keys or secrets belong here: everything in the build can be read by everybody.
+name: Oathbook 2 website
+on:
+  push:
+    branches: [main]
+    paths: ['oathbook2/**', '.github/workflows/oathbook2-website.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Tools for the build and the tests
+        run: |
+          pip install --break-system-packages pillow
+          npm ci
+          npx playwright install --with-deps chromium
+      - name: Build
+        # a fresh copy gives all files the same age, so say that the small gallery pictures are up to date
+        run: touch oathbook2/big/small.webp && bash oathbook2/build.sh
+      - name: Short tests
+        working-directory: oathbook2
+        run: |
+          node tests/data.test.mjs
+          node tests/story.test.mjs 7
+          node tests/big.test.mjs
+          node tests/models.test.mjs 412x915 7
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: oathbook2/dist }
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions: { pages: write, id-token: write }
+    environment:
+      name: github-pages
+      url: ${{ steps.site.outputs.page_url }}
+    steps:
+      - id: site
+        uses: actions/deploy-pages@v4

@@ -87,7 +87,7 @@ Order was: the list, then one test battle, then the whole game.
 - **[x]** Ground rules for every kind of figure and spell confirmed by the owner on 28 December 2026 (`GROUND-RULES.md`)
 - **[x]** Everything else drawn again by those rules: all heroes, people, small creatures, animals, spirits, plants and slimes (499 of 499 monsters), all 393 spells, dragon breath, conditions and class powers
 - **[x]** Second look at every small figure: all people stand in their own way (a test checks it), both wings in view, animals seen a little from the front, young dragons with a stance for each colour, fallen figures lie flat with their weapon beside them
-- **[ ]** The owner's yes to put this round on the page
+- **[x]** On the claude.ai test page since 28 December 2026 (57 of 57 tests passed)
 
 ## 9. New sounds and music (made with chirp, `art/sound/`)
 The owner chose `fire_big` ("One huge blast") and `roar_dragon` ("Mixed") from the samples. Listed for the owner on 27 December 2026, waiting for a yes to build.
