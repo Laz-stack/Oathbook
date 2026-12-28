@@ -83,7 +83,7 @@ dialog::backdrop{background:rgba(10,14,30,.5)}h2{margin:0 0 8px;font-size:24px;f
   #panel{width:min(100%,900px);display:grid;grid-template-columns:minmax(230px,300px) 1fr;gap:14px;align-items:center;padding:10px 14px calc(10px + var(--safe-b));border-radius:24px 24px 0 0}
   .who{margin:0;grid-template-columns:44px 1fr}.who img{width:44px;height:44px}.id span{display:none}.who .chips{grid-column:1/-1;grid-row:3;display:flex;justify-content:space-between;align-items:center}
   .cats{grid-template-columns:repeat(6,1fr)}.cats button{min-height:58px;font-size:13.5px}.cats .main{font-size:14px;padding:0 6px}.opts{max-height:38vh}.half{min-height:46px}
-  #tools{top:calc(12px + var(--safe-t));grid-auto-flow:column;gap:8px}#order{left:12px;transform:none;max-width:calc(100% - 320px)}#news{top:calc(76px + var(--safe-t))}
+  #tools{top:calc(12px + var(--safe-t));grid-auto-flow:column;gap:8px}#order{left:12px;transform:none;max-width:calc(100% - 320px)}#news{top:calc(78px + var(--safe-t));left:12px;transform:translate(-12px,0);max-width:250px;text-align:left}#news.on{transform:none}#news .dice{justify-content:flex-start}
 }
 @media(min-width:900px) and (min-height:521px){#panel{bottom:16px;border-radius:28px;padding:16px;box-shadow:var(--shadow)}.cats{grid-template-columns:repeat(6,1fr)}.opts{grid-template-columns:1fr 1fr}.opts h3{grid-column:1/-1}#tools{right:20px;top:20px}#news{top:20px;left:20px;transform:translate(-12px,0);max-width:330px;text-align:left}#news.on{transform:none}#news .dice{justify-content:flex-start}#order{max-width:calc(100% - 720px)}#start{padding-bottom:9vh}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
