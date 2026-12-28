@@ -1,4 +1,5 @@
 // Medium creatures in the look of the big monsters: more pixels than the heroes have, rough skins, dark shadows
+import { goblin } from '../../../src/art/figure/heads.js';
 import { brute } from './brute.js';
 import { four } from './four.js';
 import { snout } from './beasthead.js';
@@ -131,13 +132,7 @@ export const MEDIUM = {
     waist: c => { const { S, m, LL } = c; cloth(S, -17, 21, -LL, 24, 10, m.cloth, { sway: c.sway, wave: i => c.wave(i, 2), n: 7, torn: .55, round: 9 }); belt({ ...c, B: .6 }, m.leather, 0, 2, 4); S.ball(3, -LL + 3, 25, 4, 4.2, 3, 0, m.wrap); S.ball(1.8, -LL + 2.6, 28, 1, 1.2, 1, 0, m.dark); S.ball(4.6, -LL + 2.6, 28, 1, 1.2, 1, 0, m.dark); },
     sleeve: (c, q) => { c.S.tube([[L(q.ex, q.hx, .4), L(q.ey, q.hy, .4), q.z + 9, q.r[3] * 1.12], [L(q.ex, q.hx, .96), L(q.ey, q.hy, .96), q.z + 13, q.r[4] * 1.2]], q.far ? c.m.wrap : c.m.leather, { tex: wrapT(4.4) }); }, legging: (c, q) => { c.S.tube([[L(q.kx, q.fx, .4), L(q.ky, q.fy, .4), q.z + 3, q.r[3] * 1.12], [q.fx, q.fy - 3, q.z + 3, q.r[4] * 1.2]], c.m.wrap, { tex: wrapT(4.4) }); },
     shoulder: c => { for (const i of [1, 0]) c.S.ball(-10 - i * 2, -c.LL - c.TT + 7 + i * 6, 24 - i, 12.4 - i, 7.4, 9, -.3, c.m.iron, { tex: (u, v) => v > .3 ? -.24 : (noise(u * 3, v * 3, 5) > .6 ? [0, c.m.leather] : .02) }); c.S.spike(-15, -c.LL - c.TT + 2, 30, -122 * D, 12, 3.2, c.m.claw); },
-    head: (c, O) => { const { S, m, p } = c, k = 1.16, sk = m.face, t = SKIN.skin(4), B = (x, y, z, a, b, d, r, M, q) => S.ball(x * k, y * k, z * k, a * k, b * k, d * k, r * D, M, q), T = (P, M, q) => S.tube(P.map(e => e.map(v => v * k)), M, q), j = O * 6;
-      const ear = (x, y, x1, y1, z, w, d) => S.blade(x * k, y * k, x1 * k, y1 * k + c.wave(1, 1.2), z * k, (f, s, u) => w * k * (f < .25 ? .6 + f * 1.8 : 1.4 * (1 - f) ** .8) - (z > 0 && s > 0 && abs(f - .5) < .08 ? 3 : 0), sk, { tex: (u, v, W, e) => e > 2.2 ? -.26 + d : .1 + d }); ear(8, -17, 30, -33, -6, 6, -.08);
-      T([[-10, 12, -4, 7.4], [0, -3, 0, 7.4]], sk, { tex: () => -.14 }); B(3, -19, 4, 16.4, 13.4, 14, -10, sk, { tex: t.ball }); B(11, -12, 8, 12, 9.4, 11, 10, sk, { join: 1, tex: t.ball }); T([[3, -6 + j * .5, 10, 5], [13, -2.4 + j, 13, 5], [23, -4.6 + j, 10, 3.8]], sk, { join: 1, tex: () => -.04 });
-      if (O > .15) B(17, -6 + j * .5, 17, 7.4, 1.6 + j * .5, 5, 4, m.dark); else T([[9, -6.4, 18.6, 1.1], [18, -6.2, 19, 1.2], [26, -7.6, 14, 1]], m.dark); for (let i = 0; i < 4; i++) S.spike((11 + i * 4) * k, (-6.8 + (O > .15 ? 0 : .6)) * k, (19.6 - i) * k, 92 * D, (O > .15 ? 4 : 2.8) * k, 1.1 * k, m.tooth); for (const x of [13, 22]) S.spike(x * k, (-4 + j) * k, 19 * k, -86 * D, 5 * k, 1.4 * k, m.tooth, { bend: -.2 });
-      T([[19, -15.6, 16, 2], [25, -12, 18, 3.2], [30, -7.4, 17, 2.9], [30.4, -4.6, 17, 1.5]], sk, { tex: u => (u % 5 < 1.2 ? -.18 : u > 9 ? .06 : -.08) }); B(26, -8, 20, 1.2, 1, 1, 0, m.dark);
-      for (const [x, z, w] of [[11.6, 18, 4], [21.6, 15.4, 2.2]]) { B(x, -16.4, z, w + .9, 3.2, 2, 10, m.dark); if (!p.shut && !(p.down > .6)) { B(x + .2, -16, z + 1.8, w * .9, 2.1, 1.4, 10, m.eye); B(x + w * .3, -16, z + 3, .9, 1.9, 1, 0, m.dark); } } T([[4, -22.6, 17, 2.2], [11, -20.8, 19.6, 2.5], [17, -18.4, 19, 2]], sk, { tex: () => -.16 }); T([[19.6, -18.8, 17.4, 1.8], [25, -21.4, 13, 1.6]], sk, { tex: () => -.16 });
-      for (const [x, y] of [[4, -10], [7, -7.6]]) B(x, y, 17.4, 1.3, 1.2, 1.2, 0, sk, { tex: () => .22 }); ear(1, -17, -29, -28, 18, 7, 0); T([[-13, -19.6, 20.4, 1.4], [-14.6, -15.6, 21.4, 1.6], [-13, -12.4, 20.4, 1.2]], m.brass); tufts(S, [[-9 * k, -30 * k, 7, 3], [4 * k, -33 * k, 8, 3]], 9, 9 * k, -168, -104, 2 * k, m.hair, 4, { mess: .6 }); S.mark(30 * k, -6 * k); } }),
+    head: goblin }),
   // a normal grey wolf that comes towards us at an angle: chest and head near, back legs further away (higher and smaller), one paw lifted, back arched over the shoulders
   Wolf: p => four(p, { ...wolf, H: 80, k: .56, x: -6, farUp: 9, pawAt: [25, -17], legR: .84, headA: 0, apart: 15, muscle: 0, stride: 17, footK: 1.1,
     joints: { h: [[-40, -80, 16], [-30, -58, 11.6], [-49, -40, 6.4], [-42, -22, 5.8]], f: [[30, -70, 17], [27, -42, 10.6], [35, -22, 7.2], [33, -7, 6.8]] },
