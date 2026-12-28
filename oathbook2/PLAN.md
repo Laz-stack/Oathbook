@@ -77,17 +77,17 @@ The owner chose look 1, "Alive" (`mockups/website2/`, `alive.*`), and wants ever
 - [x] Icon, "Add to Home Screen", full screen
 
 **4. Story**
-- [ ] Your own story: long text becomes a guide you can edit
-- [ ] AI help for heroes: name, looks, personality, ideals, bonds, flaws, backstory
-- [ ] Epilogue
-- [ ] Level up by story moments as a choice next to XP
+- [x] Your own story: long text becomes a guide you can edit
+- [x] AI help for heroes: name, looks, personality, ideals, bonds, flaws, backstory
+- [x] Epilogue
+- [x] Level up by story moments as a choice next to XP
 
 **5. Party**
-- [ ] How the party met, by the AI or the player
-- [ ] Five friendship levels that change during play
-- [ ] Typed orders
-- [ ] Quick commands for each hero, group check button
-- [ ] Shared pouch, sharing loot
+- [x] How the party met, by the AI or the player
+- [x] Five friendship levels that change during play
+- [x] Typed orders
+- [x] Quick commands for each hero, group check button
+- [x] Shared pouch, sharing loot
 - [ ] Teammates played by the AI, on/off
 
 **6. Talking in fights**
