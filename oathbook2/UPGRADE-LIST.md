@@ -84,6 +84,9 @@ Order was: the list, then one test battle, then the whole game.
 - **[x]** The owner saw groups 3 to 8: the big monsters did not look like Octopath (too plain, too smooth). Three samples in a new way (`art/octo/big/`) got a yes, first still, then moving
 - **[x]** All 209 Large, Huge and Gargantuan monsters drawn again in the new way, 41 moments each, packed as pictures so the phone draws nothing itself
 - **[x]** On the page since 27 December 2026, together with the small monsters of groups 3 to 8 (44 of 44 tests passed)
+- **[x]** Ground rules for every kind of figure and spell confirmed by the owner on 28 December 2026 (`GROUND-RULES.md`)
+- **[x]** Everything else drawn again by those rules: all heroes, people, small creatures, animals, spirits, plants and slimes (499 of 499 monsters), all 393 spells, dragon breath, conditions and class powers
+- **[ ]** The owner's yes to put this round on the page
 
 ## 9. New sounds and music (made with chirp, `art/sound/`)
 The owner chose `fire_big` ("One huge blast") and `roar_dragon` ("Mixed") from the samples. Listed for the owner on 27 December 2026, waiting for a yes to build.
@@ -92,7 +95,7 @@ The owner chose `fire_big` ("One huge blast") and `roar_dragon` ("Mixed") from t
 - **[ ]** Step 3, fights: weapons, armor, blocks, steps, dice, breaking things
 - **[ ]** Step 4, music: calm, town, danger, battle, boss, wild boss; short pieces for victory, defeat, level up and quests
 - **[ ]** Step 5: places and weather, then volume sliders for music and sounds, all tests, the owner's page
-- Ideas the owner has not decided on: heroes and small monsters in the new detailed way too; an app for the phone; the first check with the real Dungeon Master; the few powers under README "What is simplified"
+- Ideas the owner has not decided on: an app for the phone; the first check with the real Dungeon Master; the few powers under README "What is simplified"
 
 ## Limits, said plainly
 - Everything is drawn by code. It gets much richer, but not equal to a game by a big art team
