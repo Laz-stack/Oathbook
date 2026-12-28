@@ -1,6 +1,19 @@
 # Sample figures
 
-In the game only in the section "New figures" (`python3 pack.py` puts them there). The bandit's look is approved by the owner; the goblin was put back to its earlier drawing (blade behind him) at the owner's wish; the owner is fine with all four of group 1 (28 December). Group 2 (dragon wyrmling, ogre, animated armor) waits for review.
+Shown only in the game's section "New figures" (`python3 pack.py` puts them there).
+
+28 December: the owner compared both ways and asked for the look of the big monsters (the ogre and the young red dragon) for all of them. The drawings are now in `../big/medium.js`; every figure has all its movements. The hand-placed drawings below (`bandit.py`, `goblin.py`, `wolf.py`) are the look before, kept in case the owner wants one back.
+
+Rules of the look:
+- One tool for everybody (`../big/`), one battle pixel for all medium figures, about 100 pixels for a standing man, so an ogre stands about one and a half times as high.
+- Grown bodies, about six heads high, leaning into a fighting stance. No round doll heads, no big round eyes.
+- Rough skins: worn steel with scratches and rust, patched leather, coarse cloth, fur in strands. Deep shadow instead of a black line around every part.
+- Faces: smooth and light, a hard brow, a small eye with white and colour, shade only at the temple and under the jaw. Nothing may cross the face when standing: no blade, no nose like a brim.
+- Animals stay normal animals: slim neck, long legs, mouth closed until they bite.
+- Empty armor: plates over darkness, cold light behind the visor.
+- Checked large, in all moments and in the battle before it is shown.
+
+# The look before
 
 Rules so far:
 - Take only the LOOK from the Octopath reference: how the pixels are shaded and coloured. Never its poses, characters or pixels. Every figure gets its own pose that fits who it is.
