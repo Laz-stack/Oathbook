@@ -47,5 +47,61 @@ Steps:
 - [ ] 3. The same short story by four cheap models; the owner picks
 - [ ] 4. Saves: clear backup button and reminder
 - [ ] 5. Icon, "Add to Home Screen", full screen
-- [ ] 6. Go online: owner switches on Pages (Settings > Pages > Source: GitHub Actions) and says yes to bringing the work into `main`
+- [x] 6. Online since 28 December 2026: https://laz-stack.github.io/Oathbook/ (every update of `main` needs the owner's click)
 - [ ] 7. Then sounds and music, the small missing rules, online saving, the phone app
+
+## The full build plan (accepted by the owner on 28 December 2026)
+
+The owner chose look 1, "Alive" (`mockups/website2/`, `alive.*`), and wants every feature of Oathbook 1 back. Stages 1 to 7 are built without waiting; stage 8 waits for the owner. At most $2 of OpenRouter credit for tests. Order counts.
+
+**1. The Alive look**
+- [ ] Base: fonts, colours, buttons, pop-ups, screen changes
+- [ ] Home: the last story fills the screen and moves; swipe to change stories
+- [ ] Story: live 3D place behind the text, choices with hero faces, dice on top
+- [ ] Fight: round buttons at the thumb, turn order on top
+- [ ] Heroes: list, sheet, creator, level up
+- [ ] All other screens: new story, journal, shop, rest, treasure, practice fight, galleries
+- [ ] Settings in one place, plus text size, plain font, animations on/off
+- [ ] Light follows the story's time of day, text always on a dark shade
+- [ ] Slower devices get a still picture
+
+**2. Dungeon Master on the website**
+- [ ] OpenRouter with the key typed in Settings on each device
+- [ ] Menu of models, test button, cost so far
+- [ ] Clear messages for a wrong key or empty credit
+- [ ] Four cheap models play the same short story; pick a first one (the owner can change it)
+- [ ] claude.ai keeps using Claude
+
+**3. Online**
+- [ ] Backup button and reminder
+- [ ] Icon, "Add to Home Screen", full screen
+
+**4. Story**
+- [ ] Your own story: long text becomes a guide you can edit
+- [ ] AI help for heroes: name, looks, personality, ideals, bonds, flaws, backstory
+- [ ] Epilogue
+- [ ] Level up by story moments as a choice next to XP
+
+**5. Party**
+- [ ] How the party met, by the AI or the player
+- [ ] Five friendship levels that change during play
+- [ ] Typed orders
+- [ ] Quick commands for each hero, group check button
+- [ ] Shared pouch, sharing loot
+- [ ] Teammates played by the AI, on/off
+
+**6. Talking in fights**
+- [ ] Type any action; the app checks and rolls
+- [ ] Enemies flee or surrender; a fight can end by talking
+- [ ] The DM describes each round, on/off
+- [ ] Faces: hurt, badly hurt, down, victory
+
+**7. Help, files, sound**
+- [ ] "?" buttons and How to play pages
+- [ ] One hero or one story as a file
+- [ ] New sounds (chosen: one huge blast, mixed dragon roar)
+- [ ] Music: home, village, travel, danger, fight, boss, victory
+- [ ] Spell Thief, Psionic Sorcery
+
+**8. Finish (with the owner)**
+- [ ] Online saving; one long test story and repairs; phone app, then private
