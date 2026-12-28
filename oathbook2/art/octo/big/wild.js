@@ -8,7 +8,7 @@ export function wild(q, o) {
   const st = stage(q, { k: o.k || .62, x: o.x || 0, pivot: o.pivot || [0, -50], bob: o.bob ?? 2, breath: o.breath, move: o.move }), { S, p, dn } = st, m = o.mats(S), sk = o.skin || SKIN.skin, tx = o.tex ? o.tex(S, m) : null, tex = (n, k) => tx || sk(n, k), bt = (n, k) => (tx || sk(n, k)).ball;
   S.oy = 310 + (o.drop || 0); S.ox += round((o.slide || 0) * dn); S.k *= 1 - (o.small || 0) * dn;
   // jaws: how far the mouth is open in this moment
-  const O = min(1, p.roar + p.up * .5 + p.hurt * .4 + (p.go > .2 && p.go < .98 ? .7 : 0)), c = { ...st, m, o, O, lie: dn, w0: p.ph * TAU, tex, bt, LL: 0, TT: 0, lean: 0, R: rnd, dy: o.fly ? st.wave(0, o.hover ?? 4) - o.fly * (1 - dn) + (st.walk ? sin(p.ph * TAU) * 4 : 0) : 0 }; o.draw(c); S.fly = o.fly;
+  const O = min(1, p.roar + p.up * .5 + p.hurt * .4 + (p.go > .2 && p.go < .98 ? .7 : 0)), c = { ...st, m, o, O, lie: dn, w0: p.ph * TAU, tex, bt, LL: 0, TT: 0, lean: 0, R: rnd, dy: o.fly ? st.wave(0, o.hover ?? 4) - o.fly * (1 - dn) + (st.walk ? sin(p.ph * TAU) * 4 : 0) : 0 }; o.draw(c); S.fly = o.fly; S.ink = o.ink;
   if (dn > .15 && (o.pass || 0) < 4) { let y1 = 0, x0 = 320, x1 = 0; for (let i = 0; i < S.n; i++) if (S.z[i] > -1e8) { const x = i % 320; y1 = (i - x) / 320; if (x < x0) x0 = x; if (x > x1) x1 = x; } const drop = dn > .9 || !o.fly ? 312 - y1 : 0, right = x1 > 315 ? -(x1 > 318 ? 14 : x1 - 315) : x0 < 4 ? 4 - x0 : 0, wide = x1 - x0 > 306 ? .05 : 0; if (drop || right || wide) return wild(q, { ...o, drop: (o.drop || 0) + drop, slide: (o.slide || 0) + (wide ? 0 : right / dn), small: (o.small || 0) + wide, pass: (o.pass || 0) + 1 }); }
   return S; }
 // a long body: P = points [x, y, z, r] from the tail to the head; from point `rise` on it stands up and does the hitting

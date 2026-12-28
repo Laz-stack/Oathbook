@@ -13,6 +13,10 @@ Rules of the look:
 - Small dragons (`../big/pup.js`) like the animals: chest with belly plates and a big head near, two eyes, short horns, small wings, one paw lifted.
 - Man-shaped creatures use the slim body of the people; a helmet is drawn pixel by pixel like a face (`HELM`).
 - Empty armor: plates over darkness, cold light behind the visor.
+- Ghosts (`../big/strange.js`): a real dead person, not a sheet: thin hands that reach out, wind in the hair, hollow pixel face with cold eyes, one cold colour, dark blue lines instead of black. No legs: the clothes tear into long rags.
+- Slimes: many melting folds that run down to the ground, a crest that bends over its prey, drops, and things it has eaten. Never one smooth dome.
+- Swarms: about ten whole animals with normal anatomy, light and dark mixed, near ones bigger, one or two sitting up, tails and ears easy to see. Too many or too dark looks like stones.
+- Spell effects (`fire.mjs`, shown by `src/rich/drawn.js`): drawn picture by picture from shaded lumps, white heart to dark smoke, in the pixel size of the figures. Light, sparks and small flames come from the old effect.
 - Checked large, in all moments and in the battle before it is shown.
 
 # The look before
