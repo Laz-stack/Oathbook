@@ -1,0 +1,17 @@
+// "New spell effects": one spell for every type of magic in the new look, to look at in a battle. The other spells keep their old effects until these are chosen.
+// The still pictures are made by art/octo/types/spell_stills.sh.
+import { el, icon, show, bar } from './ui.js';
+export const NEWSPELLS = [['fire', 'Fire', 'Fireball'], ['ice', 'Ice and water', 'Cone of Cold'], ['lightning', 'Lightning', 'Lightning Bolt'], ['thunder', 'Thunder and wind', 'Thunderwave'], ['poison', 'Poison and acid', 'Cloudkill'], ['radiant', 'Holy light', 'Guiding Bolt'], ['death', 'Death and shadow', 'Vampiric Touch'], ['force', 'Pure magic', 'Magic Missile'], ['mind', 'Mind', 'Synaptic Static'], ['nature', 'Nature', 'Entangle'], ['heal', 'Healing', 'Cure Wounds'], ['shield', 'Protection', 'Shield'], ['travel', 'Moving and calling', 'Misty Step']];
+let sheet; const picture = i => { const c = el('canvas.pixel', { width: 168, height: 140 }), im = sheet ??= Object.assign(new Image(), { src: 'src/art/samples/spells.webp' }), go = () => c.getContext('2d').drawImage(im, i * 168, 0, 168, 140, 0, 0, 168, 140); im.complete && im.width ? go() : im.addEventListener('load', go); return c; };
+let y = 0;
+export function newSpellsScreen({ home }) {
+  const scroll = el('div.scroll', {}, el('p.lead', {}, 'One spell for every type of magic. Tap one to see it in a battle.'), el('div.models', {}, NEWSPELLS.map(([id, type, spell], i) => el('button.model', { onclick: () => { y = scroll.scrollTop; watch(id, { home }); } }, picture(i), el('b', {}, type), el('small', {}, spell))))), page = el('section.page.models-page.newspells', {}, bar('New spell effects', home), scroll); show('newspells', page); scroll.scrollTop = y; return page;
+}
+async function watch(id, { home }) { const { battle } = await import('./samples.js'); return battle({ name: 'spells', spell: id, heroes: [['', 'Mira', { cls: 'Wizard', species: 'Elf', level: 9 }]], foes: [['bandit', 'Bandit']], map: 'forest', spots: [[5, 9], [8, 8]] }, { back: () => newSpellsScreen({ home }) }); }
+// the bar under the battle: the spell before, play again, the next spell. It never ends by itself: Leave goes back to the list
+export async function player(b, id, $) {
+  const { PixShow } = await import('./rich/pixshow.js'), P = b.pix = new PixShow(b), [hero, foe] = b.engine.cs.map(c => b.fig(c)); let i = NEWSPELLS.findIndex(s => s[0] === id);
+  const play = async () => { if (P.busy || !b.open) return; const [id] = NEWSPELLS[i], self = ['heal', 'shield', 'travel'].includes(id); paint(true); try { await P.play(id, hero, self ? hero : foe, { foe }); } catch (e) { console.error(e); } if (b.open) paint(false); }, step = d => { if (P.busy) return; i = (i + d + NEWSPELLS.length) % NEWSPELLS.length; play(); };
+  const paint = busy => { const [, type, spell] = NEWSPELLS[i], who = $('who'), acts = $('acts'); who.className = 'who look4'; who.replaceChildren(el('div.id', {}, el('b', {}, spell), el('span', {}, `${type}, ${i + 1} of ${NEWSPELLS.length}`))); acts.className = 'watch'; const B = (o, ...k) => { const n = el('button.half', o, ...k); n.disabled = busy; return n; }; acts.replaceChildren(B({ 'aria-label': 'Spell before', onclick: () => step(-1) }, icon('back')), B({ class: 'main', onclick: play }, busy ? 'Watch…' : 'Play again'), B({ 'aria-label': 'Next spell', onclick: () => step(1) }, icon('next'))); };
+  paint(true); await new Promise(r => setTimeout(r, 300)); await play();
+}
