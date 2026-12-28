@@ -77,8 +77,9 @@ export class SpellFx {
   // ---- what stays on the map
   zones(list) {
     const now = new Set(list.map(z => z.id)); for (const [id, o] of this.stay) if (!now.has(id)) { this.stay.delete(id); o.end(); }
-    for (const z of list) { const sig = z.squares.length + ':' + (z.squares[0]?.x ?? '') + ',' + (z.squares[0]?.y ?? '') + ':' + (z.at2 ? z.at2.x + ',' + z.at2.y : ''), old = this.stay.get(z.id); if (old?.sig === sig) continue; if (old?.move && old.move(z)) { old.sig = sig; continue; } old?.end(); const f = STAY[z.kind] || STAY.other, o = f.call(this, z) || { end() {} }; o.sig = sig; o.z = z; this.stay.set(z.id, o); }
+    for (const z of list) { const sig = z.squares.length + ':' + (z.squares[0]?.x ?? '') + ',' + (z.squares[0]?.y ?? '') + ':' + (z.at2 ? z.at2.x + ',' + z.at2.y : ''), old = this.stay.get(z.id); if (old?.sig === sig) continue; if (old?.move && old.move(z)) { old.sig = sig; continue; } old?.end(); const o = this.lasting(z) || { end() {} }; o.sig = sig; o.z = z; this.stay.set(z.id, o); }
   }
+  lasting(z) { return (STAY[z.kind] || STAY.other).call(this, z); }
   floor(L) { for (const { z } of this.stay.values()) { const c = z.type && DAMAGE[z.type] || FLOOR[z.kind]; if (c && z.squares.length) L.push([z.squares, c, .28]); } }
   clear() { for (const o of this.stay.values()) o.end(); this.stay.clear(); }
 }
@@ -205,4 +206,4 @@ const STAY = {
   duplicity(z) { const s = z.squares[0], f = this.w.battleFig?.(z.by); if (!f) return null; let on = true; const go = () => { if (on) { const o = { ...f, u: f.u, at: this.w.spot(s), lift: 0 }; this.ghost(o, '#ffe0a0', 1.6, 0); wait(.8).then(go); } }; go(); return { end() { on = false; } }; },
   ...HIGH, other(z) { if (!z.squares.length) return null; return field('spark', z.type && DAMAGE[z.type] || '#cfd8ff', 1, { bob: 1, h: .4, size: .2 }).call(this, z); },
 };
-export const KINDS = Object.keys(LOOK); 
+export const KINDS = Object.keys(LOOK), STAYS = Object.keys(STAY); 

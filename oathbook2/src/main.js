@@ -2,7 +2,7 @@
 import { $, el, icon, addIcons, popup, toast } from './ui.js';
 import { World, wait, clock } from './world.js';
 import { Effects } from './effects.js';
-import { RichSpells } from './rich/spells.js';
+import { PixSpells } from './rich/pixcast.js';
 import { Field } from './fight/board.js';
 import { assets } from './assets.js';
 import { mapOf, mapData } from './maps.js';
@@ -26,7 +26,7 @@ function fail(e) { console.error(e); $('intro').textContent = 'The 3D map could 
 // builds the place, or keeps it when it is the same one
 let line4 = Promise.resolve(); const stage = (...a) => line4 = line4.catch(() => {}).then(() => stage0(...a));   // one place is built at a time
 async function stage0(id, flip, seen) {
-  const key = id + (flip ? '*' : '') + '+' + rich.level; if (world && stageKey === key) { field.mend(); world.land.mend(); return; } const a = await assets(k => { $('goBar').style.width = k * 100 + '%'; }); files = a.cast; seen?.(); const data = mapData(mapOf(id), a.forest, flip); await new Promise(r => setTimeout(r, 0)); world?.dispose(); field = new Field(data); world = new World($('map'), field, data); if (globalThis.oathbookTest) world.quiet = true; resize(); world.build(a.pieces); fx = new Effects(world, sound); spells = new RichSpells(world, fx, sound); stageKey = key; world.view.yaw = world.view.yawTo = flip ? .45 : -.45; world.view.pitch = .26; world.view.dist = 22;
+  const key = id + (flip ? '*' : '') + '+' + rich.level; if (world && stageKey === key) { field.mend(); world.land.mend(); return; } const a = await assets(k => { $('goBar').style.width = k * 100 + '%'; }); files = a.cast; seen?.(); const data = mapData(mapOf(id), a.forest, flip); await new Promise(r => setTimeout(r, 0)); spells?.close(); world?.dispose(); field = new Field(data); world = new World($('map'), field, data); if (globalThis.oathbookTest) world.quiet = true; resize(); world.build(a.pieces); fx = new Effects(world, sound); spells = new PixSpells(world, fx, sound); stageKey = key; world.view.yaw = world.view.yawTo = flip ? .45 : -.45; world.view.pitch = .26; world.view.dist = 22;
 }
 
 // ---- taps, drags and keys

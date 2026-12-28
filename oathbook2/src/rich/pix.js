@@ -53,8 +53,8 @@ export class Stage {
   constructor(pix, env, seed = 7) { this.p = pix; Object.assign(this, env); sd = seed; this.r = rr; this.t = 0; this.L = []; this.jobs = []; this.o = [0, 0, 0]; this.zA = this.zB = 0; this.end = 3; this.k = 1.6; }
   R(a, b) { return a + rr() * (b - a); }
   at(t, f) { this.jobs.push({ t, f }); } on(a, b, rate, f) { this.jobs.push({ a, b, rate, f, n: 0 }); } draw(a, b, f) { this.jobs.push({ a, b, d: f }); }
-  // which picture: behind or in front of the nearer of the two figures
-  side(x, z, d) { const a = (x - this.C.x) ** 2 + (z - this.C.z) ** 2, b = (x - this.B.x) ** 2 + (z - this.B.z) ** 2; return d > (a < b ? this.zA : this.zB) ? 0 : 1; }
+  // which picture: behind or in front of the nearest figure
+  side(x, z, d) { let a = (x - this.C.x) ** 2 + (z - this.C.z) ** 2, Z = this.zA; const b = (x - this.B.x) ** 2 + (z - this.B.z) ** 2; if (b < a) { a = b; Z = this.zB; } if (this.more) for (const q of this.more) { const c = (x - q.F.x) ** 2 + (z - q.F.z) ** 2; if (c < a) { a = c; Z = q.zD; } } return d > Z ? 0 : 1; }
   add(q) { if (this.L.length < 5000) this.L.push(Object.assign({ x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, t: 0, life: 1, kind: 'dot', l: 0, s: 1, s1: null, h: 1, g: 0, d: 0, wob: 0, sd: rr() * 100 }, q)); return q; }
   // n thrown from one spot in all directions; up: 0 flat, 1 half ball
   burst(n, c, v0, v1, q, up = 1) { const o0 = typeof q === 'function' ? q(0, 0) : q; if (!o0.kind || o0.kind === 'streak' || o0.kind === 'star') n = round(n * this.k); for (let i = 0; i < n; i++) { const a = rr() * 2 * PI, e = up * rr(), f = sqrt(max(0, 1 - e * e)), v = this.R(v0, v1), o = typeof q === 'function' ? q(i, a) : q; this.add({ x: c.x, y: c.y, z: c.z, vx: cos(a) * f * v, vy: e * v, vz: sin(a) * f * v, ...o }); } }
@@ -66,7 +66,7 @@ export class Stage {
   }
   xy(x, y, z) { const o = this.see(x, y, z, this.o); return o; }
   frame(rows, ink) {
-    const p = this.p, t = this.t; this.zA = this.see(this.C.x, this.C.y + .95, this.C.z, this.o)[2]; this.zB = this.see(this.B.x, this.B.y, this.B.z, this.o)[2];
+    const p = this.p, t = this.t; this.zA = this.see(this.C.x, this.C.y + .95, this.C.z, this.o)[2]; this.zB = this.see(this.B.x, this.B.y, this.B.z, this.o)[2]; if (this.more) for (const q of this.more) q.zD = this.see(q.B.x, q.B.y, q.B.z, this.o)[2];
     for (const j of this.jobs) if (j.d && t >= j.a && t <= j.b) j.d((t - j.a) / (j.b - j.a), t - j.a);
     for (const q of this.L) { if (q.t < 0) continue; const k = q.t / q.life, [x, y, d] = this.see(q.x, q.y, q.z, this.o), P = q.p ?? this.side(q.x, q.z, d), s = q.s1 == null ? q.s : q.s + (q.s1 - q.s) * (q.fast ? 1 - (1 - k) ** 3 : k), h = q.h * (q.even ? 1 : k < .08 ? k / .08 : 1 - (k - .08) ** 2 * .9), Z = -d * 42;
       switch (q.kind) {

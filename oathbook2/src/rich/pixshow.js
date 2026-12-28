@@ -9,9 +9,9 @@ import { FX, inkOf } from './pixfx.js';
 
 // pose of the caster, kind of sound, colour of the light; good = it helps, nobody is hurt
 const HOW = { fire: ['throw', 'fire', '#ff7a2a'], ice: ['push', 'cold', '#7ac4ff'], lightning: ['slam', 'lightning', '#8ab4ff'], thunder: ['slam', 'thunder', '#cfdcff'], poison: ['throw', 'poison', '#a0e040'], radiant: ['pray', 'radiant', '#ffd87a'], death: ['push', 'death', '#a050e0'], force: ['throw', 'force', '#a060ff'], mind: ['push', 'mind', '#ff70d0'], nature: ['slam', 'nature', '#80e060'], heal: ['pray', 'heal', '#80f0a0', 1], shield: ['block', 'force', '#60b0ff', 1], travel: ['pray', 'force', '#c0d4ff', 1] };
-const VERT = 'varying vec2 vUv;varying vec3 P;void main(){vUv=uv;P=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(P,1.);}';
+export const VERT = 'varying vec2 vUv;varying vec3 P;void main(){vUv=uv;P=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(P,1.);}';
 // depth: like a body that stands upright where the figure stands (between the two figures: somewhere between), but never below the ground
-const FRAG = `uniform sampler2D map;uniform vec3 fa,fb;uniform vec4 sx;uniform vec2 nf;uniform float hot;varying vec2 vUv;varying vec3 P;void main(){vec4 c=texture2D(map,vec2(vUv.x,1.-vUv.y));if(c.a<.02)discard;
+export const FRAG = `uniform sampler2D map;uniform vec3 fa,fb;uniform vec4 sx;uniform vec2 nf;uniform float hot;varying vec2 vUv;varying vec3 P;void main(){vec4 c=texture2D(map,vec2(vUv.x,1.-vUv.y));if(c.a<.02)discard;
   float k=clamp((vUv.x-sx.x)/(sx.y-sx.x),0.,1.);vec3 q=mix(fa,fb,k),r=normalize(P-cameraPosition),n=normalize(vec3(cameraPosition.x-q.x,0.,cameraPosition.z-q.z));float d=dot(q-cameraPosition,n)/min(dot(r,n),-.05)+sx.z,g=r.y<-.01?(q.y-cameraPosition.y)/r.y-sx.w:1e3;d=max(min(d,g),nf.x*2.);
   float z=-(viewMatrix*vec4(cameraPosition+r*d,1.)).z;gl_FragDepth=clamp(nf.y*(z-nf.x)/(z*(nf.y-nf.x)),0.,1.);gl_FragColor=vec4(c.rgb*hot,c.a);}`;
 export class PixShow {

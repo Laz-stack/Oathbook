@@ -1,6 +1,7 @@
 // The families of magic. Every spell belongs to one, and the family decides what flies, sparks, drips and stays behind.
 // A line is [small picture, how many, how it moves]. on: 'feet' = from the ground, 'over' = falls from above. a and z: first and last colour ('c' = colour of the spell).
-import { ELEM } from './show.js';
+// light and dark colour of every type of harm, and what flies about
+export const ELEM = { fire: ['#ffc860', '#ff4a12', 'flame'], cold: ['#dff4ff', '#6ab8f0', 'flake'], lightning: ['#e8f0ff', '#6a9aff', 'streak'], thunder: ['#e0e8ff', '#8aa0d8', 'ring'], poison: ['#c8f06a', '#5a9a2a', 'puff'], acid: ['#d8ff5a', '#7ac02a', 'drop'], radiant: ['#fff6c8', '#ffc84a', 'cross'], necrotic: ['#b07ae8', '#3a1a5a', 'puff'], force: ['#e8c8ff', '#9a5aff', 'star'], psychic: ['#ffb0f0', '#c04ad0', 'rune'] };
 
 const SMOKE = { a: '#3a343a', z: '#77706e' }, UPW = { up: .6 };
 export const KIN = {

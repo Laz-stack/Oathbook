@@ -7,7 +7,7 @@ import { mark } from './scenery.js';
 const V = (x, y, z) => new THREE.Vector3(x, y, z), rnd = (a, b) => a + Math.random() * (b - a), T = Math.PI * 2, UP = V(0, 1, 0), mid = f => f.at.clone().setY(f.at.y + f.lift + .62 * f.size), feet = f => f.at.clone().setY(f.at.y + f.lift + .05);
 const ICE = () => new THREE.MeshStandardMaterial({ color: '#a8dcf4', emissive: '#2a6a90', emissiveIntensity: .55, roughness: .15, metalness: .1, flatShading: true, transparent: true, opacity: .9 });
 // colours of every kind of harm: light, deep, and which small picture belongs to it
-export const ELEM = { fire: ['#ffc860', '#ff4a12', 'flame'], cold: ['#dff4ff', '#6ab8f0', 'flake'], lightning: ['#e8f0ff', '#6a9aff', 'streak'], thunder: ['#e0e8ff', '#8aa0d8', 'ring'], poison: ['#c8f06a', '#5a9a2a', 'puff'], acid: ['#d8ff5a', '#7ac02a', 'drop'], radiant: ['#fff6c8', '#ffc84a', 'cross'], necrotic: ['#b07ae8', '#3a1a5a', 'puff'], force: ['#e8c8ff', '#9a5aff', 'star'], psychic: ['#ffb0f0', '#c04ad0', 'rune'] };
+import { ELEM } from './kin.js';
 export const RICHSPELLS = ['Fireball', 'Ray of Frost', 'Lightning Bolt', 'Magic Missile', 'Cure Wounds', 'Guiding Bolt', 'Eldritch Blast', 'Web'];
 const POSE = { 'Cure Wounds': 'pray', 'Guiding Bolt': 'pray', 'Web': 'ward' };
 
