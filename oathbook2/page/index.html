@@ -5,15 +5,14 @@
 <title>Oathbook 2</title>
 <meta name="claude:search" content="A private tabletop role-playing app: make heroes step by step, roll 3D dice, and fight turn by turn on 3D maps of forests, caves, crypts, villages and more. Detailed pixel art heroes and monsters stand in a 3D world with soft light and a free camera, by day and by night.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="app.css">
 <script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/"}}</script>
 </head>
 <body class="booting">
-<canvas id="drop" hidden aria-hidden="true"></canvas>
 <canvas id="map" aria-label="The battle map"></canvas>
+<div id="still" aria-hidden="true"></div>
+<div id="veil" aria-hidden="true"></div>
 <div id="labels" aria-hidden="true"></div>
 
 <header id="order" aria-label="Turn order"></header>

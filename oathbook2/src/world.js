@@ -131,7 +131,7 @@ export class World {
     for (const p of points) { const dx = p.x - c.x, dz = p.z - c.z; r = Math.max(r, (Math.abs(dx * cs - dz * sn) + (a < 1 ? 1.25 : 1.75)) / a, Math.abs(dz * cs + dx * sn) * Math.max(sp, .45) * 1.12 + 1.5); } const D = Math.min(30, Math.max(8, r * room / Math.tan(14 * Math.PI / 180))); v.distTo = v.own ? Math.max(v.distTo, D) : D;
   }
   size(w, h, pad) {
-    this.w = w; this.h = h; Object.assign(this.pad, pad); const free = h - this.pad.bottom - this.pad.top; const side = this.pad.right || 0; this.aspect = (w - side) / free; this.camera.fov = 28 * Math.min(h / free, 1.9); this.camera.aspect = w / h; this.camera.setViewOffset(w, h, side / 2, (this.pad.bottom - this.pad.top) / 2, w, h);
+    this.w = w; this.h = h; Object.assign(this.pad, pad); const free = h - this.pad.bottom - this.pad.top; const R = this.pad.right || 0, Lf = this.pad.left || 0; this.aspect = (w - R - Lf) / free; this.camera.fov = 28 * Math.min(h / free, 1.9); this.camera.aspect = w / h; this.camera.setViewOffset(w, h, (R - Lf) / 2, (this.pad.bottom - this.pad.top) / 2, w, h);
     this.renderer.setPixelRatio(this.scale); this.renderer.setSize(w, h, false); const a = Math.round(w * this.scale), b = Math.round(h * this.scale); this.rt.setSize(a, b); this.air.size(a, b); this.nature?.mirror?.size(a, b); this.soft.size(a, b); if (this.uH) this.uH.value = h * this.scale / (2 * Math.tan(this.camera.fov * Math.PI / 360)); else this.uH = { value: h };
   }
   // softer or sharper: see pace.js

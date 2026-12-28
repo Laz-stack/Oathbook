@@ -15,7 +15,7 @@ export const ib = (name, label, onclick, cls = '') => el('button.ib', { 'aria-la
 
 // ---- screens: one is shown at a time; the 3D map lies behind them
 const root = () => $('screens'); let now = null;
-export function show(name, node, { over } = {}) { now?.leave?.(); now = { name, leave: node.leave }; document.body.dataset.screen = name; const r = root(); r.textContent = ''; r.append(node); node.scrollTop = 0; r.className = over ? 'over' : ''; return node; }
+export function show(name, node, { over } = {}) { now?.leave?.(name); now = { name, leave: node.leave }; document.body.dataset.screen = name; const r = root(); r.textContent = ''; r.append(node); node.scrollTop = 0; r.className = over ? 'over' : ''; return node; }
 export const screen = () => now?.name;
 export const bar = (title, back, ...more) => el('header.topbar', {}, back ? ib('back', 'Back', back) : el('span.gap'), el('h1', {}, title), el('div.more', {}, ...more));
 let noteTimer = 0; export function toast(text, s = 2.6) { const n = $('toast'); n.textContent = text; n.classList.add('on'); clearTimeout(noteTimer); noteTimer = setTimeout(() => n.classList.remove('on'), s * 1000); }
