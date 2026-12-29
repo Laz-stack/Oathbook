@@ -125,3 +125,9 @@ details.card summary{list-style:none;cursor:pointer;min-height:30px;display:flex
 /* ---- the Dungeon Master in Settings */
 .key4{margin:12px 0 4px}.key4 .big{flex:none}.keysays{min-height:1.4em}.testcard .big{margin-top:12px}.testcard{margin:10px auto}.test4 p{white-space:pre-line}.models4+.testcard{margin-top:10px}
 .models4 + .keysays { margin: 14px 0 0; }
+
+/* ---- while typing on a phone: everything moves above the keyboard (src/typing.js sets --kb) */
+.typing #screens{top:var(--ku);bottom:var(--kb)}.typing dialog{margin-top:auto;margin-bottom:calc(var(--kb)/var(--zoom,1) + 8px);max-height:calc((100% - var(--kb) - var(--ku))/var(--zoom,1) - 16px)}.typing #toast{bottom:calc(var(--kb) + 16px)}
+.typing .opts4,.typing .creator .stage{display:none}.typing .t-acts{padding-bottom:10px;max-height:none}.typing .foot{padding-bottom:8px}
+@media(max-aspect-ratio:1/1){.typing .paper{top:22%;background:linear-gradient(#05070b00,#05070ba6 22%,#05070bd9)}}
+@media(max-height:520px){.typing .t-top,.typing .party,.typing .foot,.typing .topbar,.typing .creator .steps,.typing .pop-up>h2{display:none}.typing .paper{top:0}.typing .pop-up{display:block;padding:12px 16px}.typing .pop-up .body{margin-bottom:10px}}

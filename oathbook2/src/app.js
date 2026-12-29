@@ -37,6 +37,7 @@ export function heroesScreen() {
 }
 async function quick() { const lv = await popup('A complete hero in one tap', 'Which level?', [1, 2, 3, 4, 5, 6, 8, 10, 12, 15, 17, 20].map(l => [String(l), l, l === 1 ? 'main' : ''])); if (!lv) return; const { randomName } = await import('./creator.js'), h = H.quickHero({ level: lv }); h.name = randomName(h.species); Save.put('hero', h); open(h); }
 import { dmCards } from './story/dmcard.js';
+import { watchTyping } from './typing.js';
 import { startSite, siteCards, saved, backupDue, keep } from './online.js';
 export const settings = back => settingsScreen({ home: typeof back === 'function' ? back : home, extra2: siteCards(), extra: dmCards(() => { const y = document.querySelector('.page .scroll')?.scrollTop; settings(back); document.querySelector('.page .scroll').scrollTop = y || 0; }), app, setLight, sound, setSound, setVol, setFilm, saveFile, loadFile });
 function setFilm(v) { film.on = v !== 'off'; film.speed = v === 'quick' ? 2.3 : 1; if (Save.pref('film', 'slow') !== v) Save.setPref('film', v); }
@@ -53,7 +54,7 @@ export async function models() { const m = await import('./models.js'); return m
 const testFight = async (f = {}) => { const m = await import('./practice.js'), { MONSTERS } = await import('./data/monsters.js'); return m.fight({ map: 'forest', ...f, heroes: (f.heroes || [{ cls: 'Wizard', species: 'Elf', level: 5, name: 'Mira', rnd: seeded(5) }]).map(o => o.id ? o : H.quickHero(o)), foes: (f.foes || ['Goblin Warrior', 'Goblin Minion', 'Goblin Boss']).map(n => MONSTERS[n] || n) }, { home, app, setNight }); };
 
 (async () => {
-  await Save.start().catch(() => {}); setFilm(Save.pref('film', 'slow')); sound.on = Save.pref('sound', true); for (const k of ['music', 'fx']) sound.volume(k, Math.max(0, VOL.indexOf(Save.pref('vol' + k, 'normal'))));  lightNow(); applyLook(); startSite(); keep(); addEventListener('pointerdown', () => { if (!sound.ready) sound.start(); }, { capture: true });
+  await Save.start().catch(() => {}); setFilm(Save.pref('film', 'slow')); sound.on = Save.pref('sound', true); for (const k of ['music', 'fx']) sound.volume(k, Math.max(0, VOL.indexOf(Save.pref('vol' + k, 'normal'))));  lightNow(); applyLook(); startSite(); watchTyping(); keep(); addEventListener('pointerdown', () => { if (!sound.ready) sound.start(); }, { capture: true });
   Save.onSave(s => { document.body.dataset.save = s; if (s === 'problem') toast('Saving did not work. Your data is still open here; try a backup in Settings.', 6); }); home(); $('boot').remove(); document.body.classList.remove('booting'); showFps();
 })().catch(e => { console.error(e); $('boot').textContent = 'The app could not start: ' + e.message; });
 Object.assign(globalThis, { oathbookApp: { oneFile, loadFile, app, home, heroesScreen, stories, settings, open, make, Save, H, sound, practice, gallery, models, testFight, levelUp, setNight } }); void CLASSES; void ib;
