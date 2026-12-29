@@ -86,6 +86,7 @@ node tests/router.test.mjs             # the Dungeon Master on the website, agai
 node tests/claude.test.mjs             # the choice between the Claude models on claude.ai, against a stand-in Claude (costs nothing)
 node tests/own.test.mjs 412x915 7      # own story guide, AI help for heroes, epilogue
 node tests/talk.test.mjs               # the rules of talking in fights, many fights without graphics
+node tests/adventure.test.mjs 412x915 7  # a whole short adventure, from making the hero to the epilogue (3 to 4 minutes)
 node tests/cast.test.mjs 412x915        # typed spells: known, paid, as a ritual, or only talk
 node tests/voice.test.mjs               # who speaks, in all the ways a Dungeon Master may write it
 node tests/typing.test.mjs 412x915      # every box you type in stays above a phone keyboard
