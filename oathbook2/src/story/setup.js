@@ -7,13 +7,14 @@ import * as S from './tale.js';
 import * as D from './dm.js';
 import * as B from './party.js';
 import * as G from './guide.js';
+import { also, indo } from './lang.js';
 import { writeStory } from './guideui.js';
 import { face, line } from '../sheet.js';
 import { rnd } from '../rng.js';
 
 const KEYS = ['tone', 'land', 'hard', 'long', 'grow'];
 export async function askMeeting(list, set, signal) {   // the AI writes how they met
-  const who = list.map(h => `${h.name}: ${h.species} ${h.cls}, ${h.bg}.${h.traits ? ' ' + h.traits : ''}${h.story ? ' ' + h.story.slice(0, 300) : ''}`).join('\n'), j = await D.askJson(`Write how a group of fantasy heroes came together. World: ${S.LANDS[set.land].join(': ')}. Mood: ${S.TONES[set.tone].join(': ')}.${set.idea ? ` The player wishes: ${set.idea.slice(0, 500)}` : ''}\n\n${who}\n\nUse what is known about them, give each of them one moment, no numbers, no rules, simple English. Answer with only one JSON object: {"met": "70 to 110 words, past tense", "bonds": [{"a": name, "b": name, "level": "Wary" | "Friendly" | "Trusted", "why": "at most 15 words"}]} with every pair once.`, { quick: true, signal }); if (typeof j?.met !== 'string') throw { code: 'empty4' }; return j;
+  const who = list.map(h => `${h.name}: ${h.species} ${h.cls}, ${h.bg}.${h.traits ? ' ' + h.traits : ''}${h.story ? ' ' + h.story.slice(0, 300) : ''}`).join('\n'), j = await D.askJson(`Write how a group of fantasy heroes came together. World: ${S.LANDS[set.land].join(': ')}. Mood: ${S.TONES[set.tone].join(': ')}.${set.idea ? ` The player wishes: ${set.idea.slice(0, 500)}` : ''}\n\n${who}\n\nUse what is known about them, give each of them one moment, no numbers, no rules, simple ${indo() ? 'words' : 'English'}. Answer with only one JSON object: {"met": "70 to 110 words, past tense", "bonds": [{"a": name, "b": name, "level": "Wary" | "Friendly" | "Trusted", "why": "at most 15 words"}]} with every pair once.${also('"met" and "why"')}`, { quick: true, signal }); if (typeof j?.met !== 'string') throw { code: 'empty4' }; return j;
 }
 export function setup({ home, open, stories }) {
   let mine = Save.all('hero'), busy = null; const draft = Save.pref('draft', {}), set = { who: [], auto: {}, tone: 'heroic', land: 'vale', hard: 'normal', long: 'medium', grow: 'xp', ...Save.pref('storyset', {}), idea: '', name: '', met: '', bonds: {}, own: false }; set.who = set.who.filter(id => mine.some(h => h.id === id)); if (!set.who.length && mine.length) set.who = [mine[0].id]; let guide = draft.guide && G.size(draft.guide) ? draft.guide : null;

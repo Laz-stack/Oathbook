@@ -28,6 +28,8 @@ The rebuild of Oathbook with the 2024 rules and real 3D. Its own app, its own pa
 | `src/art/people.js` | People the heroes meet, described like heroes |
 | `src/world.js` | Light, sky, free camera |
 | `src/home.js`, `settings.js`, `still.js`, `setup.js` | Home screen with the living place behind it, settings, still pictures for slow devices, setting up a new story |
+| `src/story/lang.js` | The language of the story: English or Indonesian, only for what the Dungeon Master writes and what is written to them |
+| `src/story/askdm.js` | "Ask the Dungeon Master" as the player, not as a hero: the story waits, and secrets are not sent along |
 | `src/story/casting.js` | Finds a spell in what the player typed; `play.js` then checks that the hero knows it and takes the slot |
 | `src/story/voice.js` | Finds who speaks on a page of the story: the name stands in front of the speech, everything else is grey |
 | `src/typing.js` | Moves the page above the keyboard of a phone while one types. It uses the size the browser tells, or a guess when the keyboard covers the page silently (full screen, claude.ai) |
@@ -90,6 +92,8 @@ node tests/talk.test.mjs               # the rules of talking in fights, many fi
 node tests/adventure.test.mjs 412x915 7  # a whole short adventure, from making the hero to the epilogue (3 to 4 minutes)
 node tests/cast.test.mjs 412x915        # typed spells: known, paid, as a ritual, or only talk
 node tests/voice.test.mjs               # who speaks, in all the ways a Dungeon Master may write it
+node tests/tongue.test.mjs 412x915      # the story in Indonesian: setting, typed spells, who speaks
+node tests/askdm.test.mjs 412x915       # asking as the player: no secrets sent, the story stands still
 node tests/typing.test.mjs 412x915      # every box you type in stays above a phone keyboard
 node tests/review.test.mjs 412x915 7   # shop questions and undo, words under round buttons, button sizes, straight pages, outlines of hidden enemies
 node tests/names.test.mjs 412x915       # names over people in a story stay off the title

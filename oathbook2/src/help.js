@@ -86,6 +86,8 @@ export const HELP = {
     ['Who it is', 'An AI. It plays the world and everybody in it, but not your heroes. It cannot change dice, hit points or treasure as it likes: the app checks everything.'],
     ['On claude.ai', 'Claude tells the story, with your own claude.ai account and your normal Claude limit. In Settings you can choose which Claude: Sonnet, Opus or Haiku.'],
     ['On the website', 'An AI from openrouter.ai tells the story, with your own key. Type it into Settings, choose a model and tap Test. The game shows about what each story costs. The key stays in this browser.'],
+    ['Ask as yourself', 'The speech bubble with the question mark, at the top of a story: ask what is going on, who somebody is, or how a rule works. The story waits, and it costs no time and no roll.'],
+    ['In Indonesian', 'Settings, Language of the story: the Dungeon Master writes in Bahasa Indonesia, and you can too. To cast a spell in your own words, write "aku merapal" and its English name.'],
     ['It takes long, or stops', 'Tap Try again. Nothing is lost: your last page and all rolls are saved.']]],
   save: ['Saving and files', 'save', 'Backup, and sharing one hero or story', [
     ['By itself', 'The game saves after every page and in fights after every turn.'],
