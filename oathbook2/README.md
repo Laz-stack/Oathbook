@@ -80,6 +80,7 @@ node tests/looks.test.mjs              # the pixel show of all 393 spells withou
 node tests/pace.test.mjs 412x915         # slow devices get a lighter picture; the fps counter
 node tests/rich.test.mjs 412x915 7       # the rich look: picture quality, camera, story pictures in every place
 node tests/router.test.mjs             # the Dungeon Master on the website, against a stand-in OpenRouter (costs nothing)
+node tests/claude.test.mjs             # the choice between the Claude models on claude.ai, against a stand-in Claude (costs nothing)
 node tests/own.test.mjs 412x915 7      # own story guide, AI help for heroes, epilogue
 node tests/talk.test.mjs               # the rules of talking in fights, many fights without graphics
 node tests/say.test.mjs 412x915 7      # say or try, orders, faces and peace by tapping (slow, some minutes; TELL=1 shows where it is)

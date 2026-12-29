@@ -6,6 +6,7 @@ import * as Save from '../save.js';
 import * as H from '../hero.js';
 import * as S from './tale.js';
 import * as D from './dm.js';
+import * as CL from './claude.js';
 import { face, faceNow, line, sheetScreen, spellCard } from '../sheet.js';
 import { creator } from '../creator.js';
 import { showRoll } from '../dice3d.js';
@@ -84,7 +85,7 @@ function send(t) { const T = P.T; if (P.busy) return; const o = B.order(T, t); i
 // one page from the Dungeon Master
 export async function ask() {
   const T = P.T, me = P; if (P.busy) return; P.busy = true; born = null; P.undo = { t: JSON.stringify(T), turns: T.turns + 1 }; P.err = null; const C = P.stop = new AbortController(); pages(); acts(); let last = ''; try {
-    const r = await D.turn(T, { signal: C.signal, onText: t => { if (P !== me || !t) return; last = t; if (P.live) { const b = P.pages, low = b.scrollHeight - b.scrollTop - b.clientHeight < 90; born ||= { at: [] }; born.n = 0; P.live.replaceChildren(...prose(t));  if (low && P.live.offsetHeight < b.clientHeight - 30) b.scrollTop = b.scrollHeight; } } }); turnIn(T, r, me);
+    const r = await D.turn(T, { signal: C.signal, onText: t => { if (P !== me || !t) return; last = t; if (P.live) { const b = P.pages, low = b.scrollHeight - b.scrollTop - b.clientHeight < 90; born ||= { at: [] }; born.n = 0; P.live.replaceChildren(...prose(t));  if (low && P.live.offsetHeight < b.clientHeight - 30) b.scrollTop = b.scrollHeight; } } }); turnIn(T, r, me); const other = CL.tellOnce(); if (other) toast(other);
   } catch (e) { born = null; me.busy = false; if (P !== me) return; const stopped = C.signal.aborted || e?.code === 'cancelled'; if (e?.text && D.storyPart(e.text).length > 200) return turnIn(T, D.readAnswer(e.text), me); if (!stopped) { console.info('DM', e?.code || e?.message); P.err = D.why(e); } void last; draw(); }
 }
 function turnIn(T, r, me) {

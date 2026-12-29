@@ -1,5 +1,6 @@
 // Talking with the Dungeon Master (the AI): what it is told every turn, and how its answer is read. The app checks everything in tale.js.
 import * as R from './router.js';
+import * as CL from './claude.js';
 import * as T0 from './tale.js';
 import * as G from './guide.js';
 import * as B from './party.js';
@@ -100,7 +101,7 @@ export function mend(raw) {   // JSON that was cut off or has small mistakes
 }
 // ---- the AI itself
 // who is the Dungeon Master? On claude.ai it is Claude, without a key. On the website it is a model from OpenRouter (router.js)
-let sampler; export async function ai() { if (sampler !== undefined) return sampler; try { sampler = (await globalThis.claude?.use?.('sample')) || null; } catch { sampler = null; } if (!sampler && !globalThis.claude) sampler = R.sampler(); return sampler; }
+let sampler; export async function ai() { if (sampler !== undefined) return sampler; try { sampler = (await globalThis.claude?.use?.('sample')) || null; if (sampler) sampler = CL.withChoice(sampler); } catch { sampler = null; } if (!sampler && !globalThis.claude) sampler = R.sampler(); return sampler; }
 export const onSite = () => !globalThis.claude, noKey = () => onSite() && !R.conf().key;
 export const resetAi = () => { sampler = undefined; };
 export async function turn(T, { onText, signal } = {}) { const s = await ai(); if (!s) throw { code: 'missing' }; const r = await s(prompt(T), { cache: false, signal, onText: x => onText?.(storyPart(x.text)) }); return readAnswer(r.text); }

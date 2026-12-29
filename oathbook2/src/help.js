@@ -83,7 +83,7 @@ export const HELP = {
   words: ['Conditions', 'eye', 'Poisoned, prone and the others', () => import('./fight/core.js').then(m => ['Blinded', 'Charmed', 'Deafened', 'Exhausted', 'Frightened', 'Grappled', 'Incapacitated', 'Invisible', 'Paralyzed', 'Petrified', 'Poisoned', 'Prone', 'Restrained', 'Stunned', 'Unconscious'].map(n => [n, m.COND[n]]))],
   dm: ['The Dungeon Master', 'spark', 'Who tells the story, and what it costs', [
     ['Who it is', 'An AI. It plays the world and everybody in it, but not your heroes. It cannot change dice, hit points or treasure as it likes: the app checks everything.'],
-    ['On claude.ai', 'Claude tells the story, with your own claude.ai account. There is nothing to set up.'],
+    ['On claude.ai', 'Claude tells the story, with your own claude.ai account and your normal Claude limit. In Settings you can choose which Claude: Sonnet, Opus or Haiku.'],
     ['On the website', 'An AI from openrouter.ai tells the story, with your own key. Type it into Settings, choose a model and tap Test. The game shows about what each story costs. The key stays in this browser.'],
     ['It takes long, or stops', 'Tap Try again. Nothing is lost: your last page and all rolls are saved.']]],
   save: ['Saving and files', 'save', 'Backup, and sharing one hero or story', [

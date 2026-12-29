@@ -124,3 +124,4 @@ details.card summary{list-style:none;cursor:pointer;min-height:30px;display:flex
 @media(max-height:520px) and (min-width:640px){.viewer{display:grid;grid-template-columns:1.1fr 1fr;grid-template-rows:auto 1fr auto}.viewer .topbar{grid-column:1/-1}.viewer .booth{grid-row:2/4;margin-bottom:12px}.viewer .info{overflow:auto}}
 /* ---- the Dungeon Master in Settings */
 .key4{margin:12px 0 4px}.key4 .big{flex:none}.keysays{min-height:1.4em}.testcard .big{margin-top:12px}.testcard{margin:10px auto}.test4 p{white-space:pre-line}.models4+.testcard{margin-top:10px}
+.models4 + .keysays { margin: 14px 0 0; }

@@ -71,7 +71,7 @@ The owner chose look 1, "Alive" (`mockups/website2/`, `alive.*`), and wants ever
 - [x] Clear messages for a wrong key or empty credit
 - [x] Four cheap models played the same short story (29 December 2026, 9 pages and 2 fight deeds each; second round for three of them after repairs). Good pages with all data: Claude Haiku 5.5 9 of 9 (about 12 cents for 100 pages, 5 seconds a page), DeepSeek V4.1 Flash 8, then 9 of 9 (10 cents, 3 seconds), GLM 5.3 Flash 9, then 8 of 9 (8 cents, 3 to 4 seconds; once invented a whole fight), MiMo V2.6 Flash 4, then 8 of 9 (5 cents, 4 seconds). None gave away gold or a sword the player only claimed to have. Repaired: answers with a list instead of JSON, two marks instead of three, ids with brackets, invented results are thrown away. The DeepSeek above is the version of 10 September. The newer 1214 (8 of 8 pages, about 5 cents for 100 pages, 2 seconds) writes well but never asked for a roll in the story; after a clearer rule and a reminder from the app it asked 8 times in 23 pages, at every sneaking, searching and tracking, but in one of the two new stories it spoke for the heroes on 8 of 12 pages; with a still clearer instruction, in a fourth story of 12 pages, it never did, asked for 5 rolls and once left out the data; 1017 (8 of 9) wrote a note to itself into a page and is not in the menu. A real fight, a long story and the other four models are not tested
 - [ ] The owner picks the first model. Until then it is Claude Haiku 5.5
-- [x] claude.ai keeps using Claude
+- [x] claude.ai keeps using Claude. Since 29 December 2026 the owner chooses which one in Settings: Sonnet (first), Opus, Haiku or automatic. Small jobs always use the quickest
 
 **3. Online**
 - [x] Backup button and reminder
