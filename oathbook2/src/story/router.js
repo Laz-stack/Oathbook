@@ -4,7 +4,7 @@ const KEY = 'oathbook2-openrouter', HOME = 'https://openrouter.ai/api/v1';
 // dollars for a million pieces of text read and written, looked up on 29 December 2026. `think`: how the model is told to answer without long thinking
 export const MODELS = [
   { id: 'anthropic/claude-haiku-5.5', n: 'Claude Haiku 5.5', w: 'The first choice. In our test story it kept to the rules best. Calm, simple pages.', in: .1, out: .5, think: { effort: 'low' } },
-  { id: 'deepseek/deepseek-v4.1-flash-1214', n: 'DeepSeek V4.1 Flash 1214', w: 'The cheapest and quickest. Short, eerie pages. In one of three test stories it often spoke for the heroes.', in: .02, out: .1, think: { effort: 'none' } },
+  { id: 'deepseek/deepseek-v4.1-flash-1214', n: 'DeepSeek V4.1 Flash 1214', w: 'The cheapest and quickest. Lively people and short pages. After repairs it kept to the rules well in our test.', in: .02, out: .1, think: { effort: 'none' } },
   { id: 'xiaomi/mimo-v2.6-flash', n: 'MiMo V2.6 Flash', w: 'Half the price, short and lively. Now and then it forgets the choices at the end of a page.', in: .14, out: .28, think: { enabled: false } },
   { id: 'xiaomi/mimo-v2.6-pro', n: 'MiMo V2.6 Pro', w: 'Not tested yet. The bigger MiMo, costs about three times as much.', in: .435, out: .87, think: { enabled: false } },
   { id: 'deepseek/deepseek-v4.1-flash', n: 'DeepSeek V4.1 Flash (September)', w: 'The richest stories in our test, with longer pages.', in: .05, out: .24, think: { effort: 'none' } },
