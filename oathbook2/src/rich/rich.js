@@ -1,6 +1,6 @@
 // How much of the rich look can this device draw?
-// bounce: light that bounces off ground and walls (bounce.js). Being tried out: off
-export const rich = { on: true, level: 'beautiful', bounce: false };
+// bounce: light that bounces off ground and walls (bounce.js). It switches itself off on graphics chips that cannot do it
+export const rich = { on: true, level: 'beautiful', bounce: true };
 // shadows: size of the sun's shadow picture. lamp: size of the shadows that spells and fire throw (0 = none). bits: how many particles. scale: sharpness
 export const LEVELS = {
   beautiful: { name: 'Beautiful', w: 'Everything on. For strong devices.', shadow: 4096, lamp: 512, bits: 1, scale: 2, grass: 1, folk: 1, mirror: 1 },

@@ -12,14 +12,15 @@ export const STEPS = [
 ];
 const LAST = STEPS.length - 1, WINDOW = 40;
 export class Pace {
-  constructor() { this.step = 0; this.tact = 1000 / 60; this.drawn = 0; this.rec = null; this.clear(); }
+  constructor() { this.step = 0; this.limit = 60; this.tact = 1000 / 60; this.drawn = 0; this.rec = null; this.clear(); }
   get now() { return STEPS[this.step]; }
   clear() { this.list = []; this.wait = 1500; this.strikes = 0; this.calm = 0; this.at = 0; }
   // how often this screen shows a picture: list = milliseconds between the first quiet pictures of the app
   screen(list) { const L = list.filter(v => v > 2).sort((a, b) => a - b); if (L.length > 9) this.tact = Math.min(34, L[Math.floor(L.length * .2)]); }
-  // about 60 pictures a second are enough: an even step looks smoother than a fast one that stumbles, and the phone stays cool
-  get every() { return Math.max(1, Math.floor(1000 / this.tact / 57)); }
-  get goal() { return this.every * this.tact; }
+  // limit: the most pictures a second, from the settings (30, 60 or 120). An even step looks smoother than a fast one that stumbles
+  get every() { return Math.max(1, Math.floor(1000 / this.tact / (this.limit * .95))); }
+  // the picture only gets softer when it falls behind 60 (or 30): everything above 60 is a bonus and costs no beauty
+  get goal() { return Math.max(this.every * this.tact, this.limit > 60 ? 1000 / 60 : 0); }
   // is it time for the next picture?
   due(now) { if (this.at && now - this.at > 0 && now - this.at < (this.every - .5) * this.tact) return false; this.at = now; return true; }
   // rec: what the app remembers of this device: { s: step that ran well, hold: how many more fights before it tries a finer one }

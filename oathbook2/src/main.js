@@ -14,7 +14,7 @@ import { MONSTERS } from './data/monsters.js';
 import { rich, LEVELS, guess } from './rich/rich.js';
 import { sweep } from './shows.js';
 import { pace } from './pace.js';
-import { fpsOn, setFps } from './fps.js';
+import { fpsOn, setFps, limit } from './fps.js';
 import { RichBattle } from './rich/moments.js';
 import { RichFigure } from './rich/figure.js';
 import { folkRich } from './rich/sheets.js';
@@ -60,9 +60,9 @@ function resize() { if (!world) return; if (body.classList.contains('scene')) { 
 
 // ---- every picture
 let last = 0, rate = 60;
-const mine4 = () => `${body.classList.contains('fight') ? 'fight' : 'scene'} ${rich.level} ${Math.max(screen.width, screen.height)}x${Math.min(screen.width, screen.height)}`, store4 = () => { pace.news = false; Save.setPref('pace', { ...Save.pref('pace', {}), [mine4()]: { ...pace.rec } }); };
+const mine4 = () => `${pace.limit < 60 ? pace.limit + ' ' : ''}${body.classList.contains('fight') ? 'fight' : 'scene'} ${rich.level} ${Math.max(screen.width, screen.height)}x${Math.min(screen.width, screen.height)}`, store4 = () => { pace.news = false; Save.setPref('pace', { ...Save.pref('pace', {}), [mine4()]: { ...pace.rec } }); };
 // how sharp and how rich: as much as this device showed that it can do
-function tune4(fresh) { if (fresh && !globalThis.oathbookTest) { const r = Save.pref('pace', {})[mine4()]; pace.start(r, matchMedia('(pointer: coarse)').matches ? 1 : 0); store4(); } world.tune(Math.min(devicePixelRatio || 1, LEVELS[rich.level].scale)); }
+function tune4(fresh) { pace.limit = limit(); if (fresh && !globalThis.oathbookTest) { const r = Save.pref('pace', {})[mine4()]; pace.start(r, matchMedia('(pointer: coarse)').matches ? 1 : 0); store4(); } world.tune(Math.min(devicePixelRatio || 1, LEVELS[rich.level].scale)); }
 function roll4() { const me = ++loop, f = now => { if (!running || me !== loop) return; requestAnimationFrame(f); if (globalThis.oathbookTest || pace.due(now)) frame(now); }; running = true; last = 0; requestAnimationFrame(f); }
 function frame(now) {
   const ms = now - last, dt = Math.min(ms / 1000 || .016, .1), first = !last; last = now; rate += (1 / Math.max(dt, .004) - rate) * .04; const at = battle?.engine ? battle.frame() : cast.map(f => f.at); if (cast.length && !world.view.own && !still.matches) world.view.yawTo = look0 + Math.sin(clock.t * .09) * .16; if (cast.length) names4(); world.clear(at); world.frame(dt);

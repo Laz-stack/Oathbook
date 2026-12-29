@@ -2,7 +2,7 @@
 import { el, show, bar, icon, confirm, toast } from './ui.js';
 import * as Save from './save.js';
 import { LEVELS, guess } from './rich/rich.js';
-import { fpsOn, setFps } from './fps.js';
+import { fpsOn, setFps, limit, setLimit } from './fps.js';
 import { moving } from './home.js';
 import { helpBtn } from './help.js';
 
@@ -19,7 +19,7 @@ export function settingsScreen({ home, app, setLight, sound, setSound, setVol, s
   show('settings', el('section.page', {}, bar('Settings', home, helpBtn('save')), el('div.scroll', {},
     ...extra,
     ...group('Reading', textCard(), sw('Plain letters', 'The simple letters of your device, easier to read', Save.pref('plain', false), v => { Save.setPref('plain', v); applyLook(); })),
-    ...group('Picture', seg('Picture quality', 'Beautiful is for strong devices. Fast saves battery.', Object.entries(LEVELS).map(([v, l]) => [v, l.name]), Save.pref('quality', '') || guess(), set('quality')), seg('Light at the campfire', 'Stories always have their own time of day.', [['clock', 'Like my clock'], ['day', 'Day'], ['night', 'Night']], Save.pref('light', 'clock'), setLight), sw('Living places', 'The place behind a story moves. Off: a still picture, for slow devices.', moving(), set('moving')), sw('Animations', 'Words and buttons that glide in', !Save.pref('calm', false), v => { Save.setPref('calm', !v); applyLook(); }), sw('Show fps', 'Pictures per second, in a small corner', fpsOn(), setFps)),
+    ...group('Picture', seg('Picture quality', 'Beautiful is for strong devices. Fast saves battery.', Object.entries(LEVELS).map(([v, l]) => [v, l.name]), Save.pref('quality', '') || guess(), set('quality')), seg('Light at the campfire', 'Stories always have their own time of day.', [['clock', 'Like my clock'], ['day', 'Day'], ['night', 'Night']], Save.pref('light', 'clock'), setLight), sw('Living places', 'The place behind a story moves. Off: a still picture, for slow devices.', moving(), set('moving')), sw('Animations', 'Words and buttons that glide in', !Save.pref('calm', false), v => { Save.setPref('calm', !v); applyLook(); }), seg('FPS limit', 'The most pictures per second. 120 needs a fast screen and uses more battery. 30 keeps the device cool.', [[30, '30'], [60, '60'], [120, '120']], limit(), setLimit), sw('Show fps', 'Pictures per second, in a small corner', fpsOn(), setFps)),
     ...group('Dice', seg('Dice in stories', 'The big 3D dice for important rolls. You can always tap to hurry.', [['slow', 'Slow'], ['quick', 'Quick'], ['off', 'Off']], Save.pref('film', 'slow'), setFilm), seg('Dice in fights', 'When the dice fall on the big screen.', [['mine', 'My rolls'], ['big', 'Big moments'], ['off', 'Never']], Save.pref('fightdice', 'mine'), set('fightdice'))),
     ...group('Fights', sw('Camera follows the action', 'It moves closer for hits and magic, then goes back', Save.pref('cammove', true), set('cammove')), sw('Camera shakes', 'At big hits', Save.pref('camshake', true), set('camshake')), sw('Ask before ending a turn', 'Only when you still have an action', Save.pref('endask', true), set('endask'))),
     ...group('Sound', sw('Sound and music', 'Everything on or off', sound.on, setSound), ...[['music', 'Music', 'A song for every kind of place, and for fights'], ['fx', 'Sounds', 'Dice, weapons, spells, monsters and places']].map(([k, a, b]) => seg(a, b, [['off', 'Off'], ['soft', 'Soft'], ['normal', 'Normal'], ['loud', 'Loud']], Save.pref('vol' + k, 'normal'), v => setVol(k, v)))),

@@ -37,8 +37,9 @@ The rebuild of Oathbook with the 2024 rules and real 3D. Its own app, its own pa
 | `src/help.js` | "?" buttons and the How to play pages |
 | `src/soundfiles.js`, `page/sound/`, `art/sound/` | The recorded sounds and songs: playing them, the packed files, and how they are made |
 | `src/soft.js` | The photo look: soft near and far (at half size), glow, colours |
-| `src/pace.js` | Keeps it smooth: about 60 pictures a second, six steps of sharpness, remembers what this device can do (`pace` in the settings) |
-| `src/fps.js` | The small counter of pictures per second |
+| `src/pace.js` | Keeps it smooth: at most 30, 60 or 120 pictures a second (Settings, FPS limit; 60 from the start), six steps of sharpness, remembers what this device can do (`pace` in the settings) |
+| `src/fps.js` | The small counter of pictures per second, and the saved limit |
+| `src/rich/bounce.js` | Light that bounces: a rough block model of the place, light worked out once per map and time of day, and the live glow of spells on top. Needs float textures; without them the older, flat light is used |
 | `src/air.js` | The air: dark corners, mist, sunbeams that follow the real shadows, glow around lamps, fire and spells |
 | `src/land.js`, `textures.js` | The forest: ground, water, trees, grass, lamps, and the pixel patterns on them |
 | `src/sprites.js` | Stands the drawn figures in the 3D world: front or back, shadow, glow, breaking up |
@@ -107,6 +108,7 @@ After a change in `art/sound/` (needs chirp, https://github.com/uilianks/chirp):
 
 - One figure = one sheet with 137 poses (`PARTS` in `src/rich/poses.js`), always from the side; equal poses share a picture. A figure that looks left is mirrored. Timing is in `MOVES` in `src/rich/figure.js`.
 - All colours and strengths of the light for day and night are in the `LOOK` table in `world.js`. The sun is warm, shadows and mist are cool; keep that contrast.
+- `Bounce.look()` in `bounce.js` changes the `LOOK` numbers for the bouncing light: one set each for outdoors, rooms and rock caves, with lava and swamp of their own. A spell lights the place through `world.flash`, with the place and strength of its burning dots (`Stage.shine()`).
 - `world.mood()` darkens the world and lights the ground for a spell; `world.punch()` is the short freeze and shake of a hit; `fx.impact()` is the star, ring and sparks.
 - The bridge, the lake and the far firs are only scenery outside the board. Trees in the first row in front of the bridge are drawn as low bushes; for the rules they still block their square.
 
