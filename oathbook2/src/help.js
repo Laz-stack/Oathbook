@@ -60,6 +60,7 @@ export const HELP = {
     ['Stronger', 'Many spells do more in a higher slot. The game asks which one you want.'],
     ['Prepared', 'You can only cast what is prepared. The sheet shows how many you may have. Most classes can change some after a long rest.'],
     ['Concentration', 'Some spells last only while you concentrate. You can hold one at a time, and a hit may break it.'],
+    ['In a story', 'Tap the wand, or type it: "I cast Light". The game checks that the hero knows the spell and uses up the slot.'],
     ['Rituals', 'Outside a fight a spell marked as a ritual can be cast slowly, without a slot.'],
     'The Spell gallery (first screen, More) shows every spell.']],
   rest: ['Rest, healing and death', 'tent', 'What to do when you are hurt', [
