@@ -1,16 +1,16 @@
 // The Dungeon Master on the website: an AI model from OpenRouter, paid with the player's own key.
 // The key is typed in Settings, stays in this browser, and is sent to openrouter.ai only. It is never in a backup, a saved story or the code.
 const KEY = 'oathbook2-openrouter', HOME = 'https://openrouter.ai/api/v1';
-// dollars for a million pieces of text read and written, looked up on 28 December 2026. `think`: how the model is told to answer without long thinking
+// dollars for a million pieces of text read and written, looked up on 29 December 2026. `think`: how the model is told to answer without long thinking
 export const MODELS = [
-  { id: 'anthropic/claude-haiku-5.5', n: 'Claude Haiku 5.5', w: 'The first choice: these stories were written with Claude in mind.', in: .1, out: .5, think: { effort: 'low' } },
-  { id: 'xiaomi/mimo-v2.6-flash', n: 'MiMo V2.6 Flash', w: 'Cheap and quick.', in: .14, out: .28, think: { enabled: false } },
-  { id: 'xiaomi/mimo-v2.6-pro', n: 'MiMo V2.6 Pro', w: 'The bigger MiMo. Costs about three times as much.', in: .435, out: .87, think: { enabled: false } },
-  { id: 'deepseek/deepseek-v4.1-flash', n: 'DeepSeek V4.1 Flash', w: 'The cheapest one.', in: .05, out: .24, think: { effort: 'none' } },
-  { id: 'z-ai/glm-5.3-flash', n: 'GLM 5.3 Flash', w: 'Cheap. Thinks a moment before it writes.', in: .075, out: .25, think: { effort: 'low' } },
-  { id: 'minimax/minimax-m3.1-flash', n: 'MiniMax M3.1 Flash', w: 'Cheap. Thinks a moment before it writes.', in: .075, out: .3, think: { effort: 'low' } },
-  { id: 'qwen/qwen3.8-flash', n: 'Qwen 3.8 Flash', w: 'Cheap and quick.', in: .15, out: .47, think: { enabled: false } },
-  { id: 'moonshotai/kimi-k3.2-flash', n: 'Kimi K3.2 Flash', w: 'Costs more. Thinks a moment before it writes.', in: .3, out: 1.2, think: { effort: 'low' } }];
+  { id: 'anthropic/claude-haiku-5.5', n: 'Claude Haiku 5.5', w: 'The first choice. In our test story it followed every rule.', in: .1, out: .5, think: { effort: 'low' } },
+  { id: 'xiaomi/mimo-v2.6-flash', n: 'MiMo V2.6 Flash', w: 'Half the price, short and lively. Now and then it forgets the choices at the end of a page.', in: .14, out: .28, think: { enabled: false } },
+  { id: 'xiaomi/mimo-v2.6-pro', n: 'MiMo V2.6 Pro', w: 'Not tested yet. The bigger MiMo, costs about three times as much.', in: .435, out: .87, think: { enabled: false } },
+  { id: 'deepseek/deepseek-v4.1-flash', n: 'DeepSeek V4.1 Flash', w: 'Very quick, with the richest stories. Pages are longer.', in: .05, out: .24, think: { effort: 'none' } },
+  { id: 'z-ai/glm-5.3-flash', n: 'GLM 5.3 Flash', w: 'Cheap, but it once told a whole fight by itself in our test. Long pages.', in: .075, out: .25, think: { effort: 'low' } },
+  { id: 'minimax/minimax-m3.1-flash', n: 'MiniMax M3.1 Flash', w: 'Not tested yet. Thinks a moment before it writes.', in: .15, out: .6, think: { effort: 'low' } },
+  { id: 'qwen/qwen3.8-flash', n: 'Qwen 3.8 Flash', w: 'Not tested yet. Cheap and quick.', in: .15, out: .47, think: { enabled: false } },
+  { id: 'moonshotai/kimi-k3.2-flash', n: 'Kimi K3.2 Flash', w: 'Not tested yet. Costs more. Thinks a moment before it writes.', in: .3, out: 1.2, think: { effort: 'low' } }];
 const read = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } }, write = o => { try { localStorage.setItem(KEY, JSON.stringify(o)); return true; } catch { return false; } };
 export const conf = () => ({ key: '', model: MODELS[0].id, usd: 0, n: 0, ...read() }), setConf = o => write({ ...read(), ...o });
 export const modelName = (id = conf().model) => MODELS.find(m => m.id === id)?.n || id;

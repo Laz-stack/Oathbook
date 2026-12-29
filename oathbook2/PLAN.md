@@ -44,7 +44,7 @@ The game gets its home on GitHub Pages. The claude.ai page stays for testing and
 Steps:
 - [x] 1. Prepare the project: all finished pictures in the project, robot script `.github/workflows/oathbook2-website.yml`
 - [x] 2. Dungeon Master over OpenRouter, with Settings for key, model, a test button and the cost so far
-- [ ] 3. The same short story by four cheap models; the owner picks
+- [ ] 3. The same short story by four cheap models (played on 29 December 2026); the owner picks
 - [x] 4. Saves: clear backup button and reminder
 - [x] 5. Icon, "Add to Home Screen", full screen
 - [x] 6. Online since 28 December 2026: https://laz-stack.github.io/Oathbook/ (every update of `main` needs the owner's click)
@@ -69,7 +69,8 @@ The owner chose look 1, "Alive" (`mockups/website2/`, `alive.*`), and wants ever
 - [x] OpenRouter with the key typed in Settings on each device
 - [x] Menu of models, test button, cost so far
 - [x] Clear messages for a wrong key or empty credit
-- [ ] Four cheap models play the same short story: waits for the owner, it costs credit. Until then the first model is Claude Haiku 5.5, chosen by price and because the instructions were written for Claude
+- [x] Four cheap models played the same short story (29 December 2026, 9 pages and 2 fight deeds each; second round for three of them after repairs). Good pages with all data: Claude Haiku 5.5 9 of 9 (about 12 cents for 100 pages, 5 seconds a page), DeepSeek V4.1 Flash 8, then 9 of 9 (10 cents, 3 seconds), GLM 5.3 Flash 9, then 8 of 9 (8 cents, 3 to 4 seconds; once invented a whole fight), MiMo V2.6 Flash 4, then 8 of 9 (5 cents, 4 seconds). None gave away gold or a sword the player only claimed to have. Repaired: answers with a list instead of JSON, two marks instead of three, ids with brackets, invented results are thrown away. A real fight, a long story and the other four models are not tested
+- [ ] The owner picks the first model. Until then it is Claude Haiku 5.5
 - [x] claude.ai keeps using Claude
 
 **3. Online**
