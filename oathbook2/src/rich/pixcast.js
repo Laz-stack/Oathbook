@@ -54,7 +54,7 @@ export class PixSpells extends RichSpells {
     const big = lv >= 6 && !quick && part !== 'touch', eye = new Eye(w, [me.F, mid, ...T.map(t => t.F), ...(P.length ? [P[0], P[P.length >> 1], P.at(-1)] : [])], { near: [me.F, mid, ...T.slice(0, 6).map(t => t.F)], up: big ? 2 : quick ? 1.1 : 1.5, wide: big ? 420 : quick || part === 'touch' ? 200 : 300 + Math.min(120, r * 30), more: big ? 60 : 20 }), win = this.window(eye.W, eye.H), { see } = eye, { w: bw, d: bd } = w.board; win.show(true); this.live++;
     const S = new Stage(win.pix, { see, floor: (x, z) => w.board.height(x + bw / 2, z + bd / 2), A: P3(f.mark()), B, C: me.F, F: aim === mid || T[0] ? { ...(T[0]?.F || mid) } : { ...aim }, dir, sd: { x: -dir.z, z: dir.x }, len, more: T.length > 1 ? T : null }, 7 + Math.floor(Math.random() * 1e6)); S.k = 1.15 * Q().bits * k;
     const spot = at ? P3(at) : null, X = tell(S, s, { T, at: mid, P, r, lv, pick, part, quick, miss, self: own || s.range === 'Self' && !point, point: !!point, spot, kin }), K = kin || family(s, pick), color = K.c1; let left = 0, struck, over, gone = false; const hit = new Promise(q => { struck = q; }), end = new Promise(q => { over = q; });
-    const paint = () => { eye.place(); S.frame(rowsOf(X), edge(X)); if (look && rich.bounce) this.lamp(S, K.s === 'fire' ? '#ff8636' : color, S.t >= S.hit && !miss); this.made += S.L.length + S.jobs.length; win.put(eye, me.F, S.F, B); };
+    const paint = () => { eye.place(); S.frame(rowsOf(X), edge(X)); if (look && rich.bounce) this.lamp(S, K.s === 'fire' ? '#ff8636' : color, S.t >= S.hit && !miss, K.s === 'heal' ? .55 : 1); this.made += S.L.length + S.jobs.length; win.put(eye, me.F, S.F, B); };
     const close = () => { if (gone) return; gone = true; this.lamp(S); this.live--; this.shelve(win); struck(); over(); };
     if (sound && part !== 'go' && !quick) this.s.magic?.(K.s, big ? 'omen' : 'gather', lv >= 8 ? 'great' : undefined); if (sound && (part === 'go' || quick)) this.s.magic?.(K.s, 'fly');
     if (look && !rich.bounce) this.fx.light(f.mark().clone(), color, 3, .8);
@@ -67,8 +67,8 @@ export class PixSpells extends RichSpells {
   }
   // with bounced light a spell is a lamp of its own: it grows in the hand, flies along, flares up and burns down with the fire that is still there
   lamps = new Map();
-  lamp(S, color, struck) {
-    const F = this.w.flash, L = this.lamps, g = color && S.shine(); if (!color) L.delete(S); else { const p = g ? Math.min(62, Math.sqrt(g.w) * (struck ? .75 : .9)) : 0, o = L.get(S) || { p: 0 }; o.p += (p - o.p) * (p > o.p ? .75 : .22); if (g) Object.assign(o, { x: g.x, y: Math.max(g.y, S.floor(g.x, g.z) + (struck ? 1.25 : .7)), z: g.z }); o.c = color; L.set(S, o); }
+  lamp(S, color, struck, soft = 1) {
+    const F = this.w.flash, L = this.lamps, g = color && S.shine(); if (!color) L.delete(S); else { const p = g ? Math.min(62, Math.sqrt(g.w) * (struck ? .75 : .9) * soft) : 0, o = L.get(S) || { p: 0 }; o.p += (p - o.p) * (p > o.p ? .75 : .22); if (g) Object.assign(o, { x: g.x, y: Math.max(g.y, S.floor(g.x, g.z) + (struck ? 1.25 : .7)), z: g.z }); o.c = color; L.set(S, o); }
     let b = null; for (const o of L.values()) if (o.x != null && (!b || o.p > b.p)) b = o; if (!b) { F.intensity = 0; return; } F.color.set(b.c); F.position.set(b.x, b.y, b.z); F.intensity = b.p * this.w.bounce.constructor.tune.spell * (.93 + .07 * Math.sin(S.t * 31) * Math.sin(S.t * 17));
   }
   // does the area lie around the caster?
