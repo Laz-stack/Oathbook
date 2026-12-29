@@ -5,7 +5,7 @@
 @font-face{font-family:Fig;font-weight:800;font-display:swap;src:url(fonts/figtree-latin-800-normal.woff2)}
 @font-face{font-family:Young;font-display:swap;src:url(fonts/young-serif-latin-400-normal.woff2)}
 :root{--ui:Fig,system-ui,sans-serif;--serif:Young,Georgia,serif;--dark:#05070b;--text:#fff;--soft:#c6ced8;--card:#141a23;--tile:#ffffff1f;--line:#ffffff2b;--pale:#ffffff2e;--main:#fff;--onmain:#14100a;--gold:#ffb52e;--ongold:#1b1204;--name:#ffd27a;--hp:#8ff0b4;--foe:#ff7a62;--hurt:#ffa692;--shadow:0 6px 22px #0007;--shade:0 1px 3px #000b;
-  --safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px);--safe-l:env(safe-area-inset-left,0px);--safe-r:env(safe-area-inset-right,0px);color-scheme:dark}
+  --safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px);--safe-l:env(safe-area-inset-left,0px);--safe-r:env(safe-area-inset-right,0px);--tell:#b3bac4;color-scheme:dark}
 body.plain{--ui:system-ui,sans-serif;--serif:system-ui,sans-serif}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}

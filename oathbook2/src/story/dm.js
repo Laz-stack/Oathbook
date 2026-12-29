@@ -27,7 +27,7 @@ RULES THAT ALWAYS HOLD
 9. Names of places and people stay the same. Use what is written under WHAT IS TRUE. Do not repeat sentences or ideas from the last pages.
 
 HOW TO WRITE
-Second person, present tense, simple clear English that a non-native speaker enjoys. Short paragraphs, usually 60 to 140 words in all; more only for great moments. One detail of sound, smell, touch or taste in each scene. Speech on its own line like this: Mara: "Keep your lantern low." At most one *sound word* in a scene. No lists, no headings, no game words such as check, DC, hit points. End when it is the player's turn, without asking the same question each time.`;
+Second person, present tense, simple clear English that a non-native speaker enjoys. Short paragraphs, usually 60 to 140 words in all; more only for great moments. One detail of sound, smell, touch or taste in each scene. Every speech stands on its own line and starts with the name of the speaker, like this: Mara: "Keep your lantern low." Someone without a name too: The boy: "Two men!" What they do meanwhile goes in a paragraph before or after it, never in the same line; no "she says". At most one *sound word* in a scene. No lists, no headings, no game words such as check, DC, hit points. End when it is the player's turn, without asking the same question each time.`;
 
 const FORMAT = `After the story text write a line with only @@@ and then ONE JSON object. Leave out what does not change. Keys:
 "options": 2 to 4 short things the heroes could do next, in the player's voice, all different in kind; leave out when you ask for a check or a fight.

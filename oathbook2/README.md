@@ -28,6 +28,7 @@ The rebuild of Oathbook with the 2024 rules and real 3D. Its own app, its own pa
 | `src/art/people.js` | People the heroes meet, described like heroes |
 | `src/world.js` | Light, sky, free camera |
 | `src/home.js`, `settings.js`, `still.js`, `setup.js` | Home screen with the living place behind it, settings, still pictures for slow devices, setting up a new story |
+| `src/story/voice.js` | Finds who speaks on a page of the story: the name stands in front of the speech, everything else is grey |
 | `src/typing.js` | Moves the page above the keyboard of a phone while one types. It uses the size the browser tells, or a guess when the keyboard covers the page silently (full screen, claude.ai) |
 | `src/online.js`, `src/story/router.js`, `dmcard.js` | Only on the website: backup reminder and "Add to Home Screen"; the Dungeon Master over OpenRouter with the player's own key (kept on the device, never in a backup file) |
 | `src/story/guide*.js`, `helper.js`, `epilogue.js`, `party.js`, `pouch.js` | The player's own story guide, AI help for heroes, the ending, friendship and orders, the shared pouch |
@@ -84,6 +85,7 @@ node tests/router.test.mjs             # the Dungeon Master on the website, agai
 node tests/claude.test.mjs             # the choice between the Claude models on claude.ai, against a stand-in Claude (costs nothing)
 node tests/own.test.mjs 412x915 7      # own story guide, AI help for heroes, epilogue
 node tests/talk.test.mjs               # the rules of talking in fights, many fights without graphics
+node tests/voice.test.mjs               # who speaks, in all the ways a Dungeon Master may write it
 node tests/typing.test.mjs 412x915      # every box you type in stays above a phone keyboard
 node tests/names.test.mjs 412x915       # names over people in a story stay off the title
 node tests/say.test.mjs 412x915 7      # say or try, orders, faces and peace by tapping (slow, some minutes; TELL=1 shows where it is)

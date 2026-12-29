@@ -24,6 +24,7 @@ import * as G from './guide.js';
 import * as B from './party.js';
 import { editGuide, guideView } from './guideui.js';
 import { epilogue } from './epilogue.js';
+import { voices } from './voice.js';
 import { pouch, hearts } from './pouch.js';
 addIcons({ menu: '<path d="M5 7h14M5 12h14M5 17h14"/>', up: '<path d="M12 19V6M6 11l6-6 6 6"/>', clock: '<circle cx="12" cy="12" r="8.500"/><path d="M12 7v5l3.500 2"/>', flag: '<path d="M6 21V4M6 5h11l-2 3.500 2 3.500H6"/>', coin: '<circle cx="12" cy="12" r="8"/><path d="M12 8v8M9.500 10h4a1.500 1.500 0 0 1 0 3.500h-3"/>', pin: '<path d="M12 21c4-4.500 6-7.700 6-11a6 6 0 0 0-12 0c0 3.300 2 6.500 6 11z"/><circle cx="12" cy="10" r="2.200"/>', send: '<path d="M4 12 20 5l-5 15-3.500-6z"/>', tent: '<path d="M12 5 3 19h18zM12 11l-3.500 8M12 11l3.500 8"/>', stop: '<rect x="7" y="7" width="10" height="10" rx="2"/>', shop: '<path d="M5 9h14l-1 11H6zM9 9V7a3 3 0 0 1 6 0v2"/>', wand: '<path d="M5 19 15 9M17 4v3M20 7h-3M19 11l1 1M12 4l1 1"/>' });
 const sg = n => (n < 0 ? '−' : '+') + Math.abs(n), HUES = ['#7a6aa8', '#2f7f9a', '#a0632f', '#4d8a4d', '#96548a', '#8a7a2f', '#a5494f', '#3f7f74'], hue = n => { let h = 0; for (const c of n) h = (h * 31 + c.charCodeAt(0)) >>> 0; return HUES[h % 8]; };
@@ -62,7 +63,8 @@ function party() {
 function words(t) { const out = []; let last = 0; for (const m of t.matchAll(/\*([^*\n]{1,60})\*/g)) { out.push(t.slice(last, m.index), el('em', {}, m[1])); last = m.index + m[0].length; } out.push(t.slice(last)); return out.filter(x => x !== ''); }
 let born = null;   // when each word of the page that is being written came: new ones glide in
 const glide = L => !born ? L : L.flatMap(x => typeof x !== 'string' ? [x] : x.split(/(\s+)/).map(w => { if (!w.trim()) return w; const k = born.n++, now = performance.now(), age = now - (born.at[k] ??= Math.max(now, (born.at[k - 1] || 0) + 28)); return age > 520 ? w : el('span.w', { style: `animation-delay:${-age | 0}ms` }, w); }));
-function prose(t) { return t.split(/\n+/).map(x => x.trim()).filter(Boolean).map(p => { const m = /^([A-Z][^:"“\n]{1,38}):\s*(["“].*)$/.exec(p), h = m && P.T.heroes.find(h => h.name === m[1].trim()); return m ? el('p.say', { style: `--h:${hue(m[1].trim())}` }, h ? el('img', { src: face(h), alt: '' }) : null, el('span', {}, el('b', {}, m[1]), ...glide(words(m[2])))) : el('p', {}, ...glide(words(p))); }); }
+const known = () => [...P.T.heroes.map(h => h.name), ...P.T.here, ...P.T.people.map(p => p.n)];
+function prose(t) { return voices(t, known()).map(v => { const h = v.who && P.T.heroes.find(h => h.name === v.who), bits = v.bits.map(b => b.q ? el('span.q', {}, ...glide(words(b.t.trim())), ' ') : el('span', {}, ...glide(words(b.t)))); return v.who ? el('p.say', { style: `--h:${hue(v.who)}` }, h ? el('img', { src: face(h), alt: '' }) : null, el('span', {}, el('b', {}, v.who), ...bits)) : el('p', {}, ...bits); }); }
 const ICON = { map: 'pin', flag: 'flag', coin: 'coin', bag: 'bag', star: 'star', heart: 'heart', x: 'x', up: 'up', eye: 'eye', people: 'people', clock: 'clock', spark: 'spark', book: 'book', skull: 'x' };
 function entry(e) {
   if (e.k === 'dm') return el('div.dm', {}, prose(e.t)); if (e.k === 'me') return el('div.me', {}, e.who && P.T.heroes.length > 1 ? el('b', {}, e.who) : null, el('span', {}, e.t)); if (e.k === 'roll') return el('div.rolled', { class: e.ok ? 'good' : 'bad' }, icon('dice'), el('span', {}, e.t)); if (e.k === 'fight') return el('div.rolled', { class: e.ok ? 'good' : 'bad' }, icon('sword'), el('span', {}, e.t)); if (e.k === 'rest') return el('div.rolled', {}, icon('tent'), el('span', {}, e.t));
@@ -95,7 +97,7 @@ function turnIn(T, r, me) {
   if (S.chapterDue(T)) D.recap(T).then(x => { if (P === me && S.chapterDue(T)) { S.foldLines(T, x); save(); } }).catch(() => { if (T.lines.length > 70) { S.foldLines(T, null); save(); } });
 }
 const tune = async list => { if (list.some(n => n.i === 'spark') && list.some(n => /^\+\d+ gold/.test(n.t))) treasureShow(+list.find(n => /^\+\d+ gold/.test(n.t)).t.match(/\d+/)[0], list.filter(n => n.i === 'spark').map(n => n.t.replace(/^[^:]*: /, ''))); const { sound } = await import('../app.js'); if (!sound.ready) return; if (list.some(n => /^Quest done/.test(n.t))) sound.fanfare('quest'); else if (list.some(n => n.i === 'coin' || n.i === 'bag')) sound.coins(); };
-const speak = async t => { const m = await import('../main.js'), who = P?.T.here.find(n => new RegExp(`^${n.replace(/[^\w ]/g, '.')}:`, 'm').test(t)); if (who) m.nod(who); };
+const speak = async t => { const m = await import('../main.js'), L = P ? voices(t, known()).map(v => v.who).filter(Boolean) : [], who = P?.T.here.find(n => L.some(w => w === n || n.split(' ').includes(w))); if (who) m.nod(who); };
 
 // ---- something waits for the player: a roll, a trap, a fight
 function waiting(W) {
