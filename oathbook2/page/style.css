@@ -37,7 +37,7 @@ h1,h2,h3,p{margin:0}h1,h2{font-family:var(--serif);font-weight:400}
 /* ---- numbers and words over the figures */
 .pop{position:absolute;left:0;top:0;font-weight:800;font-size:19px;color:#fff;white-space:nowrap;will-change:transform;display:flex;--edge:#1d1420;text-shadow:2px 0 var(--edge),-2px 0 var(--edge),0 2px var(--edge),0 -2px var(--edge),1.5px 1.5px var(--edge),-1.5px 1.5px var(--edge),1.5px -1.5px var(--edge),-1.5px -1.5px var(--edge),0 3px 8px #000a}
 .pop i{display:block;font-style:normal;animation:hop .42s cubic-bezier(.2,.9,.3,1.2) both}
-.pop.dmg{font:400 50px var(--serif);color:#fff;--edge:#a63a10}.pop.crit{font-size:68px;color:#fff3c2;--edge:#b3400c}
+.pop.dmg{font:400 38px var(--serif);color:#fff;--edge:#a63a10}.pop.crit{font-size:52px;color:#fff3c2;--edge:#b3400c}
 .pop.small{font-size:19px}.pop.ok{color:#c9ffdd}.pop.no{color:#ffd0c0}.pop.heal{color:#d8ffe4;--edge:#1c7a45}
 @keyframes hop{0%{transform:translateY(16px) scale(.2);opacity:0}45%{transform:translateY(-20px) scale(1.25);opacity:1}100%{transform:none}}
 .tag{position:absolute;left:0;top:0;width:44px;height:8px;margin:-4px 0 0 -22px;border-radius:6px;background:#0b0f16b8;padding:2px;box-shadow:0 1px 5px #0006;transition:opacity .25s}
@@ -59,7 +59,7 @@ h1,h2,h3,p{margin:0}h1,h2{font-family:var(--serif);font-weight:400}
 /* ---- what just happened */
 #news{position:fixed;left:14px;top:calc(92px + var(--safe-t));max-width:min(430px,calc(100% - 92px));opacity:0;transform:translateY(-8px);transition:opacity .2s,transform .2s;pointer-events:none;text-shadow:0 1px 3px #000,0 0 14px #000}
 #news.on{opacity:1;transform:none}
-#news b{font:400 21px/1.2 var(--serif);display:block}#news small{display:block;font-size:15px;line-height:1.35;color:#eef2f6}#news.bad b{color:var(--hurt)}
+#news b{font:400 17px/1.25 var(--serif);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}#news small{display:block;font-size:14px;line-height:1.35;color:#eef2f6}#news.bad b{color:var(--hurt)}
 .dice{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 4px}.dice i{font:800 15px/26px var(--ui);min-width:26px;height:26px;padding:0 4px;border-radius:7px;background:#fff;color:#111;text-align:center;text-shadow:none;animation:tumble .45s both}
 @keyframes tumble{from{transform:rotate(-160deg) scale(.3);opacity:0}}
 
@@ -119,7 +119,7 @@ dialog{border:0;border-radius:28px;padding:22px;width:min(460px,calc(100% - 24px
   .arc,.quiet{background:none}
 }
 @keyframes sheet-in{from{transform:translateX(40px);opacity:.4}}
-@media(max-height:520px) and (min-width:640px){.arc .facebtn,.quiet .facebtn{display:none}.arc .id b,.quiet .id b{font-size:28px}#panel:not(.arc,.quiet){max-height:calc(100% - 76px);padding:10px 12px}.aiming p b{font-size:19px}.half{min-height:46px}#panel:not(.arc,.quiet) .who{margin-bottom:6px}.listing~*,#panel:has(.listing) .who{display:none!important}#news b{font-size:18px}.cats .act{--k:.94}}
+@media(max-height:520px) and (min-width:640px){.arc .facebtn,.quiet .facebtn{display:none}.arc .id b,.quiet .id b{font-size:28px}#panel:not(.arc,.quiet){max-height:calc(100% - 76px);padding:10px 12px}.aiming p b{font-size:19px}.half{min-height:46px}#panel:not(.arc,.quiet) .who{margin-bottom:6px}.listing~*,#panel:has(.listing) .who{display:none!important}#news b{font-size:16px}.cats .act{--k:.94}}
 @media(min-width:900px) and (min-height:521px){.arc,.quiet{padding-left:36px!important;padding-bottom:30px!important}#order{top:16px}#news{left:24px;top:100px}.cats .act{margin:0 14px 12px 0}}
 
 /* the name of a boss */
