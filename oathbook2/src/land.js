@@ -9,6 +9,7 @@ import { FRAG as WET, more } from './rich/water.js';
 import { LAVA } from './rich/lava.js';
 import { scenery, farther, MARKS, MARKHEAD } from './rich/scenery.js';
 import { places } from './rich/places.js';
+import { GI, soft, mean } from './rich/bounce.js';
 
 export const OUT = 16;                // how far the forest goes on around the board
 const RES = 8, WATER0 = -.17;          // height points per square, water level
@@ -22,7 +23,7 @@ const noise = (x, y) => { const i = Math.floor(x), j = Math.floor(y), u = sm(0, 
 export const DAP = `uniform float uT,dapple;uniform vec2 sunT;float dap(vec3 w){vec2 p=w.xz-w.y*sunT;float n=vn(p*.42+uT*.02)*.62+vn(p*1.25-uT*.04)*.38;float r0=length(p-vec2(-.4,.6));n+=.15*smoothstep(7.,1.5,r0)-.13*smoothstep(5.,10.,r0);return mix(1.,smoothstep(.44,.60,n)*1.30+.03,dapple);}`;
 const DITHER = 'float bay(vec2 p){p=mod(floor(p),4.);float a=mod(p.x+p.y*2.,4.),b=mod(p.x*3.+p.y,4.);return (a*4.+b+.5)/16.;}';   // trees in the way dissolve pixel by pixel
 const LAYER = 'void layer(sampler2D t,vec2 u,vec2 x,vec2 y,float m,float w,inout vec4 T,inout float hx,inout float hy){const float e=1./128.;T+=w*textureGrad(t,u,x,y);hx+=w*(textureLod(t,u+vec2(e,0.),m).a-textureLod(t,u-vec2(e,0.),m).a);hy+=w*(textureLod(t,u+vec2(0.,e),m).a-textureLod(t,u-vec2(0.,e),m).a);}';
-const spots = s => { s.uniforms.uT = uT; s.uniforms.dapple = dapple; s.uniforms.sunT = sunT; s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_begin>', THREE.ShaderChunk.lights_fragment_begin.replace('getDirectionalLightInfo( directionalLight, directLight );', 'getDirectionalLightInfo( directionalLight, directLight ); directLight.color*=dap(vWP);')); };
+const spots = (s, what = 'vWP') => { s.uniforms.uT = uT; s.uniforms.dapple = dapple; s.uniforms.sunT = sunT; const L = THREE.ShaderChunk.lights_fragment_begin.replace('getDirectionalLightInfo( directionalLight, directLight );', 'getDirectionalLightInfo( directionalLight, directLight ); directLight.color*=dap(vWP);'); s.fragmentShader = (rich.bounce && what !== 'v' ? GI : '') + s.fragmentShader.replace('#include <lights_fragment_begin>', rich.bounce ? soft(s, L, what) : L); };
 
 // a surface with pixel textures, laid on from the side the surface looks at
 //   parts: other textures that may cover the first one; pick: shader code that sets k1, k2, k3 (0 or 1); own: how much of the model's own colour stays
@@ -44,7 +45,7 @@ export function pix(kind, { ppu = 44, rough = .88, bump = 1, tint = '#fff', part
       diffuseColor.rgb*=base*mix(.72,1.04,T.a)*(.80+.40*vn(floor(vWP.xz*10.)/10.*.55+vWP.y));${more}`)
       .replace('#include <normal_fragment_maps>', 'normal=normalize(normal+(viewMatrix*vec4(pn,0.)).xyz);').replace('#include <roughnessmap_fragment>', 'float roughnessFactor=roughness*mix(1.15,.85,T.a);' + rough2).replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + glow);
   };
-  m.customProgramCacheKey = () => ['pix', kind, parts, pick.length, own, more.length, glow.length, rough2.length, !!m.defines?.TREE].join(); return m;
+  m.userData.gi = () => tex(kind); m.customProgramCacheKey = () => ['pix', rich.bounce, kind, parts, pick.length, own, more.length, glow.length, rough2.length, !!m.defines?.TREE].join(); return m;
 }
 
 // what every kind of place is made of: ground, paths, paving, cliffs; what grows there; what lies around the board
@@ -192,15 +193,18 @@ export class Land {
     for (const [k, L] of Object.entries(this.cards)) this.cardMesh(LEAF[k](), L, /grass|bloom|reed|fred|fblue|fgold|fwhite|fern2/.test(k));
     if (this.trunks.length) {    const bark = pix('bark', { ppu: 40, uniforms: { fadeT: { value: this.fade } } }); bark.defines.TREE = 1; const m = new THREE.Mesh(mergeGeometries(this.trunks), bark); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; this.group.add(m); } this.trunks = this.cards = null;
   }
+  // the middle colour of the grounds: earth, path, paving, cliff, water
+  colours() { return [...this.T.tex.map(k => mean(tex(k))), this.T.lava ? [.30, .05, .01] : [.03, .08, .09]]; }
   cardMesh(map, L, upright) {
+    if (rich.bounce && !upright) (this.greens ??= []).push([mean(map, true), L]);
     const g = new THREE.InstancedBufferGeometry(), q = new THREE.PlaneGeometry(1, 1); g.index = q.index; for (const k of ['position', 'uv', 'normal']) g.setAttribute(k, q.attributes[k]); const C = new Float32Array(L.length * 4), N = new Float32Array(L.length * 4), Q = new Float32Array(L.length * 2); L.forEach((t, i) => { C.set(t.slice(0, 4), i * 4); N.set(t.slice(4), i * 4); Q[i * 2] = Math.floor(R() * 4); Q[i * 2 + 1] = upright ? (R() < .5 ? -1 : 1) : (R() - .5) * .7; }); g.setAttribute('aC', new THREE.InstancedBufferAttribute(C, 4)); g.setAttribute('aN', new THREE.InstancedBufferAttribute(N, 4)); g.setAttribute('aQ', new THREE.InstancedBufferAttribute(Q, 2)); g.instanceCount = L.length;
     const R5 = rich.on ? 'R' : '', uFade = { value: this.fade }, change = (s, lit) => {
       Object.assign(s.uniforms, { uT, fadeT: uFade }); if (rich.on) setBend(s); s.vertexShader = 'attribute vec4 aC,aN;attribute vec2 aQ;varying vec3 vWP;varying float vF;uniform float uT;uniform sampler2D fadeT;\n' + (rich.on ? BEND + '\n' : '') + s.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n vMapUv=vec2((uv.x+aQ.x)*.25,uv.y);').replace('#include <defaultnormal_vertex>', '#include <defaultnormal_vertex>\n transformedNormal=normalize((viewMatrix*vec4(aN.xyz,0.)).xyz);')
         .replace('#include <begin_vertex>', `mat3 VR=mat3(viewMatrix);vec3 cr=vec3(VR[0][0],VR[1][0],VR[2][0]),cu=vec3(VR[0][1],VR[1][1],VR[2][1]);vec2 cp=position.xy*aC.w;
           ${upright ? 'cr=normalize(vec3(cr.x,0.,cr.z)+1e-4);cu=normalize(mix(vec3(0,1,0),cu,.55));cp.x*=aQ.y;' : 'float cs=cos(aQ.y),sn=sin(aQ.y);cp=vec2(cp.x*cs-cp.y*sn,cp.x*sn+cp.y*cs);'}
           vec3 transformed=aC.xyz+cr*cp.x+cu*cp.y;${rich.on ? upright ? 'transformed+=swayAt(aC.xyz,(position.y+.5)*aC.w,1.);' : 'transformed+=swayAt(aC.xyz,.22,0.);transformed.y+=sin(uT*2.6+aC.x*5.+aC.z*3.)*.018;' : `transformed.x+=sin(uT*1.4+aC.x*1.7+aC.z)*${upright ? '.10*(position.y+.5)*aC.w' : '.022'};`}vWP=transformed;vF=texture2D(fadeT,vec2((aN.w+.5)/128.,.5)).r;`);
-      if (lit) { spots(s); s.fragmentShader = `varying vec3 vWP;varying float vF;${PIXNOISE}${DAP}${DITHER}\n` + s.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n if(bay(gl_FragCoord.xy*.5)>vF)discard;').replace('#include <normal_fragment_begin>', 'vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;'); } };
-    const m = new THREE.MeshStandardMaterial({ map, alphaTest: .5, side: THREE.DoubleSide, roughness: .95 }); m.onBeforeCompile = s => change(s, true); m.customProgramCacheKey = () => 'card' + upright + R5; const mesh = new THREE.Mesh(g, m), dm = mesh.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map, alphaTest: .5, side: THREE.DoubleSide }); dm.onBeforeCompile = s => change(s, false); dm.customProgramCacheKey = () => 'cardD' + upright + R5; if (rich.on && !upright) { const qm = mesh.customDistanceMaterial = new THREE.MeshDistanceMaterial({ map, alphaTest: .5, side: THREE.DoubleSide }); qm.onBeforeCompile = s => change(s, false); qm.customProgramCacheKey = () => 'cardQ'; } if (upright) (this.low ??= []).push(mesh); mesh.castShadow = !upright; mesh.receiveShadow = true; mesh.frustumCulled = false; this.group.add(mesh);
+      if (lit) { if (rich.bounce) { s.vertexShader = GI + 'varying vec4 vGI;' + s.vertexShader.replace('vWP=transformed;', '{vec2 e=(aC.xz-giO.xz)/giG;e=min(e,giN.xz-1.-e);vGI=vec4(giAt(aC.xyz,normalize(aN.xyz+vec3(0.,.001,0.))),smoothstep(0.,3.,min(e.x,e.y)));}vWP=transformed;'); } spots(s, 'v'); s.fragmentShader = `${rich.bounce ? 'varying vec4 vGI;' : ''}varying vec3 vWP;varying float vF;${PIXNOISE}${DAP}${DITHER}\n` + s.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n if(bay(gl_FragCoord.xy*.5)>vF)discard;').replace('#include <normal_fragment_begin>', 'vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;'); } };
+    const m = new THREE.MeshStandardMaterial({ map, alphaTest: .5, side: THREE.DoubleSide, roughness: .95 }); m.onBeforeCompile = s => change(s, true); m.customProgramCacheKey = () => 'card' + upright + R5 + rich.bounce; const mesh = new THREE.Mesh(g, m), dm = mesh.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map, alphaTest: .5, side: THREE.DoubleSide }); dm.onBeforeCompile = s => change(s, false); dm.customProgramCacheKey = () => 'cardD' + upright + R5; if (rich.on && !upright) { const qm = mesh.customDistanceMaterial = new THREE.MeshDistanceMaterial({ map, alphaTest: .5, side: THREE.DoubleSide }); qm.onBeforeCompile = s => change(s, false); qm.customProgramCacheKey = () => 'cardQ'; } if (upright) (this.low ??= []).push(mesh); mesh.castShadow = !upright; mesh.receiveShadow = true; mesh.frustumCulled = false; this.group.add(mesh);
   }
   // trees and tall ruins between you and the figures (or right in front of your eyes) dissolve
   clear(cam, points, dt) {
