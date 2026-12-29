@@ -85,6 +85,7 @@ node tests/claude.test.mjs             # the choice between the Claude models on
 node tests/own.test.mjs 412x915 7      # own story guide, AI help for heroes, epilogue
 node tests/talk.test.mjs               # the rules of talking in fights, many fights without graphics
 node tests/typing.test.mjs 412x915      # every box you type in stays above a phone keyboard
+node tests/names.test.mjs 412x915       # names over people in a story stay off the title
 node tests/say.test.mjs 412x915 7      # say or try, orders, faces and peace by tapping (slow, some minutes; TELL=1 shows where it is)
 node tests/help.test.mjs 412x915 7     # How to play, one hero or one story as a file
 node tests/sound.test.mjs              # every sound and song can be read and is used

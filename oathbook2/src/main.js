@@ -56,7 +56,7 @@ async function menu() {
 }
 const lightNow = () => mapOf(opts.map).light || (night ? 'dim' : 'bright');
 function setNight(n, ui = true) { night = n; if (ui) body.classList.toggle('night', n); sound.night = n; if (world) { const w = mapOf(opts.map).light ? 'clear' : opts.weather || 'clear'; world.setTime(n, opts.part, w); world.thunder = () => sound.thunder(); sound.weather(running || body.classList.contains('scene') || body.classList.contains('fight') ? w : 'clear'); } if (battle?.engine && opts.freeTime) { battle.engine.light = lightNow(); battle.paint(); } }
-function resize() { if (!world) return; if (body.classList.contains('scene')) { world.size(innerWidth, innerHeight, { bottom: 0, top: 0, right: 0, left: 0, ...opts.pads?.() }); show4(); return; } const w = innerWidth, h = innerHeight, p = $('panel').getBoundingClientRect(), wide = w >= 640 && w >= h, thumb = $('panel').matches('.arc,.quiet'); world.size(w, h, body.classList.contains('loading') ? { bottom: h * .12, top: 60, right: 0, left: 0 } : !wide ? { bottom: Math.max(0, h - p.top - (thumb ? 70 : 0)), top: 70, right: 0, left: 0 } : thumb ? { bottom: h * .1, top: 60, right: 60, left: 0 } : opts.demo ? { left: p.right, right: 0, top: 20, bottom: 20 } : { right: w - p.left, left: 0, top: 60, bottom: 20 }); }
+function resize() { if (!world) return; if (body.classList.contains('scene')) { world.size(innerWidth, innerHeight, { bottom: 0, top: 0, right: 0, left: 0, line: 0, ...opts.pads?.() }); show4(); return; } const w = innerWidth, h = innerHeight, p = $('panel').getBoundingClientRect(), wide = w >= 640 && w >= h, thumb = $('panel').matches('.arc,.quiet'); world.size(w, h, body.classList.contains('loading') ? { bottom: h * .12, top: 60, right: 0, left: 0 } : !wide ? { bottom: Math.max(0, h - p.top - (thumb ? 70 : 0)), top: 70, right: 0, left: 0 } : thumb ? { bottom: h * .1, top: 60, right: 60, left: 0 } : opts.demo ? { left: p.right, right: 0, top: 20, bottom: 20 } : { right: w - p.left, left: 0, top: 60, bottom: 20 }); }
 
 // ---- every picture
 let last = 0, rate = 60;
@@ -82,7 +82,8 @@ function wire() { if (wired) return; wired = true; controls(); addEventListener(
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 function empty() { for (const f of cast) { f.tagEl?.remove(); f.remove(); } cast = []; }
 const show4 = () => { if (cast.length) world.lookAt(cast.map(f => f.at), cast.length > 2 ? innerWidth > innerHeight ? 1.04 : 1.22 : 1.2); };
-function names4() { for (const f of cast) { if (!f.tagEl) continue; const s = world.screen(f.at.clone().setY(f.at.y + 1.62 * f.size)); f.tagEl.style.transform = `translate(${s.x}px,${s.y}px) translate(-50%,-100%)`; } }
+// the names over people; one never lies on the title above the picture
+function names4() { for (const f of cast) { if (!f.tagEl) continue; const s = world.screen(f.at.clone().setY(f.at.y + 1.62 * f.size)); f.tagEl.style.transform = `translate(${s.x}px,${Math.max(s.y, (world.pad.line || 0) + 19)}px) translate(-50%,-100%)`; } }
 // o: { map, flip, night, heroes, people: [{ name, look, folk }], pads(), onTap(who) }. gives false when 3D does not work here
 let turn4 = 0; export async function scene(o) { rich.level = Save.pref('quality', '') || guess();
   const me = ++turn4, { sound: S } = await import('./app.js'); sound = S; try {
