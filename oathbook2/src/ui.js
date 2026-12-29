@@ -11,6 +11,8 @@ const P = {
 };
 export function icon(n) { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); s.innerHTML = P[n] || ''; return s; }
 export const addIcons = o => Object.assign(P, o);
+// a short word under a round button; the full name stays for screen readers
+export const word = (b, t) => { b.append(el('span.wd', { 'aria-hidden': 'true' }, t)); return b; };
 export const ib = (name, label, onclick, cls = '') => el('button.ib', { 'aria-label': label, title: label, onclick, class: cls }, icon(name));
 
 // ---- screens: one is shown at a time; the 3D map lies behind them

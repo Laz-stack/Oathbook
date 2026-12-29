@@ -1,4 +1,5 @@
 // A fight in the richer look. The rules are the same; only what you see and hear is richer: camera, hits, dodges, magic.
+import { PPU, CELL } from '../sprites.js';
 import * as THREE from 'three';
 import { wait, every } from '../world.js';
 import { Battle } from '../battle.js';
@@ -10,6 +11,8 @@ import { AURA } from './spells.js';
 import { kinOf } from './kin.js';
 
 const still = matchMedia('(prefers-reduced-motion: reduce)'), weapon = t => ['slashing', 'piercing', 'bludgeoning'].includes(t), up5 = f => f.at.clone().setY(f.at.y + f.lift + .45 * f.size);
+// how wide (half) and how high the drawn body stands in its picture, in squares; thin parts like a sword or a tail do not count
+const bodyOf = sheet => { if (sheet.body4) return sheet.body4; const C = sheet.cell || CELL, ft = sheet.feet ?? 0; let w = .4, h = 1.4; try { const c = Object.assign(document.createElement('canvas'), { width: C, height: C }).getContext('2d', { willReadFrequently: true }); c.drawImage(sheet.canvas, 0, 0, C, C, 0, 0, C, C); const D = c.getImageData(0, 0, C, C).data, X = new Array(C).fill(0); let all = 0, top = C; for (let y = 0; y < C; y++) { let n = 0; for (let x = 0; x < C; x++) if (D[(y * C + x) * 4 + 3] > 100) { X[x]++; n++; } all += n; if (n > 3 && top === C) top = y; } if (all > 60) { let a = 0, b = C - 1, q = 0; while ((q += X[a]) < all * .08) a++; q = 0; while ((q += X[b]) < all * .08) b--; w = (b - a + 1) / 2 / PPU; h = Math.max(.4, (C - top - ft) / PPU); } } catch { /* the guess is fine */ } return sheet.body4 = { w, h }; };
 export class RichBattle extends Battle {
   constructor(S, B) { super(S, B); for (const k in SOUNDS) this.sound[k] ??= SOUNDS[k]; this.fine = new Show(this); this.spells.show = this.fine; this.world.steady = !this.moves('shake'); this.auras(); }
   // a state is seen on the figure as long as it lasts: green bubbles, golden sparks, hearts...
@@ -20,6 +23,23 @@ export class RichBattle extends Battle {
   // the angle from which nobody stands in the way
   clearest(list, P, at, yaw, pitch, dist) {
     const V = this.world.view, p = pitch || V.pitch, Z = this.world.cine, now = Z.k * Z.yaw, O = [...this.figs.values()].filter(f => !list.includes(f) && !f.gone && f.card.visible), c = new THREE.Vector3(), d = new THREE.Vector3(), q = new THREE.Vector3(); let best = yaw, low = 1e9; for (const y of [yaw, -yaw, 0, .3, -.3, .55, -.55, .8, -.8]) { const a = V.yaw + y; c.set(at.x + Math.sin(a) * Math.cos(p) * dist, at.y + Math.sin(p) * dist + .5, at.z + Math.cos(a) * Math.cos(p) * dist); let s = Math.abs(y - yaw) * .35 + Math.abs(y - now) * .3; for (const f of P) { d.copy(f).sub(c); const L = d.length(); d.divideScalar(L); for (const o of O) { q.copy(o.at).setY(o.at.y + .5 * o.size).sub(c); const t = q.dot(d); if (t > 0 && t < L - .25) { q.addScaledVector(d, -t); const r = q.length(), w = .45 * o.size + .28; if (r < w) s += 1.6 * (1 - r / w) + .4; } } } for (const o of O) if (o.at.distanceTo(c) < 2.6) s += .8; d.copy(at).sub(c); { const L = d.length(); d.divideScalar(L); for (const o of this.world.land.trees) { q.copy(o.at).setY(o.at.y + o.h * .5).sub(c); const t = q.dot(d); if (t < 0 || t > L) continue; q.addScaledVector(d, -t); if (Math.hypot(q.x, q.z) < o.r + .5) s += .45; } } if (s < low) { low = s; best = y; } } return best;
+  }
+  // before the camera looks at everybody: when one figure hides another, it steps aside a little. A camera you moved yourself stays yours
+  frameAll() { this.around(); super.frameAll(); }
+  frame1(c) { this.around(); super.frame1(c); }
+  // how much of every figure lies behind another one, seen from this side: [figure, 0 to 1]
+  behind(yaw, pitch) {
+    const cs = Math.cos(yaw), sn = Math.sin(yaw), sp = Math.sin(pitch), cp = Math.cos(pitch), B = [...this.figs.values()].filter(f => !f.gone && f.card.visible && f.c?.hp > 0).map(f => { const s = f.size * (f.big || 1), m = bodyOf(f.sheet), p = f.at, near = p.x * sn + p.z * cs; return { f, x: p.x * cs - p.z * sn, y: (p.y + f.lift) * cp - near * sp, near, w: m.w * s, h: m.h * s }; });
+    return B.map(b => { let most = 0; for (const a of B) { if (a === b || a.near <= b.near + .3) continue; const w = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x - a.w, b.x - b.w), h = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y); if (w > 0 && h > 0) most = Math.max(most, w * h / (2 * b.w * b.h)); } return [b.f, most]; });
+  }
+  around() {
+    if (this.B.demo) return; this.peek ??= every(dt => this.hints(dt)) || 1; const V = this.world.view; if (V.own || V.pitchTo > .8) return; const home = this.B.flip ? .45 : -.45, hid = yaw => this.behind(yaw, V.pitchTo).reduce((s, [, k]) => s + Math.max(0, k - .3), 0), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), now = hid(V.yawTo); if (now < .15) return;
+    let best = V.yawTo, low = now - .12; for (const d of [.4, .2, 0, -.2, -.4]) { const y = home + d, s = hid(y) + Math.abs(d) * .1 + Math.abs(wrap(y - V.yawTo)) * .08; if (s < low) { low = s; best = y; } } V.yawTo = V.yaw + wrap(best - V.yaw);
+  }
+  // whoever is still hidden shows as an outline in the colour of the side
+  hints(dt) {
+    if (this.shut) return false; this.peekIn = (this.peekIn || 0) - dt; if (this.peekIn <= 0) { this.peekIn = .2; const V = this.world.view, L = new Map(this.world.cine.to ? [] : this.behind(V.yaw, V.pitch)); for (const f of this.figs.values()) this.world.sprites.glimpse(f, (L.get(f) || 0) > .4 && !f.base, f.c.side === 'party' ? '#7ff0b4' : '#ff6a4a'); }
+    for (const f of this.figs.values()) { const h = f.hint; if (!h) continue; const k = h.material.uniforms.k; k.value += (h.want - k.value) * (1 - Math.exp(-dt * 8)); h.visible = k.value > .02 && f.card.visible && !f.u.gone.value; } return true;
   }
   // whoever stands between the camera and the action turns nearly see-through for that moment
   aside(dt) {

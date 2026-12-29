@@ -90,6 +90,7 @@ node tests/adventure.test.mjs 412x915 7  # a whole short adventure, from making 
 node tests/cast.test.mjs 412x915        # typed spells: known, paid, as a ritual, or only talk
 node tests/voice.test.mjs               # who speaks, in all the ways a Dungeon Master may write it
 node tests/typing.test.mjs 412x915      # every box you type in stays above a phone keyboard
+node tests/review.test.mjs 412x915 7   # shop questions and undo, words under round buttons, button sizes, straight pages, outlines of hidden enemies
 node tests/names.test.mjs 412x915       # names over people in a story stay off the title
 node tests/say.test.mjs 412x915 7      # say or try, orders, faces and peace by tapping (slow, some minutes; TELL=1 shows where it is)
 node tests/help.test.mjs 412x915 7     # How to play, one hero or one story as a file
