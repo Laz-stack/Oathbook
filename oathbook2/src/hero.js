@@ -138,7 +138,15 @@ const parse = s => { const m = /^(.*?)(?: x(\d+))?$/.exec(s); return { n: m[1], 
 export function startGear(h) {   // puts the chosen gear in the backpack and picks what to wear and hold
   const C = CLASSES[h.cls], B = BACKGROUNDS[h.bg], g = C.gear[+(h.pick['gear:class']?.[0] ?? 0)], items = {}; let gp = 0; const put = s => { const i = parse(s); items[i.n] = (items[i.n] || 0) + i.q; };
   g.items.forEach(put); gp += g.gp; if (h.pick['gear:bg']?.[0] === 1) gp += 50; else { B.gear.forEach(x => put(['Musical Instrument', 'Gaming Set', "Artisan's Tools"].includes(x) && h.pick.tool ? h.pick.tool[0] : x)); gp += B.gp; }
-  const extra = { 2: 0, 3: 0, 4: 0 }; void extra; h.items = Object.entries(items).map(([n, q]) => ({ n, q })); h.gp = gp + (h.level >= 5 ? 500 : 0); if (h.level >= 2) h.items.push({ n: 'Potion of Healing', q: h.level >= 5 ? 3 : 1 }); wear(h); return h;
+  const extra = { 2: 0, 3: 0, 4: 0 }; void extra; h.items = Object.entries(items).map(([n, q]) => ({ n, q })); h.gp = gp + (h.level >= 5 ? 500 : 0); if (h.level >= 2) h.items.push({ n: 'Potion of Healing', q: h.level >= 5 ? 3 : 1 }); wear(h); hold(h); return h;
+}
+// what the hero may hold, from the backpack: every weapon the class can use, and for one of them what goes in the other hand ('' is nothing)
+export const holds = h => (h.items || []).filter(i => i.q > 0 && WEAPONS[i.n] && canWield(h, i.n)).map(i => i.n);
+export function others(h, w) { const W = WEAPONS[w], L = []; if (!W || W.props.includes('two')) return L; if (h.items.some(i => i.n === 'Shield' && i.q > 0) && armorTraining(h).has('shield') && h.cls !== 'Monk') L.push('Shield'); if (W.props.includes('light') && !W.ranged) L.push(...h.items.filter(i => WEAPONS[i.n]?.props.includes('light') && !WEAPONS[i.n].ranged && canWield(h, i.n) && i.q > (i.n === w ? 1 : 0)).map(i => i.n)); return L.length ? [...L, ''] : L; }
+// the player's own pick in the Gear step. A pick that is no longer in the backpack does not count
+export function hold(h, w = h.pick['gear:main']?.[0], o = h.pick['gear:off']?.[0]) {
+  const e = h.equip, had = [e.shield, e.off]; if (w && holds(h).includes(w)) { if (WEAPONS[w].ranged) { e.bow = w; delete e.main; } else e.main = w; } else w = e.main; if (!w) return h;
+  const L = others(h, w), x = L.includes(o) ? o : L.find(n => n && had.includes(n)) ?? L[0]; delete e.shield; delete e.off; if (x === 'Shield') e.shield = x; else if (x) e.off = x; return h;
 }
 export function wear(h) {
   const own = n => h.items.find(i => i.n === n && i.q > 0), a = armorTraining(h), s = scores(h), e = h.equip = {}; const suits = h.items.filter(i => ARMOR[i.n] && ARMOR[i.n].t !== 'shield' && a.has(ARMOR[i.n].t)), val = n => ARMOR[n].ac + (h.items.find(i => i.n === n)?.plus || 0) + Math.min(ARMOR[n].dex, mod(s.dex)) - (ARMOR[n].str && s.str < ARMOR[n].str ? 1 : 0);

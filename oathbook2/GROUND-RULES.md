@@ -24,7 +24,7 @@ The drawings themselves: `art/octo/big/` (monsters; the agreed ones are in `medi
 6. **No thick black lines.** Edges are a darker shade of the colour next to them.
 7. **Never flat.** You see the figure a little from the front, with a near side and a far side. Never a pure side view.
 8. **Every figure has its own pose.** It stands ready for battle, with weight on its feet and bent knees. No copied poses.
-9. **Weapons are held the way a real person would hold them.**
+9. **Weapons are held the way a real person would hold them.** The figure always shows the armor that is worn and the weapon that is held ([all looks](art/octo/types/gear-and-dragonborn.png)). A weapon does not hide a hero's face while standing.
 10. **Moves:** stand, walk, run, attack, magic, hurt, defend, fall. The body keeps its size and proportions in all of them. While standing, it breathes. **NEW:** anyone who casts spells gets a real casting pose.
 11. **Everyone wears clothes or is covered** by fur, scales, armor or shadow.
 
