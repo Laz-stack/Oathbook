@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { every, wait, clock } from '../world.js';
 import { DAMAGE } from '../data/core.js';
 import { PPU } from '../sprites.js';
-import { Q } from './rich.js';
+import { rich, Q } from './rich.js';
 import { Pix, Stage, pack } from './pix.js';
 import { tell, rowsOf, edge } from './pixbook.js';
 import { stays, LASTING } from './pixzones.js';
@@ -54,16 +54,22 @@ export class PixSpells extends RichSpells {
     const big = lv >= 6 && !quick && part !== 'touch', eye = new Eye(w, [me.F, mid, ...T.map(t => t.F), ...(P.length ? [P[0], P[P.length >> 1], P.at(-1)] : [])], { near: [me.F, mid, ...T.slice(0, 6).map(t => t.F)], up: big ? 2 : quick ? 1.1 : 1.5, wide: big ? 420 : quick || part === 'touch' ? 200 : 300 + Math.min(120, r * 30), more: big ? 60 : 20 }), win = this.window(eye.W, eye.H), { see } = eye, { w: bw, d: bd } = w.board; win.show(true); this.live++;
     const S = new Stage(win.pix, { see, floor: (x, z) => w.board.height(x + bw / 2, z + bd / 2), A: P3(f.mark()), B, C: me.F, F: aim === mid || T[0] ? { ...(T[0]?.F || mid) } : { ...aim }, dir, sd: { x: -dir.z, z: dir.x }, len, more: T.length > 1 ? T : null }, 7 + Math.floor(Math.random() * 1e6)); S.k = 1.15 * Q().bits * k;
     const spot = at ? P3(at) : null, X = tell(S, s, { T, at: mid, P, r, lv, pick, part, quick, miss, self: own || s.range === 'Self' && !point, point: !!point, spot, kin }), K = kin || family(s, pick), color = K.c1; let left = 0, struck, over, gone = false; const hit = new Promise(q => { struck = q; }), end = new Promise(q => { over = q; });
-    const paint = () => { eye.place(); S.frame(rowsOf(X), edge(X)); this.made += S.L.length + S.jobs.length; win.put(eye, me.F, S.F, B); };
-    const close = () => { if (gone) return; gone = true; this.live--; this.shelve(win); struck(); over(); };
+    const paint = () => { eye.place(); S.frame(rowsOf(X), edge(X)); if (look && rich.bounce) this.lamp(S, K.s === 'fire' ? '#ff8636' : color, S.t >= S.hit && !miss); this.made += S.L.length + S.jobs.length; win.put(eye, me.F, S.F, B); };
+    const close = () => { if (gone) return; gone = true; this.lamp(S); this.live--; this.shelve(win); struck(); over(); };
     if (sound && part !== 'go' && !quick) this.s.magic?.(K.s, big ? 'omen' : 'gather', lv >= 8 ? 'great' : undefined); if (sound && (part === 'go' || quick)) this.s.magic?.(K.s, 'fly');
-    if (look) this.fx.light(f.mark().clone(), color, 3, .8);
+    if (look && !rich.bounce) this.fx.light(f.mark().clone(), color, 3, .8);
     let flew = part === 'go' || quick, done = false; every(dt => {
       if (this.off || !this.scene) { close(); return false; } left += dt; if (left < STEP * .8) return true; if (S.t < S.hit - .1) { const m = f.mark(); S.A.x += (m.x - S.A.x) * .6; S.A.y += (m.y - S.A.y) * .6; S.A.z += (m.z - S.A.z) * .6; } const n = Math.min(4, Math.max(1, Math.round(left / STEP))), q = Math.min(.05, left / n); left = 0; for (let j = 0; j < n; j++) S.step(q);
       if (!flew && part !== 'gather' && S.t > S.hit - .35) { flew = true; if (sound) this.s.magic?.(K.s, 'fly'); }
-      if (!done && S.t >= S.hit) { done = true; struck(); if (part !== 'gather' && !miss) { if (sound) this.s.magic?.(K.s, 'hit'); if (look) this.fx.light(V(B.x, B.y + .3, B.z), color, X.harm ? Math.min(14, 4 + lv * 1.2) : 3.5, .7); if (X.harm) w.punch(Math.min(1.4, .15 + lv * .11)); } }
+      if (!done && S.t >= S.hit) { done = true; struck(); if (part !== 'gather' && !miss) { if (sound) this.s.magic?.(K.s, 'hit'); if (look && !rich.bounce) this.fx.light(V(B.x, B.y + .3, B.z), color, X.harm ? Math.min(14, 4 + lv * 1.2) : 3.5, .7); if (X.harm) w.punch(Math.min(1.4, .15 + lv * .11)); } }
       paint(); if (S.t < S.end + .25) return true; close(); return false; });
     return { S, X, hit, end };
+  }
+  // with bounced light a spell is a lamp of its own: it grows in the hand, flies along, flares up and burns down with the fire that is still there
+  lamps = new Map();
+  lamp(S, color, struck) {
+    const F = this.w.flash, L = this.lamps, g = color && S.shine(); if (!color) L.delete(S); else { const p = g ? Math.min(62, Math.sqrt(g.w) * (struck ? .75 : .9)) : 0, o = L.get(S) || { p: 0 }; o.p += (p - o.p) * (p > o.p ? .75 : .22); if (g) Object.assign(o, { x: g.x, y: Math.max(g.y, S.floor(g.x, g.z) + (struck ? 1.25 : .7)), z: g.z }); o.c = color; L.set(S, o); }
+    let b = null; for (const o of L.values()) if (o.x != null && (!b || o.p > b.p)) b = o; if (!b) { F.intensity = 0; return; } F.color.set(b.c); F.position.set(b.x, b.y, b.z); F.intensity = b.p * this.w.bounce.constructor.tune.spell * (.93 + .07 * Math.sin(S.t * 31) * Math.sin(S.t * 17));
   }
   // does the area lie around the caster?
   round(P, c) { if (!P.length) return false; const m = P.reduce((a, p) => [a[0] + p.x / P.length, a[1] + p.z / P.length], [0, 0]); return Math.hypot(m[0] - c.x, m[1] - c.z) < .8; }
